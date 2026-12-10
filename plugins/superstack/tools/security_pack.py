@@ -145,8 +145,22 @@ def mark_done(st: dict, check_id: str, where: str) -> dict:
     return st
 
 
-def status(st: dict, kind: str, data: dict = None) -> dict:
-    need = [c["id"] for c in pack_for(kind, data)]
+def find(check_id: str, data: dict = None) -> "dict | None":
+    """Проверка по id в каталоге, затем в старом файле.
+
+    Фаза безопасности выдаёт набор из каталога, а `show` и `status` искали
+    только среди девятнадцати старых: промпт проверки каталога было не
+    достать, и пройти её гейт было нечем.
+    """
+    for c in catalog()["проверки"] + (data or load())["checks"]:
+        if c["id"] == check_id:
+            return c
+    return None
+
+
+def status(st: dict, kind: str, data: dict = None, need: list = None) -> dict:
+    """`need` — id набора из каталога; без него считается старый набор типа."""
+    need = need if need is not None else [c["id"] for c in pack_for(kind, data)]
     done = st.get("done") or {}
     left = [i for i in need if i not in done]
     return {"kind": kind, "need": len(need), "done": len(need) - len(left),
@@ -211,7 +225,9 @@ def main() -> int:
                 found = pick(rest[0], level, _flag("--topic") or None, None,
                              has or None)
                 for c in found:
-                    print(f"[{c.get('уровень','')[:3]}] {c['что'][:96]}")
+                    # id нужен для `show` и `done`: без него проверку каталога
+                    # нельзя ни открыть, ни отметить.
+                    print(f"[{c.get('уровень','')[:3]}] {c['id']} — {c['что'][:96]}")
                 print(f"\nвсего: {len(found)}")
             else:
                 for c in pack_for(rest[0], data):
@@ -225,7 +241,7 @@ def main() -> int:
             if rest[0] == "load":
                 print(data["load"]["промпт"])
                 return 0
-            c = next((x for x in data["checks"] if x["id"] == rest[0]), None)
+            c = find(rest[0], data)
             if not c:
                 print(f"НЕ УДАЛОСЬ: нет проверки {rest[0]}", file=sys.stderr)
                 return 3
@@ -247,14 +263,19 @@ def main() -> int:
             if not rest:
                 print("НЕ УДАЛОСЬ: нужен файл состояния", file=sys.stderr)
                 return 3
-            v = status(state(Path(rest[0])), _flag("--kind") or "сайт", data)
+            kind = _flag("--kind") or "сайт"
+            has = [x.strip() for x in (_flag("--has") or "").split(",") if x.strip()]
+            level = _flag("--level") or None
+            need = ([c["id"] for c in pick(kind, level, None, None, has or None)]
+                    if has or level else None)
+            v = status(state(Path(rest[0])), kind, data, need)
             if "--json" in argv:
                 print(json.dumps(v, ensure_ascii=False, indent=1))
             else:
                 print(f"БЕЗОПАСНОСТЬ: {v['detail']}", file=sys.stderr)
                 for i in v["left"]:
-                    c = next(x for x in data["checks"] if x["id"] == i)
-                    print(f"  не проверено: {i} — {c['что']}", file=sys.stderr)
+                    print(f"  не проверено: {i} — {find(i, data)['что']}",
+                          file=sys.stderr)
             return 0 if v["status"] == "pass" else 1
     except ValueError as e:
         print(f"НЕ УДАЛОСЬ: {e}", file=sys.stderr)
