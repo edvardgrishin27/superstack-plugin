@@ -268,6 +268,23 @@ class TestVersionGating(unittest.TestCase):
         self.assertTrue(all(r.get("applicable", True) for r in res))
         self.assertTrue(any("не определена" in r.get("gate_note", "") for r in res))
 
+    def test_own_parts_are_judged_too(self):
+        """Доктор судил только чужие плагины и молчал о своём устаревании."""
+        own = {"skills": [], "commands": [], "mcp": [], "files": [], "dirs": [],
+               "plugin_files": ["tools/mcp_routing.py"]}
+        res = doctor.axis_supersession("2.1.325", own)
+        self.assertEqual([r["id"] for r in res], ["self-mcp-routing"])
+        self.assertTrue(res[0]["applicable"])
+        self.assertFalse(doctor.axis_supersession("2.1.226", own)[0]["applicable"],
+                         "до версии, где замену наблюдали, совет обязан гаснуть")
+
+    def test_own_parts_named_in_ledger_exist(self):
+        """Запись о своей части, которой нет в плагине, не сработает никогда."""
+        ledger = json.loads(doctor.LEDGER.read_text("utf-8"))
+        for e in ledger["entries"]:
+            for f in e.get("detect", {}).get("plugin_files", []):
+                self.assertTrue((doctor.HERE / f).exists(), f"{e['id']}: нет {f}")
+
     def test_version_tuple_ordering(self):
         self.assertLess(doctor._vt("2.0.5"), doctor._vt("2.1.0"))
         self.assertLess(doctor._vt("2.1.42"), doctor._vt("2.1.222"))
@@ -994,6 +1011,12 @@ class TestDoctorSelfCheck(unittest.TestCase):
 
     def test_large_minor_gap_is_not(self):
         self.assertFalse(self._self("2.1.0", "2.9.0")["trustworthy"])
+
+    def test_large_release_gap_is_not(self):
+        """Ядро выпускается как 2.1.N: сотня релизов при нулевом разрыве миноров."""
+        r = self._self("2.1.226", "2.1.325")
+        self.assertEqual(r["release_gap"], 99)
+        self.assertFalse(r["trustworthy"], "реестр на сотню релизов старше объявлен достоверным")
 
     def test_unknown_version_is_not_an_alarm(self):
         r = self._self("2.1.0", "?")
@@ -2095,6 +2118,31 @@ class TestActiveVersionIsChosenByNumbers(RuntimeFixture):
         выдаваться той же моделью, что писала код."""
         collect.probe_runtime()
         self.assertIs(collect.facts["rt.subagent_model_routing"]["value"], True)
+
+
+class TestDoctorActiveVersionByNumbers(unittest.TestCase):
+    """Доктор держал свою копию выбора версии со строковой сортировкой и на
+    десктопе с движком 2.1.325 объявлял активной 2.1.94."""
+
+    def test_desktop_engine_is_chosen_numerically(self):
+        lib = doctor._collect_module()
+        with tempfile.TemporaryDirectory() as d:
+            asar = Path(d) / "app.asar"
+            asar.write_text("x", encoding="utf-8")
+            fake = type("R", (), {"stdout": 'a "2.1.94" b "2.1.325" c "2.1.317"'})()
+            orig = (lib.DESKTOP_ASAR, doctor.subprocess.run,
+                    os.environ.get("CLAUDE_CODE_ENTRYPOINT"))
+            lib.DESKTOP_ASAR = asar
+            doctor.subprocess.run = lambda *a, **k: fake
+            os.environ["CLAUDE_CODE_ENTRYPOINT"] = "claude-desktop"
+            try:
+                self.assertEqual(doctor.active_version()[0], "2.1.325")
+            finally:
+                lib.DESKTOP_ASAR, doctor.subprocess.run = orig[0], orig[1]
+                if orig[2] is None:
+                    os.environ.pop("CLAUDE_CODE_ENTRYPOINT", None)
+                else:
+                    os.environ["CLAUDE_CODE_ENTRYPOINT"] = orig[2]
 
 
 class TestModelRoutingFloorIsPinned(unittest.TestCase):
