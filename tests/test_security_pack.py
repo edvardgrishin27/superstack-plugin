@@ -126,6 +126,62 @@ class TestExitCodes(unittest.TestCase):
         self.assertEqual(self._run("for", "неведомое").returncode, 3)
 
 
+class TestOwnServerIsACapability(unittest.TestCase):
+    """SSH и откат на сервере не про сайт на готовой платформе: показанный ему
+    список не про его продукт закрывают целиком."""
+
+    def _server_ids(self, has):
+        return {c["id"] for c in sp.pick("сайт", None, None, None, has)
+                if c["тема"] == "сервер и выкатка"}
+
+    def test_hidden_without_own_server(self):
+        self.assertEqual(self._server_ids(["вход", "платежи"]), set())
+
+    def test_shown_with_own_server(self):
+        self.assertIn("site-ssh-only-keys", self._server_ids(["свой-сервер"]))
+
+
+class TestCatalogChecksAreReachable(unittest.TestCase):
+    """Фаза безопасности берёт набор из каталога, а открыть и пройти можно
+    было только девятнадцать старых проверок."""
+
+    def _run(self, *args):
+        return subprocess.run([sys.executable, str(TOOL), *args],
+                              capture_output=True, text=True, timeout=60,
+                              env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
+
+    def _catalog_only(self):
+        old = {c["id"] for c in sp.load()["checks"]}
+        return next(c for c in sp.catalog()["проверки"] if c["id"] not in old)
+
+    def test_show_finds_a_catalog_check(self):
+        c = self._catalog_only()
+        r = self._run("show", c["id"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(c["промпт"][:40], r.stdout)
+
+    def test_for_prints_ids(self):
+        r = self._run("for", "сайт", "--level", "обязательный")
+        found = sp.pick("сайт", "обязательный")
+        self.assertIn(found[-1]["id"], r.stdout, "без id проверку нельзя отметить")
+
+    def test_status_with_level_counts_the_catalog_set(self):
+        need = [c["id"] for c in sp.pick("сайт", "обязательный")]
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "sec.json"
+            st = {}
+            for i in need:
+                st = sp.mark_done(st, i, "файл:1")
+            f.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+            ok = self._run("status", str(f), "--kind", "сайт", "--level", "обязательный")
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            st["done"].pop(need[-1])
+            f.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+            left = self._run("status", str(f), "--kind", "сайт", "--level", "обязательный")
+            self.assertEqual(left.returncode, 1)
+            self.assertIn(need[-1], left.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
 

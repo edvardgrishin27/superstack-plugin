@@ -1,7 +1,7 @@
 {
   "schema": "superstack.supersession.v1",
-  "generated": "2026-08-08",
-  "observed_claude_code": "2.1.226",
+  "generated": "2026-12-10",
+  "observed_claude_code": "2.1.325",
 
   "_doc": "Реестр вытеснения нативом. Отвечает на вопрос «что из установленного уже есть в самом Claude Code». Главное ограничение записано честно в поле decay: реестр НЕ обновляется сам. Сопоставить новую нативную возможность со сторонним инструментом, который она обесценила, может только человек, прочитавший changelog. Поэтому доктор всегда печатает возраст реестра рядом с выводом.",
 
@@ -82,6 +82,78 @@
       "confidence": "high", "overlap": "full", "action": "review",
       "plain": "Отдельные файлы команд — легаси. При совпадении имени выигрывает скилл.",
       "caveat": "Команды продолжают работать. Это уборка, а не поломка."
+    },
+    {
+      "id": "self-mcp-routing",
+      "detect": {"plugin_files": ["tools/mcp_routing.py"]},
+      "superseded_by": {"native": "отложенная загрузка схем инструментов (ToolSearch)", "since": "2.1.325",
+        "observe": "недоступно скриптом; наблюдалось в 2.1.325, раньше не проверялось"},
+      "confidence": "high", "overlap": "full", "action": "review",
+      "plain": "Схемы тяжёлых MCP больше не уезжают в контекст каждой роли: ядро грузит их по запросу.",
+      "caveat": "Своя часть SUPERSTACK. Никто в плагине её не вызывает."
+    },
+    {
+      "id": "self-precompact-copy",
+      "detect": {"plugin_files": ["hooks/precompact.py"]},
+      "superseded_by": {"native": "полная переписка в ~/.claude/projects/*/<сессия>.jsonl", "since": "2.1.325",
+        "observe": "существует ~/.claude/projects/*/*.jsonl"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Ядро и так хранит переписку целиком, сжатие её не стирает.",
+      "caveat": "Своя часть SUPERSTACK. Строка метаданных в журнале полезна, копия транскрипта — нет."
+    },
+    {
+      "id": "self-review",
+      "detect": {"plugin_files": ["tools/review.py"]},
+      "superseded_by": {"native": "/code-review (уровни, --fix) и /simplify", "since": "2.1.325",
+        "observe": "недоступно скриптом; наблюдалось в 2.1.325, раньше не проверялось"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Ревью на ошибки и упрощение встроено.",
+      "caveat": "Своя часть SUPERSTACK. Ось «сделано не то» ядро не проверяет — её держит слепая приёмка."
+    },
+    {
+      "id": "self-skill-test",
+      "detect": {"plugin_files": ["tools/skill_test.py"]},
+      "superseded_by": {"native": "claude plugin eval (с прогоном без плагина) и /skill-doctor", "since": "2.1.323",
+        "observe": "недоступно скриптом; `claude plugin eval --help` в 2.1.323"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Ядро проверяет скилл поведением, а не только структурой.",
+      "caveat": "Своя часть SUPERSTACK. Быстрая проверка путей остаётся полезной как предварительный шаг."
+    },
+    {
+      "id": "self-notify",
+      "detect": {"plugin_files": ["tools/notify.py"]},
+      "superseded_by": {"native": "PushNotification и плагины каналов", "since": "2.1.325",
+        "observe": "недоступно скриптом; наблюдалось в 2.1.325, раньше не проверялось"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Уведомление на телефон встроено.",
+      "caveat": "Своя часть SUPERSTACK. Свой канал оправдан там, где встроенного нет."
+    },
+    {
+      "id": "self-second-opinion",
+      "detect": {"plugin_files": ["agents/second-opinion.md"]},
+      "superseded_by": {"native": "advisor — более сильный ревьюер, видящий всю переписку", "since": "2.1.325",
+        "observe": "недоступно скриптом; есть не в каждой сессии"},
+      "confidence": "low", "overlap": "partial", "action": "review",
+      "plain": "Там, где подключён advisor, второе мнение встроено.",
+      "caveat": "Своя часть SUPERSTACK. Без advisor агент нужен."
+    },
+    {
+      "id": "self-checkpoint",
+      "detect": {"plugin_files": ["tools/checkpoint.py"]},
+      "superseded_by": {"native": "/rewind", "since": "2.1.0",
+        "observe": "недоступно скриптом"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Откат правок внутри сессии встроен.",
+      "caveat": "Своя часть SUPERSTACK. /rewind не видит правок через bash и между сессиями — git-снимки их видят."
+    },
+    {
+      "id": "self-orchestration",
+      "detect": {"plugin_files": ["tools/crew.py", "tools/handoff.py", "tools/contract.py", "tools/watchdog.py"]},
+      "superseded_by": {"native": "Workflow: конвейер, параллельные агенты, схема ответа, возобновление", "since": "2.1.325",
+        "observe": "недоступно скриптом; наблюдалось в 2.1.325, раньше не проверялось"},
+      "confidence": "medium", "overlap": "partial", "action": "review",
+      "plain": "Детерминированная оркестровка агентов встроена.",
+      "caveat": "Своя часть SUPERSTACK. Workflow запускается только по явному согласию человека; расчёт волн и зон остаётся входом."
     }
   ]
 }
