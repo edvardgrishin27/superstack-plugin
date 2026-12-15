@@ -11,9 +11,9 @@
 
 **用你自己的话描述产品。得到一个能运行的版本，以及打开它的地址。宣布完成的是检查程序，而不是模型。**
 
-[![version](https://img.shields.io/badge/version-0.16.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3254-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1142-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#系统要求)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#系统要求)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -39,6 +39,7 @@ SUPERSTACK 用单独的机制解决每一个问题，每个机制都在一个你
 | 审查者拿着构建时用的同一份计划审查，自然挑不出问题 | 验收智能体只看到你的原始请求和改动，拿不到计划 |
 | 一次修改把原本能用的东西弄坏了 | 每次修改前都会拍快照。一句“恢复原样”就能回去 |
 | 不知道进展如何、还剩多少 | 浏览器里有进度页。上面的主数字只统计机器验证过的部分 |
+| 网站把编造的信息当成关于你业务的事实 | 你没说过的事实（资质、地址、价格、评价）要么标注“示例”，要么留作可见的空位。未标注的会被页面检查拦下 |
 | 回答里全是听不懂的术语 | 回答尽量用简单的语言。俄语回答中的术语由代码拦截 |
 
 ## 工作时的样子

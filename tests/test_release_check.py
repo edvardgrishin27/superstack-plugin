@@ -229,6 +229,37 @@ class ПропавшийТестНеОбнуляетКарту(unittest.TestCase
         self.assertEqual(v["map_runs"]["by_map"], 1, v.get("map_runs"))
 
 
+class НоваяПоломкаСначалаТестыШага(unittest.TestCase):
+    """Поломки без карты шли полным набором последовательно, около 25 минут
+    каждая: шесть новых поломок волны 13 — часы. Сначала тесты её шага."""
+
+    def test_поймана_тестами_шага_без_полного_набора(self):
+        with tempfile.TemporaryDirectory() as d:
+            корень = Path(d)
+            (корень / "tests").mkdir()
+            (корень / "tests" / "test_x.py").write_text("def test_ok():\n    pass\n", "utf-8")
+            (корень / "f.py").write_text("x = 1\n", "utf-8")
+            (корень / "data" / "waves").mkdir(parents=True)
+            (корень / "data" / "waves" / "W1.S1.json").write_text(json.dumps(
+                {"W1.S1": {"mutations": ["a"], "tests": ["tests/test_x.py"]}}), "utf-8")
+            muts = [{"id": "a", "file": "f.py", "find": "x = 1", "replace": "x = 2",
+                     "why": "w"}]
+            вызовы = []
+
+            def sh(cmd, timeout, env=None, cwd=None):
+                вызовы.append(cmd)
+                return 1, "FAILED tests/test_x.py::test_ok"
+            with mock.patch.object(gauntlet, "_sh", sh), \
+                    mock.patch.object(gauntlet, "_baseline", lambda k: None), \
+                    mock.patch.object(gauntlet, "_write_progress", lambda *a: None), \
+                    mock.patch.object(gauntlet, "purge_bytecode", lambda *a: None):
+                v = gauntlet._mutate_all(muts, корень)
+        self.assertEqual(v["caught"], 1)
+        self.assertEqual(v["map_runs"].get("by_step"), 1, v["map_runs"])
+        self.assertFalse(any("tests/" in c and "tests/test_x.py" not in c for c in вызовы),
+                         "после поимки тестами шага всё равно шёл весь набор")
+
+
 class БазовыйПрогонОдинРазНаДерево(unittest.TestCase):
     def test_совпал_отпечаток_набор_не_гоняется(self):
         with mock.patch.dict(os.environ, {gauntlet.BASELINE_ENV: "отпечаток-1"}), \

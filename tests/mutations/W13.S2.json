@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w13s2.verdict-ignores-invented",
+   "file": "plugins/superstack/tools/page_probe.py",
+   "find": "        if z.get(\"invented\"):",
+   "replace": "        if False:",
+   "why": "выдуманный факт на странице не роняет вердикт: правдоподобная выдумка уезжает на сайт как правда"
+  },
+  {
+   "id": "w13s2.sample-not-subtracted",
+   "file": "plugins/superstack/tools/invented_facts.py",
+   "find": "        if _норм(фр) in помечено or _сказано(фр, слова):",
+   "replace": "        if _сказано(фр, слова):",
+   "why": "факт в блоке с пометкой «Пример» считается выдумкой: строитель не может честно показать согласованный пример"
+  },
+  {
+   "id": "w13s2.number-alone-counts",
+   "file": "plugins/superstack/tools/invented_facts.py",
+   "find": "            (not длинные or any(w in с for w in длинные))",
+   "replace": "            True",
+   "why": "любое совпавшее число делает факт «сказанным»: «8 утра» прикрывает «группы до 8 человек»"
+  },
+  {
+   "id": "w13s2.shots-skip-facts",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "замер[\"invented\"] = invented_facts.непомеченные(\n                                замер[\"text\"], замер[\"sample\"], слова)",
+   "replace": "замер[\"invented\"] = []",
+   "why": "снимки не сверяют факты со словами человека: проверка есть, но никогда не срабатывает"
+  }
+ ]
+}

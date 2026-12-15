@@ -11,9 +11,9 @@
 
 **Describe un producto con tus palabras. Recibe una versión que funciona y la dirección para abrirla. Lo da por terminado una comprobación, no el modelo.**
 
-[![version](https://img.shields.io/badge/version-0.16.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3254-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1142-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requisitos)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -42,6 +42,7 @@ uno con un mecanismo propio, y cada mecanismo está en un archivo que puedes abr
 | El revisor da por bueno el mismo plan con el que se construyó | El agente de aceptación solo ve tu petición y el resultado. No recibe el plan |
 | Un cambio rompió algo que funcionaba | Antes de cada cambio se toma una instantánea. «Déjalo como estaba» la restaura con una frase |
 | No sabes qué está pasando ni cuánto falta | Una página de progreso en el navegador. Su cifra principal solo cuenta lo que la máquina verificó |
+| La web presenta datos inventados sobre tu negocio como ciertos | Un dato que no dijiste (titulación, dirección, precios, reseñas) lleva la etiqueta «Ejemplo» o queda como hueco visible. La comprobación de la página detecta el que no está marcado |
 | Respuestas llenas de jerga | Las respuestas buscan un lenguaje sencillo. En ruso, la jerga prohibida la detecta el código |
 
 ## Cómo se ve el trabajo

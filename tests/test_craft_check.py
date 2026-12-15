@@ -294,6 +294,62 @@ class ПроходПоСнимкам(unittest.TestCase):
                       "сдвиг после действия человека засчитан как прыжок макета")
 
 
+class ГалочкаСогласия(unittest.TestCase):
+    """Замер 07.12.2026: квадратик согласия 44 px, крупнее подписи. Правило
+    «нажимаемое 44» строитель выполнил размером квадратика, потому что проверка
+    мерила сам квадратик, а палец попадает в подпись."""
+
+    def test_rule_says_tap_zone_is_the_label(self):
+        правила = " ".join(json.loads((PKG / "data" / "craft-rules.json")
+                                      .read_text("utf-8"))["rules"])
+        self.assertIn("зона нажатия (label вокруг квадратика и подписи)", правила)
+        self.assertIn("квадратик 18-24 px", правила)
+
+    def test_probe_measures_label_zone_and_flags_big_box(self):
+        self.assertIn("e.labels", cc.ЗАМЕР, "зона нажатия галочки не берётся из подписи")
+        self.assertIn("const r = галка(e) ? зона(e) : e.getBoundingClientRect();", cc.ЗАМЕР)
+        self.assertIn("add('checkbox-oversized'", cc.ЗАМЕР)
+        self.assertIn("r.height > 32 || r.height > fs * 2", cc.ЗАМЕР)
+        self.assertEqual(cc.каталог()["checkbox-oversized"]["level"], "warn")
+
+
+@unittest.skipUnless(os.environ.get("SUPERSTACK_REAL_BROWSER") == "1",
+                     "настоящий браузер — SUPERSTACK_REAL_BROWSER=1")
+class ГалочкаВНастоящемБраузере(unittest.TestCase):
+    def мерить(self, тело: str) -> dict:
+        import re
+        import subprocess
+        import tempfile
+        sys.path.insert(0, str(PKG / "tools"))
+        import shots
+        html = ("<!doctype html><html lang=ru><head><meta charset=utf-8>"
+                "<meta name=viewport content='width=device-width'></head>"
+                f"<body style='font:16px sans-serif'>{тело}<pre id=out></pre><script>"
+                f"Promise.resolve({cc.ЗАМЕР}).then(v => document.getElementById('out')"
+                ".textContent = 'RESULT' + JSON.stringify(v));</script></body></html>")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "p.html"
+            f.write_text(html, "utf-8")
+            p = subprocess.run([shots.найти_браузер(), "--headless=new", "--disable-gpu",
+                                f"--user-data-dir={d}/u", "--window-size=375,800",
+                                "--virtual" "-time-bud" "get=3000", "--dump-dom", f.as_uri()],
+                               capture_output=True, text=True, timeout=60)
+        m = re.search(r"RESULT(\{.*?\})</pre>", p.stdout, re.S)
+        self.assertIsNotNone(m, p.stderr[-300:])
+        return json.loads(m.group(1).replace("&amp;", "&").replace("&lt;", "<")
+                          .replace("&gt;", ">"))["findings"]
+
+    def test_big_box_flagged_small_box_in_label_clean_bare_box_tap(self):
+        метка = ("<label style='display:flex;gap:12px;align-items:center;min-height:44px;"
+                 "width:300px'><input type=checkbox style='width:{0}px;height:{0}px;margin:0'>"
+                 "<span>Согласен</span></label>")
+        self.assertIn("checkbox-oversized", self.мерить(метка.format(44)))
+        чисто = self.мерить(метка.format(20))
+        self.assertNotIn("checkbox-oversized", чисто)
+        self.assertNotIn("tap-target", чисто, "квадратик 20 px в подписи 44 px ругается за размер")
+        self.assertIn("tap-target", self.мерить("<input type=checkbox style='width:16px;height:16px'>"))
+
+
 class ЗнаниеВФазах(unittest.TestCase):
     """Правила источников доходят до строителя и до выбора направления."""
 

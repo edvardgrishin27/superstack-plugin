@@ -1,0 +1,18 @@
+{
+ "W13.S4": {
+  "mutations": [
+   "w13s4.cyrillic-gate-off",
+   "w13s4.russian-never-seen",
+   "w13s4.step-tests-skipped"
+  ],
+  "tests": [
+   "tests/test_design_pull.py",
+   "tests/test_release_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/design_pull.py",
+   "plugins/superstack/data/fonts-cyrillic.json",
+   "tools/gauntlet.py"
+  ]
+ }
+}

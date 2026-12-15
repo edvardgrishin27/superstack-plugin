@@ -1,0 +1,21 @@
+{
+ "W13.S2": {
+  "mutations": [
+   "w13s2.verdict-ignores-invented",
+   "w13s2.sample-not-subtracted",
+   "w13s2.number-alone-counts",
+   "w13s2.shots-skip-facts"
+  ],
+  "tests": [
+   "tests/test_invented_facts.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/invented_facts.py",
+   "plugins/superstack/tools/page_probe.py",
+   "plugins/superstack/tools/shots.py",
+   "plugins/superstack/agents/builder.md",
+   "plugins/superstack/tools/handoff.py",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

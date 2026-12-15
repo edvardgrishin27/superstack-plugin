@@ -23,7 +23,9 @@
   (а) белый экран: нет видимого текста и нет картинок, svg, canvas, video;
   (б) ошибка при загрузке: исключение страницы или ошибка в консоли;
   (в) заглушек в отрисованном тексте больше порога `page_check.PLACEHOLDER_LIMIT`;
-  (г) на ширине 375 документ шире окна: страница уезжает вбок.
+  (г) на ширине 375 документ шире окна: страница уезжает вбок;
+  (д) факт о бизнесе, которого нет в словах человека и который не помечен
+      «Пример» (`data-sample`) — см. `invented_facts.py`.
 
 Движение, состояния, фокус, подписи картинок здесь не меряются: для этого
 нужна договорённость, как перевести чужое приложение в «ошибку» или
@@ -62,9 +64,11 @@ import page_check  # noqa: E402
            ? '.' + e.className.trim().split(/\s+/).join('.') : '');
     }
   }
+  const sample = [...document.querySelectorAll('[data-sample]')].filter(видим)
+    .map(e => e.innerText || '');
   return {text: document.body ? document.body.innerText : '', media,
           scrollWidth: document.documentElement.scrollWidth, viewport: vw,
-          widest};
+          widest, sample};
 })()"""
 
 
@@ -113,6 +117,13 @@ def вердикт(замеры: list) -> list:
         найдено = заглушки(текст)
         if len(найдено) > page_check.PLACEHOLDER_LIMIT:
             out.append({**где, "why": "probe_placeholders", "detail": len(найдено)})
+        if z.get("invented"):
+            # Факт о бизнесе, которого человек не говорил и который не помечен
+            # «Пример» (invented_facts.py): правдоподобная выдумка уезжает на
+            # сайт как правда (замер 07.12.2026).
+            out.append({**где, "why": "probe_invented_facts",
+                        "detail": "; ".join(f"«{ф['text']}» ({ф['kind']})"
+                                            for ф in z["invented"][:3])})
         if (z.get("width") == ТЕЛЕФОН
                 and int(z.get("scrollWidth") or 0) > int(z.get("viewport") or ТЕЛЕФОН)):
             out.append({**где, "why": "probe_scrolls_sideways",

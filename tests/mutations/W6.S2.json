@@ -10,8 +10,8 @@
   {
    "id": "map.survivor-on-part-counts",
    "file": "tools/gauntlet.py",
-   "find": "            if not (m[\"id\"] in по_карте and code == 1):",
-   "replace": "            if m[\"id\"] not in по_карте:",
+   "find": "            if code != 1:\n                # Последовательно",
+   "replace": "            if False:\n                # Последовательно",
    "why": "выжившая на части тестов считается выжившей без всего набора: ложная красная планка, и чинят то, что держится"
   },
   {

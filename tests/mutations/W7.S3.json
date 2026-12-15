@@ -3,8 +3,8 @@
   {
    "id": "bench.cost-from-our-guess",
    "file": "tools/bench.py",
-   "find": "            сумма += float(e[\"total_cost_usd\"])",
-   "replace": "            сумма += 1.0",
+   "find": "max(по_сеансам.get(сеанс, 0.0), float(e[\"total_cost_usd\"]))",
+   "replace": "max(по_сеансам.get(сеанс, 0.0), 1.0)",
    "why": "цена прогона считается нашей прикидкой, а не числом хоста: замер превосходства сравнивает выдумку"
   },
   {

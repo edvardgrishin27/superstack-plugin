@@ -134,8 +134,15 @@ def итоги(log: Path) -> list:
 
 
 def цена_лога(log: Path) -> "float | None":
-    """Сумма `total_cost_usd` событий `result`. Ни одного числа — None."""
-    сумма, есть = 0.0, False
+    """Цена прогона: по каждому сеансу его последнее `total_cost_usd`, сеансы
+    складываются. Ни одного числа — None.
+
+    `total_cost_usd` в событии `result` — накопительная сумма сеанса, а не
+    трата хода: после каждого возобновления сеанс отчитывается всей суммой
+    заново. Прежде числа складывались, и замер 07.12.2026 показал лендинг за
+    $79.36 вместо $10.71 (13 отчётов одного сеанса), а соседа — $26.17 вместо
+    $6.62: «в три раза дороже» было ошибкой подсчёта, а не продукта."""
+    по_сеансам: dict = {}
     try:
         строки = log.read_text("utf-8").splitlines()
     except OSError:
@@ -147,9 +154,9 @@ def цена_лога(log: Path) -> "float | None":
             continue
         if isinstance(e, dict) and e.get("type") == "result" and \
                 isinstance(e.get("total_cost_usd"), (int, float)):
-            сумма += float(e["total_cost_usd"])
-            есть = True
-    return round(сумма, 4) if есть else None
+            сеанс = str(e.get("session_id") or "")
+            по_сеансам[сеанс] = max(по_сеансам.get(сеанс, 0.0), float(e["total_cost_usd"]))
+    return round(sum(по_сеансам.values()), 4) if по_сеансам else None
 
 
 def закрыто_требований(проект: Path) -> "int | None":

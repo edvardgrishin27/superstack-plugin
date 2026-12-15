@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w13s1.box-measured-not-label",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "const r = галка(e) ? зона(e) : e.getBoundingClientRect();",
+   "replace": "const r = e.getBoundingClientRect();",
+   "why": "у галочки снова мерится сам квадратик, а не подпись: проверка толкает строителя раздувать квадратик до 44 px"
+  },
+  {
+   "id": "w13s1.big-box-not-flagged",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "if (r.height > 32 || r.height > fs * 2) add('checkbox-oversized'",
+   "replace": "if (r.height > 64) add('checkbox-oversized'",
+   "why": "квадратик 44 px крупнее подписи проходит молча"
+  },
+  {
+   "id": "w13s1.rule-without-label-zone",
+   "file": "plugins/superstack/data/craft-rules.json",
+   "find": " У галочки и переключателя 44 дает зона нажатия (label вокруг квадратика и подписи), а сам квадратик 18-24 px, не крупнее строки подписи.",
+   "replace": "",
+   "why": "строитель снова читает «нажимаемое 44» как размер квадратика"
+  }
+ ]
+}

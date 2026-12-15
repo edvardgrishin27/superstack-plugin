@@ -1,0 +1,17 @@
+{
+ "W13.S1": {
+  "mutations": [
+   "w13s1.box-measured-not-label",
+   "w13s1.big-box-not-flagged",
+   "w13s1.rule-without-label-zone"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/data/craft-rules.json",
+   "plugins/superstack/data/design-checks.json"
+  ]
+ }
+}

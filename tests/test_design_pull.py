@@ -26,6 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import PKG, skill_text  # noqa: E402
 
 TOOL = PKG / "tools" / "design_pull.py"
+sys.path.insert(0, str(PKG / "tools"))
+import design_pull as tool  # noqa: E402
 _s = importlib.util.spec_from_file_location("ss_design_pull", TOOL)
 dp = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(dp)
@@ -215,6 +217,34 @@ class СчётныеВеличины(Холст):
         self.assertEqual(код, 0)
         self.assertIn("мимо шага 4px", текст)
         self.assertIn("без width/height", текст)
+
+
+class КириллицаДоДосок(Холст):
+    """Замер 07.12.2026: доски утвердили на Fraunces без кириллицы, дефект
+    нашли после сборки, доработка стоила около 13% цены прогона."""
+
+    def test_шрифт_без_кириллицы_при_русском_тексте_валит_и_предлагает_замену(self):
+        доска = ДОСКА.format(**ПАЛИТРА) + (
+            "<h1 style=\"font-family:'Fraunces', serif\">Студия растяжки</h1>")
+        self.холст(доска=доска)
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 1, текст)
+        self.assertIn("у шрифта Fraunces нет кириллицы", текст)
+        self.assertIn("Playfair Display", текст)
+
+    def test_английские_доски_кириллицы_не_требуют(self):
+        доска = ДОСКА.format(**ПАЛИТРА) + (
+            "<h1 style=\"font-family:'Fraunces', serif\">Stretch studio</h1>")
+        self.assertEqual(tool.без_кириллицы(["Fraunces"], "<h1>Stretch studio</h1>"), [])
+
+    def test_шрифт_с_кириллицей_и_незнакомый_молчат(self):
+        self.assertEqual(tool.без_кириллицы(["Playfair Display", "Мой Фирменный"], "Привет"), [])
+
+    def test_данные_из_первоисточника(self):
+        d = json.loads((tool.ШРИФТЫ).read_text("utf-8"))
+        self.assertIn("fonts.google.com/metadata/fonts", d["source"])
+        self.assertIn("Fraunces", d["no_cyrillic"])
+        self.assertIn("Inter", d["cyrillic"])
 
 
 class ЗелёныйНеЗначитПровереноВсё(Холст):
@@ -467,7 +497,7 @@ class ЧестныйКонтрастИРоли(Холст):
         self.assertIn("мелкий приглушённый текст ниже 4.5:1", текст)
 
     ПЕРЕМЕННЫЕ = ("<style>:root{--font-sans: Inter, sans-serif;"
-                  "--font-display: 'Fraunces', serif;"
+                  "--font-display: 'Playfair Display', serif;"
                   "--font-mono: 'JetBrains Mono', monospace}</style>")
 
     def доска_с_переменными(self, *стеки) -> str:
@@ -483,7 +513,7 @@ class ЧестныйКонтрастИРоли(Холст):
         self.assertIn("моноширинное: jetbrains mono", текст)
 
     def test_два_var_на_один_шрифт_одно_семейство(self):
-        д = self.ПЕРЕМЕННЫЕ.replace("--font-display: 'Fraunces', serif",
+        д = self.ПЕРЕМЕННЫЕ.replace("--font-display: 'Playfair Display', serif",
                                     "--font-display: Inter, sans-serif")
         доска = д + ДОСКА.format(**ПАЛИТРА).replace(
             "font-family:'Söhne', sans-serif", "font-family:var(--font-sans)") + \

@@ -13,9 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_bench import КРАСНЫЙ, bench, прогон  # noqa: E402
 
 
-def с_ценой(p: Path, *цены) -> None:
-    строки = [json.dumps({"type": "result", "result": "Готово.", "session_id": "s",
-                          **({"total_cost_usd": c} if c is not None else {})}) for c in цены]
+def с_ценой(p: Path, *цены, сеансы=None) -> None:
+    сеансы = сеансы or ["s"] * len(цены)
+    строки = [json.dumps({"type": "result", "result": "Готово.", "session_id": с,
+                          **({"total_cost_usd": c} if c is not None else {})})
+              for c, с in zip(цены, сеансы)]
     (p / "log.jsonl").write_text("\n".join(строки) + "\n", "utf-8")
     meta = json.loads((p / "meta.json").read_text("utf-8"))
     meta["hashes"] = {"tree": bench.хеш_дерева(p / "project"),
@@ -34,11 +36,19 @@ class Цена(unittest.TestCase):
                    файлы={".superstack/manifest.json": json.dumps({"requirements": [
                        {"id": "R01", "status": "done"}, {"id": "R02", "status": "done"},
                        {"id": "R03", "status": "open"}]})})
-        с_ценой(p, 1.25, 0.75, None)
+        # Два сеанса: у первого отчёты 0.5 и 1.25 (накопительно), у второго 0.75.
+        с_ценой(p, 0.5, 1.25, 0.75, None, сеансы=["a", "a", "b", "b"])
         m = bench.показатели(p)
         self.assertEqual(m["cost"]["value"], 2.0)
         self.assertEqual(m["cost"]["working_run"], 2.0)
         self.assertEqual(m["cost"]["per_requirement"], 1.0)
+
+    def test_отчёты_одного_сеанса_не_складываются(self):
+        """total_cost_usd накопительный: замер 07.12.2026 сложил 13 отчётов
+        одного сеанса и показал $79.36 вместо $10.71."""
+        p = прогон(self.runs, "bot-superstack-1", "superstack")
+        с_ценой(p, 0.54, 2.12, 7.37, 7.37, 10.71)
+        self.assertEqual(bench.показатели(p)["cost"]["value"], 10.71)
 
     def test_красный_прогон_не_рабочий(self):
         p = прогон(self.runs, "bot-bare-1", "bare", тест=КРАСНЫЙ)

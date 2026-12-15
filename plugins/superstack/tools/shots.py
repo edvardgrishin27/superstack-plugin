@@ -55,6 +55,7 @@ import atomic_store  # noqa: E402
 import cdp_lite  # noqa: E402
 import lang as языки  # noqa: E402
 import launch  # noqa: E402
+import invented_facts  # noqa: E402
 import page_probe  # noqa: E402
 import craft_check  # noqa: E402
 import progress  # noqa: E402
@@ -243,8 +244,16 @@ def снять_страницу(вкладка: "cdp_lite.Соединение",
              "widest": замер.get("widest"),
              "errors": page_probe.ошибки_из_событий(вкладка.события),
              "craft": craft if isinstance(craft, dict) else None,
-             "craft_stress": стресс}
+             "craft_stress": стресс,
+             "sample": [str(s)[:ТЕКСТ_ПРЕДЕЛ] for s in замер.get("sample") or []]}
     return base64.b64decode(снимок.get("data") or ""), замер
+
+
+def слова_человека(root: Path) -> str:
+    """Всё, что человек написал и ответил, одним текстом (журнал said.py)."""
+    import said
+    return "\n".join(str(z.get("text") or "") for z in said.записи(root)
+                     if z.get("kind") in ("user", "answer"))
 
 
 def снять(root: Path, браузер: str, timeout: float = launch.TIMEOUT) -> dict:
@@ -261,6 +270,7 @@ def снять(root: Path, браузер: str, timeout: float = launch.TIMEOUT)
     for старый in папка.glob("screen-*.png"):
         старый.unlink()
     снимки, причина = [], None
+    слова = слова_человека(root)
     with launch.поднятый(root, timeout) as подъём:
         if not подъём.get("ok"):
             причина = подъём.get("reason") or "no_answer"
@@ -286,6 +296,8 @@ def снять(root: Path, браузер: str, timeout: float = launch.TIMEOUT)
                         for ширина in ШИРИНЫ:
                             png, замер = снять_страницу(
                                 вкладка, _адрес(подъём["url"], путь), ширина, timeout)
+                            замер["invented"] = invented_facts.непомеченные(
+                                замер["text"], замер["sample"], слова)
                             f = папка / _имя_файла(n, ширина)
                             f.write_bytes(png)
                             снимки.append({"screen": имя, "path": путь, "width": ширина,

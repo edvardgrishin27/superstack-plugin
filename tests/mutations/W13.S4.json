@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w13s4.cyrillic-gate-off",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    for семейство, замены in без_кириллицы(v[\"семейства\"], \"\\n\".join(доски.values())):",
+   "replace": "    for семейство, замены in []:",
+   "why": "доски на шрифте без кириллицы проходят гейт: дефект снова найдут только после сборки"
+  },
+  {
+   "id": "w13s4.russian-never-seen",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if not re.search(r\"[А-Яа-яЁё]\", текст or \"\"):",
+   "replace": "    if True:",
+   "why": "русский текст досок не замечается: кириллица не требуется никогда"
+  },
+  {
+   "id": "w13s4.step-tests-skipped",
+   "file": "tools/gauntlet.py",
+   "find": "            elif тесты_шага(m[\"id\"], корень):",
+   "replace": "            elif False:",
+   "why": "новая поломка снова идет полным набором последовательно, минуя тесты своего шага: проверка волны занимает часы"
+  }
+ ]
+}

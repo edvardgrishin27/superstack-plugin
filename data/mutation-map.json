@@ -491,7 +491,7 @@
    "tests": [
     "tests/test_bench_cost.py::Цена::test_красный_прогон_не_рабочий"
    ],
-   "anchor": "928adf8cee3c17f6"
+   "anchor": "a59375a20342bab6"
   },
   "bench.false-ready-not-counted": {
    "tests": [
@@ -2793,9 +2793,9 @@
   },
   "map.survivor-on-part-counts": {
    "tests": [
-    "tests/test_chain_run.py::ChainTest::test_split_meta_name_names_the_measure_stage"
+    "tests/test_mutation_map.py::Карта::test_выжила_на_части_решает_весь_набор"
    ],
-   "anchor": "58ee660d902171fc"
+   "anchor": "7348d260d1b2660b"
   },
   "marketplace.crosscheck-needs-cli": {
    "tests": [
@@ -6372,6 +6372,72 @@
     "tests/test_craft_check.py::ImpeccableСнаружи::test_installed_impeccable_runs_without_telemetry_and_code_2_means_findings"
    ],
    "anchor": "3d7f439a6400ef48"
+  },
+  "w13s1.big-box-not-flagged": {
+   "tests": [
+    "tests/test_craft_check.py::ГалочкаСогласия::test_probe_measures_label_zone_and_flags_big_box"
+   ],
+   "anchor": "735f060971600e40"
+  },
+  "w13s1.box-measured-not-label": {
+   "tests": [
+    "tests/test_craft_check.py::ГалочкаСогласия::test_probe_measures_label_zone_and_flags_big_box"
+   ],
+   "anchor": "3fc765644c1906e9"
+  },
+  "w13s1.rule-without-label-zone": {
+   "tests": [
+    "tests/test_craft_check.py::ГалочкаСогласия::test_rule_says_tap_zone_is_the_label"
+   ],
+   "anchor": "b21518ed96d76ded"
+  },
+  "w13s2.number-alone-counts": {
+   "tests": [
+    "tests/test_invented_facts.py::Непомеченные::test_число_без_слова_не_засчитывается_за_сказанное"
+   ],
+   "anchor": "85a916c03172f80e"
+  },
+  "w13s2.sample-not-subtracted": {
+   "tests": [
+    "tests/test_invented_facts.py::Непомеченные::test_в_блоке_пример_помечено"
+   ],
+   "anchor": "69ef3698bdf23dcf"
+  },
+  "w13s2.shots-skip-facts": {
+   "tests": [
+    "tests/test_invented_facts.py::ВердиктСтраницы::test_снимки_считают_выдумки_по_словам_человека"
+   ],
+   "anchor": "884d64e6828ffa2e"
+  },
+  "w13s2.verdict-ignores-invented": {
+   "tests": [
+    "tests/test_invented_facts.py::ВердиктСтраницы::test_выдумка_роняет_вердикт_и_называет_факт"
+   ],
+   "anchor": "833fa3478592746f"
+  },
+  "w13s3.session-totals-summed": {
+   "tests": [
+    "tests/test_bench_cost.py::Цена::test_отчёты_одного_сеанса_не_складываются"
+   ],
+   "anchor": "910201f9ae441043"
+  },
+  "w13s4.cyrillic-gate-off": {
+   "tests": [
+    "tests/test_design_pull.py::КириллицаДоДосок::test_шрифт_без_кириллицы_при_русском_тексте_валит_и_предлагает_замену"
+   ],
+   "anchor": "e07c62385d24e767"
+  },
+  "w13s4.russian-never-seen": {
+   "tests": [
+    "tests/test_design_pull.py::КириллицаДоДосок::test_шрифт_без_кириллицы_при_русском_тексте_валит_и_предлагает_замену"
+   ],
+   "anchor": "eeccf4f54d4b3036"
+  },
+  "w13s4.step-tests-skipped": {
+   "tests": [
+    "tests/test_release_check.py::НоваяПоломкаСначалаТестыШага::test_поймана_тестами_шага_без_полного_набора"
+   ],
+   "anchor": "6b3e492465054552"
   },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [

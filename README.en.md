@@ -11,9 +11,9 @@
 
 **Describe a product in your own words. Get a working version and the address to open it. A check calls it done, not the model.**
 
-[![version](https://img.shields.io/badge/version-0.16.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3254-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1142-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requirements-and-platforms)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#under-the-hood)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -38,6 +38,7 @@ one with a separate mechanism, and each sits in a file you can open.
 | The reviewer agrees with the plan the work was built from | The acceptance agent sees only your request and the result. It gets no plan |
 | An edit broke something that worked | A snapshot before every edit. "Put it back" restores it in one sentence |
 | No idea what is going on or how much is left | A progress page in the browser. Its main number counts only what the machine verified |
+| The site presents made-up facts about your business as true | A fact you never stated (credentials, address, prices, reviews) carries an «Example» label or stays a visible blank. The page check catches an unlabelled one |
 | Answers full of words you do not know | Answers aim for plain language. In Russian, banned jargon is caught by code |
 
 ## What the work looks like
@@ -176,7 +177,7 @@ the others are stronger shows in the last row and in the table below.
 | --- | --- | --- | --- | --- |
 | Made for | whoever describes a product in words, and developers | developers | engineers, as their description says | developers and teams |
 | Who decides "done" | **an exit code**, non-zero means the turn is not closed; during the build for up to three attempts (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
-| Breaks that must fail the suite | **yes**, 1142 registered (`tests/mutations/`) | no | no | no |
+| Breaks that must fail the suite | **yes**, 1153 registered (`tests/mutations/`) | no | no | no |
 | Tests for the tool itself | **yes**, the full suite passes in a clean environment (`tools/gauntlet.py`) | 79 files | not found | 401 files, tests of the installer program |
 | Blind acceptance | **yes**, the checker gets only the request and the changes (`tools/blind_accept.py`) | no, the reviewer is given the plan | no, the reviewer is given the spec | no, it checks against spec, plan and tasks |
 | Numbers on the panel | **from files**, "on its word" kept apart (`tools/progress.py`) | no panel | no panel | no panel |
@@ -196,9 +197,9 @@ the others are stronger shows in the last row and in the table below.
 
 ## Why you can trust it
 
-3254 tests · 1142 mutations, all caught · 633 mechanisms.
+3273 tests · 1153 mutations, caught 239 of 1153 · 637 mechanisms.
 
-Bar run of 2026-12-15, tree 4a52a42dfaa2.
+Bar run of 2026-12-15, tree 3e7433aa9216.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -226,7 +227,7 @@ Removals go to quarantine, and a copy is written before the first change.
 `tools/plain_ru.py`, and a text containing one fails the check.
 
 **The plugin holds itself to a bar.** `tools/gauntlet.py` runs nine gates. The
-strictest are the mutation gates. Each of the **1142 registered mutations**
+strictest are the mutation gates. Each of the **1153 registered mutations**
 breaks the code on purpose and must turn the test suite red. A check that cannot
 fail does not count as a check.
 
@@ -263,7 +264,7 @@ one line says so.
 
 ## Under the hood
 
-Python 3 and the standard library. 116 modules, 7 skills, 3 agents and three automatic checks
+Python 3 and the standard library. 117 modules, 7 skills, 3 agents and three automatic checks
 in a session. They fire at start, before context compaction and at the end of a
 turn. Every mechanism sits in a file you can open.
 
@@ -292,7 +293,7 @@ them in every language version.
 |---|---|
 | **suite** | the whole test suite is green |
 | **hermetic** | the same suite is green under any `HOME` |
-| **mutations** | 1142 registered mutations, each must turn the suite red |
+| **mutations** | 1153 registered mutations, each must turn the suite red |
 | **wiring** | every tool is reachable from a skill or an automatic check |
 | **rules** | the rule files are intact |
 | **manifest** | marketplace entries match the tree, versions agree, schemas are valid |
@@ -353,7 +354,7 @@ session) follows as a working rule is called a rule.
 
 ## Status
 
-Version 0.16.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 4a52a42dfaa2.
+Version 0.17.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 3e7433aa9216.
 
 ## Contributing
 

@@ -1499,16 +1499,21 @@ class TestFailureLooksLikeFailure(unittest.TestCase):
 
     def test_missing_ledger_is_announced(self):
         """Отсутствие реестра — отказ оси, а не «ничего вытесненного нет»."""
+        # Реестр убирается в СВОЕЙ копии пакета, а не в общем дереве: под
+        # параллельным прогоном соседний процесс читал реестр в ту секунду,
+        # когда его не было, и TestVersionGating падал (выпуск 0.17.0).
         import shutil
-        led = PKG / "data" / "supersession.json"
-        bak = led.with_suffix(".testbak")
-        shutil.move(str(led), str(bak))
-        try:
-            r = self._run("tools/doctor.py", "--offline")
-            self.assertIn("реестр вытеснения не найден", r.stdout,
-                          "молчаливое отсутствие реестра выглядит как чистый результат")
-        finally:
-            shutil.move(str(bak), str(led))
+        with tempfile.TemporaryDirectory() as d:
+            копия = Path(d) / "pkg"
+            shutil.copytree(PKG, копия, ignore=shutil.ignore_patterns("__pycache__", "hosts"))
+            (копия / "data" / "supersession.json").unlink()
+            r = subprocess.run([sys.executable, str(копия / "tools" / "doctor.py"), "--offline"],
+                               capture_output=True, text=True, timeout=120, cwd=str(ROOT),
+                               env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
+        self.assertIn("реестр вытеснения не найден", r.stdout,
+                      "молчаливое отсутствие реестра выглядит как чистый результат")
+        self.assertTrue((PKG / "data" / "supersession.json").is_file(),
+                        "тест тронул настоящий реестр")
 
 
 class TestAgentScopesAndUnreadable(unittest.TestCase):

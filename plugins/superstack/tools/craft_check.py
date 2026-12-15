@@ -486,8 +486,19 @@ CLS_НАБЛЮДАТЕЛЬ = ("/*superstack-cls*/window.__ssCLS=0;try{new Perfor
   if (nums.length >= 3) add('numbered-section-labels', name(nums[0]), nums.length + ' меток');
   // Цели касания: кнопки и поля. Ссылки текстом не считаются (у WCAG для них
   // исключение по отступам), спрятанные 1 на 1 точку тоже.
+  // У галочки и переключателя палец попадает в подпись: зона нажатия — label
+  // вокруг квадратика или по for=. Мерить один квадратик значило толкать
+  // строителя раздувать его до 44 px (замер 07.12.2026: квадратик крупнее
+  // подписи). Слишком крупный квадратик — отдельная находка.
+  const галка = (e) => e.tagName === 'INPUT' && (e.type === 'checkbox' || e.type === 'radio');
+  const зона = (e) => { const ls = [...(e.labels || [])].filter(vis).map(l => l.getBoundingClientRect());
+    const r = e.getBoundingClientRect(); return ls.reduce((a, l) => ({width: Math.max(a.width, l.width), height: Math.max(a.height, l.height)}), {width: r.width, height: r.height}); };
+  for (const e of document.querySelectorAll('input[type=checkbox],input[type=radio]')) {
+    if (!vis(e) || скрыт(e)) continue; const r = e.getBoundingClientRect(); const l = [...(e.labels || [])].find(vis);
+    const fs = parseFloat(getComputedStyle(l || e.parentElement || e).fontSize) || 16;
+    if (r.height > 32 || r.height > fs * 2) add('checkbox-oversized', name(e), Math.round(r.width) + '×' + Math.round(r.height)); }
   if (vw < 600) for (const e of document.querySelectorAll('button,input,select,textarea,[role=button]')) {
-    if (!vis(e) || скрыт(e)) continue; const r = e.getBoundingClientRect();
+    if (!vis(e) || скрыт(e)) continue; const r = галка(e) ? зона(e) : e.getBoundingClientRect();
     if (r.width <= 2 || r.height <= 2 || e.type === 'hidden') continue;
     if (r.width < 24 || r.height < 24) add('tap-target', name(e), Math.round(r.width) + '×' + Math.round(r.height));
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && parseFloat(getComputedStyle(e).fontSize) < 16) add('input-zoom', name(e), getComputedStyle(e).fontSize); }
