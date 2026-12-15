@@ -198,7 +198,7 @@ the others are stronger shows in the last row and in the table below.
 
 3254 tests · 1142 mutations, all caught · 633 mechanisms.
 
-Bar run of 2026-12-15, tree 9c9a341bea7a.
+Bar run of 2026-12-15, tree 4a52a42dfaa2.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -353,7 +353,7 @@ session) follows as a working rule is called a rule.
 
 ## Status
 
-Version 0.16.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 9c9a341bea7a.
+Version 0.16.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 4a52a42dfaa2.
 
 ## Contributing
 

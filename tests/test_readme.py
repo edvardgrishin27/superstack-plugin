@@ -119,9 +119,19 @@ class TestShowcasePlacesTheMeasuredNumbersGoInto(unittest.TestCase):
     """
 
     def test_both_showcases_have_the_places_for_badge_and_run_line(self):
+        """В исходной витрине — метки; в публичной выкладка их уже заменила
+        значком сборки и строкой прогона (0.16.0: тест знал только метки и
+        покраснел на GitHub, хотя витрина была собрана верно)."""
+        собрано = {"<!-- значок-сборки -->": r"actions/workflows/gates\.yml/badge\.svg",
+                   "<!-- строка-прогона -->":
+                       r"(?m)^(Версия|Version) \d+\.\d+\.\d+\. .*(прогон от|run of) \d{4}-"}
         for имя, текст in ОБЕ:
-            for место in ("<!-- значок-сборки -->", "<!-- строка-прогона -->"):
-                self.assertIn(место, текст, f"{имя}: нет места {место}")
+            for место, след in собрано.items():
+                if место in текст:
+                    continue
+                self.assertRegex(текст, след,
+                                 f"{имя}: нет ни места {место}, ни того, чем его "
+                                 "заменяет выкладка")
 
     def test_the_status_sentence_has_the_form_the_release_rewrites(self):
         self.assertRegex(README_RU, r"(?m)^Версия \d+\.\d+\.\d+\. Ворота")
