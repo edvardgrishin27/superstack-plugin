@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "w14s6.host-envelope-is-human-words",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "        if текст.lstrip().startswith(КОНВЕРТЫ_ХОСТА):",
+   "replace": "        if False:",
+   "why": "уведомление хоста о фоновой задаче снова пишется словами человека: в нем любое слово, и «да» или выдуманный факт засчитываются как сказанные им"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "W14.S2": {
+  "mutations": [
+   "w14s2.packet-not-written",
+   "w14s2.packet-on-screen"
+  ],
+  "tests": [
+   "tests/test_w14_blind_packet.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/blind_accept.py",
+   "plugins/superstack/skills/go/phases/6-приёмка.md"
+  ]
+ }
+}

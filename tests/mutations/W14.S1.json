@@ -1,0 +1,88 @@
+{
+ "mutations": [
+  {
+   "id": "w14s1.manifest-help-only-codes",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": ".split(\"\\n\\n\")[-2:])",
+   "replace": ".split(\"\\n\\n\")[-1:])",
+   "why": "--help печатает одни коды возврата: модель идёт читать исходник за списком флагов"
+  },
+  {
+   "id": "w14s1.manifest-no-said-hint",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    print(\"  в --answer и --said идут слова ЧЕЛОВЕКА дословно, как он написал \"",
+   "replace": "    print(\"  \"",
+   "why": "отказ «таких слов нет» снова не говорит, что принимается"
+  },
+  {
+   "id": "w14s1.criteria-no-hint",
+   "file": "plugins/superstack/tools/criteria.py",
+   "find": "    for подсказка in подсказки(итог[\"отказы\"]):",
+   "replace": "    for подсказка in []:",
+   "why": "отказ по «где» без совета, что писать, когда теста ещё нет"
+  },
+  {
+   "id": "w14s1.handoff-no-testcmd-hint",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "+ str(Path(__file__).resolve().parent / \"state_fields.py\")",
+   "replace": "+ \"state_fields.py-нет\"",
+   "why": "отказ «не задана команда тестов» не называет, как её задать"
+  },
+  {
+   "id": "w14s1.verify-no-detect-hint",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "\"распознаёт: package.json со скриптом test \"",
+   "replace": "\"распознаёт: \"",
+   "why": "гейт «проверять нечем» не говорит, какой тест он увидит"
+  },
+  {
+   "id": "w14s1.prove-no-form",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "        print(ФОРМА_НАБОРА, file=sys.stderr)",
+   "replace": "        pass",
+   "why": "при отсутствии набора поломок форма файла не печатается"
+  },
+  {
+   "id": "w14s1.theme-no-fix",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "        строки.append(_что_делать(каталог(root), root, переменные, находки))",
+   "replace": "        pass",
+   "why": "сверка темы называет число, но не переменную-замену"
+  },
+  {
+   "id": "w14s1.progress-help-empty",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        print(_вызовы(), file=sys.stderr)",
+   "replace": "        print(\"\", file=sys.stderr)",
+   "why": "progress.py --help ничего не печатает"
+  },
+  {
+   "id": "w14s1.single-direct-silent",
+   "file": "plugins/superstack/tools/handoff_single.py",
+   "find": "    if \"--single\" in sys.argv[1:]:",
+   "replace": "    if False:",
+   "why": "прямой запуск handoff_single.py не работает и молчит о рабочем вызове"
+  },
+  {
+   "id": "w14s1.launch-no-hint",
+   "file": "plugins/superstack/tools/launch.py",
+   "find": "        if подсказка and not итог.get(\"ok\"):",
+   "replace": "        if False:",
+   "why": "без команды запуска ответ «no_command» без совета"
+  },
+  {
+   "id": "w14s1.design-no-tokens-form",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "\"переносится в код: его каждый раз выбирают заново. Файл: \"",
+   "replace": "\"переносится в код: его каждый раз выбирают заново. \"",
+   "why": "отказ «нет tokens.json» не называет имя файла рядом с формой"
+  },
+  {
+   "id": "w14s1.gates-g1-no-command",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "\"По каждой строке R##: manifest.py set .superstack/manifest.json R01 \"",
+   "replace": "\"R## \"",
+   "why": "красный G1 не называет команду закрытия строки"
+  }
+ ]
+}

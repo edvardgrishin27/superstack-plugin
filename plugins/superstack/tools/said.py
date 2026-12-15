@@ -115,6 +115,10 @@ def согласие(папка: Path) -> bool:
     return показан >= 0 and принят > показан
 
 
+#: Конверты, которые хост сам кладет в поле prompt: это не слова человека.
+КОНВЕРТЫ_ХОСТА = ("<task-notification>", "<system-reminder>", "<agent-message")
+
+
 def record(событие: dict) -> None:
     папка = Path(событие.get("cwd") or os.getcwd())
     if событие.get("hook_event_name") == "UserPromptSubmit":
@@ -127,6 +131,12 @@ def record(событие: dict) -> None:
         if host.хост() == host.DEEPSEEK:
             return
         текст = _чисто(str(событие.get("prompt") or ""))
+        if текст.lstrip().startswith(КОНВЕРТЫ_ХОСТА):
+            # Уведомление о фоновой задаче хост шлет тем же событием, что и
+            # сообщение человека. Замер 15.12.2026: оно легло в журнал его
+            # словами, а в нем была строка с выдуманным ником, и проверка
+            # выдуманных фактов решила, что ник назвал человек.
+            return
         if текст.strip():
             _дописать(папка, {"kind": "user", "text": текст})
         return

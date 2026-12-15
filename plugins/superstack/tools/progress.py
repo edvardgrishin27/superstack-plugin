@@ -629,11 +629,23 @@ def _приёмка(acc: "str | None", крит: list) -> "list | None":
     return строки + крит
 
 
+def _вызовы() -> str:
+    """Все формы вызова из шапки файла и пример задачи с критерием."""
+    doc = __doc__.strip()
+    формы = doc[doc.index("  python3 progress.py init"):]
+    return (формы + "\n\nпример: progress.py task .superstack/state.json 01 "
+            "\"сайт целиком\" --wave 1 --status waiting --zone \"index.html,tests/\" "
+            "--requirements R01 --goal \"что заработает\" --criterion "
+            "\"кнопка открывает Telegram|tests/booking.test.js|ссылка с ником|"
+            "ссылка пустая\"\nв «где»: файл, который уже есть, либо команда "
+            "(`npm test`), эндпоинт или экран")
+
+
 def main() -> int:
     halt_if_paused()
     argv = sys.argv[1:]
-    if len(argv) < 2:
-        print(__doc__.strip().split("\n\n")[-1], file=sys.stderr)
+    if len(argv) < 2 or "--help" in argv or "-h" in argv:
+        print(_вызовы(), file=sys.stderr)
         return 3
     cmd, path = argv[0], Path(argv[1])
     rest = argv[2:]
@@ -694,7 +706,10 @@ def main() -> int:
             data = set_stage(data, rest[0], rest[1], _flag(rest, "--detail", ""))
         elif cmd == "task":
             if len(rest) < 2:
-                return _fail("нужны id и имя задачи")
+                return _fail("нужны id и имя задачи: progress.py task <файл> <id> "
+                             "<имя> --wave N --status waiting|running [--zone a/,b] "
+                             "[--criterion \"что|где|высоко|низко[|мимо]\"]. Все "
+                             "флаги: progress.py --help")
             code = _flag(rest, "--exit-code")
             reqs = _flag(rest, "--requirements")
             zone = _flag(rest, "--zone")

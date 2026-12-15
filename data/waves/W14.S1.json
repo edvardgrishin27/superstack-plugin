@@ -1,0 +1,34 @@
+{
+ "W14.S1": {
+  "mutations": [
+   "w14s1.manifest-help-only-codes",
+   "w14s1.manifest-no-said-hint",
+   "w14s1.criteria-no-hint",
+   "w14s1.handoff-no-testcmd-hint",
+   "w14s1.verify-no-detect-hint",
+   "w14s1.prove-no-form",
+   "w14s1.theme-no-fix",
+   "w14s1.progress-help-empty",
+   "w14s1.single-direct-silent",
+   "w14s1.launch-no-hint",
+   "w14s1.design-no-tokens-form",
+   "w14s1.gates-g1-no-command"
+  ],
+  "tests": [
+   "tests/test_w14_hints.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/criteria.py",
+   "plugins/superstack/tools/design_pull.py",
+   "plugins/superstack/tools/gates.py",
+   "plugins/superstack/tools/handoff.py",
+   "plugins/superstack/tools/handoff_single.py",
+   "plugins/superstack/tools/launch.py",
+   "plugins/superstack/tools/manifest.py",
+   "plugins/superstack/tools/progress.py",
+   "plugins/superstack/tools/prove_tests.py",
+   "plugins/superstack/tools/theme.py",
+   "plugins/superstack/tools/verify.py"
+  ]
+ }
+}

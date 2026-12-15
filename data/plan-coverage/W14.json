@@ -1,0 +1,49 @@
+{
+ "mechanisms": [
+  {
+   "id": "W14.S1.tools-say-what-to-do",
+   "layer": "инструменты",
+   "mechanism": "отказ или неверный вызов инструмента печатает точную форму вызова и следующий шаг (манифест, критерии, дизайн, тема, verify, prove_tests, handoff, запуск): модели не нужно читать исходник инструмента",
+   "evidence": {
+    "file": "plugins/superstack/tools/criteria.py",
+    "contains": "    for подсказка in подсказки(итог[\"отказы\"]):"
+   }
+  },
+  {
+   "id": "W14.S2.blind-packet-to-file",
+   "layer": "инструменты",
+   "mechanism": "пакет слепой приёмки пишется в .superstack/blind-packet.json, на экран идёт короткая сводка с путём; полный текст на экране только с --json",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "        print(_сводка(v, цель))"
+   }
+  },
+  {
+   "id": "W14.S4.bench-hears-a-choice-without-question-mark",
+   "layer": "замер",
+   "mechanism": "подставной новичок в замере узнает просьбу выбрать или прислать без знака вопроса («Выбери одно направление:» с вариантами) и отвечает по сценарию, а не закрывает прогон ложным «готово»",
+   "evidence": {
+    "file": "tools/bench.py",
+    "contains": "        re.search(ПРОСЬБА_ВЫБРАТЬ, текст[-1500:], re.I | re.M)"
+   }
+  },
+  {
+   "id": "W14.S5.bench-checks-copy-with-deps",
+   "layer": "замер",
+   "mechanism": "замер проверяет копию проекта вместе с его зависимостями: node_modules подставляются ссылкой, и прогон с зеленой проверкой не записывается в «ложное готово»",
+   "evidence": {
+    "file": "tools/bench.py",
+    "contains": "                    цель.symlink_to(нм, target_is_directory=True)"
+   }
+  },
+  {
+   "id": "W14.S6.host-envelopes-are-not-human-words",
+   "layer": "слова человека",
+   "mechanism": "уведомления хоста (task-notification, system-reminder, agent-message), пришедшие тем же событием, что и сообщение человека, не пишутся в журнал его слов: ни «да», ни факт из них не засчитываются как сказанные им",
+   "evidence": {
+    "file": "plugins/superstack/tools/said.py",
+    "contains": "        if текст.lstrip().startswith(КОНВЕРТЫ_ХОСТА):"
+   }
+  }
+ ]
+}

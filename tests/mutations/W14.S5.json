@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "w14s5.bench-copy-without-deps",
+   "file": "tools/bench.py",
+   "find": "                    цель.symlink_to(нм, target_is_directory=True)",
+   "replace": "                    pass",
+   "why": "замер снова проверяет копию без зависимостей проекта: прогон с зеленой проверкой записывается в «ложное готово»"
+  }
+ ]
+}

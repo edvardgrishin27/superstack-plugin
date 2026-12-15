@@ -123,6 +123,9 @@ def сверить(root: Path) -> dict:
         return {"code": NOTHING, "issues": [],
                 "lines": ["в проекте нет файлов интерфейса: сверять нечего"]}
     свои = {design_pull.нормальный(v) for v in токены.values() if isinstance(v, str)}
+    имена = таблица()["vars"]
+    переменные = {design_pull.нормальный(v): f"var({имена[р]})"
+                  for р, v in токены.items() if isinstance(v, str) and р in имена}
     палитра = _палитра()
     находки, весь = [], []
     for f in файлы:
@@ -138,7 +141,11 @@ def сверить(root: Path) -> dict:
                         # `#fade-in {` — селектор, а не цвет.
                         continue
                     вид = "hardcoded" if design_pull.нормальный(m.group(0)) in свои else "foreign"
-                    находки.append({"kind": вид, "file": адрес, "line": n, "value": m.group(0)})
+                    находка = {"kind": вид, "file": адрес, "line": n, "value": m.group(0)}
+                    замена = переменные.get(design_pull.нормальный(m.group(0)))
+                    if вид == "hardcoded" and замена:
+                        находка["use"] = замена
+                    находки.append(находка)
             for m in палитра.finditer(строка):
                 находки.append({"kind": "palette", "file": адрес, "line": n,
                                 "value": m.group(0)})
@@ -146,8 +153,34 @@ def сверить(root: Path) -> dict:
     if len(шрифты) > design_pull.СЕМЕЙСТВ:
         находки.append({"kind": "fonts", "file": "", "line": 0,
                         "value": ", ".join(шрифты)})
-    return {"code": DIFF if находки else OK, "issues": находки,
-            "lines": [_фраза(x) for x in находки] or ["цвета и шрифты продукта из утверждённого дизайна"]}
+    строки = [_фраза(x) for x in находки] or ["цвета и шрифты продукта из утверждённого дизайна"]
+    if находки:
+        строки.append(_что_делать(каталог(root), root, переменные, находки))
+    return {"code": DIFF if находки else OK, "issues": находки, "lines": строки}
+
+
+def _что_делать(папка: Path, root: Path, переменные: dict, находки: list) -> str:
+    """Один абзац: чем заменить найденное. Без него искали по исходнику, как
+    называются переменные темы и откуда их брать."""
+    тема = папка / ТЕМА
+    try:
+        тема_есть = тема.is_file()
+        путь = тема.relative_to(root).as_posix()
+    except ValueError:
+        путь = str(тема)
+    шаги = []
+    if not тема_есть:
+        шаги.append("тема ещё не собрана: theme.py . --build")
+    шаги.append(f"подключи {путь} до своих стилей (в css: @import \"{путь}\"; в html: "
+                f"<link rel=\"stylesheet\" href=\"{путь}\">; для сайта, который отдаёт "
+                "одну папку, скопируй блок :root из theme.css в начало styles.css)")
+    if переменные:
+        шаги.append("замена: " + ", ".join(f"{ц} -> {v}" for ц, v in
+                                           sorted(переменные.items())))
+    if any(x["kind"] == "foreign" for x in находки):
+        шаги.append("цвет вне дизайна: либо возьми ближайший из замен выше, либо "
+                    "попроси человека добавить его в дизайн")
+    return "что делать: " + "; ".join(шаги)
 
 
 def _фраза(x: dict) -> str:

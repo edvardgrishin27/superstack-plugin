@@ -39,6 +39,8 @@ def записать(каталог: Path, ориентир: str, направл
     каталог = Path(каталог)
     if not каталог.is_dir():
         print(f"НЕ ЗАПИСАНО: нет каталога {каталог}", file=sys.stderr)
+        print(f"  заведи его и повтори тот же вызов: mkdir -p {каталог}",
+              file=sys.stderr)
         return 3
     atomic_store.записать_json(каталог / ФАЙЛ, {
         "reference": ориентир, "direction": направление.strip(),
@@ -62,7 +64,9 @@ def main(argv: list) -> int:
     if len(plain) != 1 or stray or _флаг(argv, "--reference") is None \
             or _флаг(argv, "--direction") is None:
         print("вызов: design_intent.py <каталог> --reference \"<дословно>\" "
-              "--direction \"<выбранное>\" [--words \"<слова>\"]", file=sys.stderr)
+              "--direction \"<выбранное>\" [--words \"<слова>\"]\n  пример: design_intent.py "
+              ".superstack/design --reference \"как linear.app\" --direction "
+              "\"строгое, плотное\"", file=sys.stderr)
         return 3
     return записать(Path(plain[0]), _флаг(argv, "--reference"),
                     _флаг(argv, "--direction"), _флаг(argv, "--words") or "")

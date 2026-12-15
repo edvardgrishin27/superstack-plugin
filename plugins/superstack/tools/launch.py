@@ -70,6 +70,25 @@ SOFT_GRACE = 3.0
 
 ФАЙЛ_ПОДЪЁМА = "launch.json"
 
+#: Что делать при каждой причине, из-за которой продукт не поднялся. Голое
+#: «no_command» отправляло читать исходник.
+КАК_ЗАПИСАТЬ = ('python3 "{tools}/state_fields.py" set .superstack/state.json '
+                'launch_cmd "{пример}"')
+ЧТО_ДЕЛАТЬ = {
+    "no_command": "не записано, как запустить продукт. Сайт из готовых файлов: "
+                  + КАК_ЗАПИСАТЬ.format(
+                      tools="<tools>",
+                      пример="python3 -m http.server 8788 --bind 127.0.0.1 "
+                             "--directory site")
+                  + " (порт в команде -- и адрес http://localhost:8788 берётся "
+                    "из неё сам; иначе добавь launch_url). Сервер с кодом: "
+                    "команда запуска, например \"npm start\", и launch_url",
+    "no_answer": "команда запущена, адрес не ответил за отведённое время: "
+                 "проверь порт в launch_cmd и что команда не завершается сразу",
+    "died": "команда запуска завершилась сама, не дав ответа: запусти её "
+            "вручную и прочитай ошибку",
+}
+
 
 def _состояние(root: Path) -> Path:
     return root / ".superstack" / "state.json"
@@ -284,6 +303,10 @@ def main() -> int:
         print(json.dumps(итог, ensure_ascii=False))
     else:
         print(итог.get("url") or итог.get("result") or итог.get("reason"))
+        подсказка = ЧТО_ДЕЛАТЬ.get(итог.get("reason") or "")
+        if подсказка and not итог.get("ok"):
+            print("что делать: " + подсказка.replace(
+                "<tools>", str(Path(__file__).resolve().parent)), file=sys.stderr)
     return код(итог)
 
 

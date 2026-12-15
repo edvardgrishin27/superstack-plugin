@@ -6445,6 +6445,108 @@
    ],
    "anchor": "6b3e492465054552"
   },
+  "w14s1.criteria-no-hint": {
+   "tests": [
+    "tests/test_w14_hints.py::Критерии::test_несуществующий_файл_в_где_подсказывает_команду"
+   ],
+   "anchor": "e2632141a243899c"
+  },
+  "w14s1.design-no-tokens-form": {
+   "tests": [
+    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+   ],
+   "anchor": "57e183e51e6e9d16"
+  },
+  "w14s1.gates-g1-no-command": {
+   "tests": [
+    "tests/test_w14_hints.py::Проверка::test_гейт_g1_называет_команду_закрытия_строки"
+   ],
+   "anchor": "638626e312fdcd17"
+  },
+  "w14s1.handoff-no-testcmd-hint": {
+   "tests": [
+    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+   ],
+   "anchor": "f343ee038e0d3508"
+  },
+  "w14s1.launch-no-hint": {
+   "tests": [
+    "tests/test_w14_hints.py::Запуск::test_без_команды_запуска_называется_пример_для_статики"
+   ],
+   "anchor": "94e68c91f55ec0d8"
+  },
+  "w14s1.manifest-help-only-codes": {
+   "tests": [
+    "tests/test_w14_hints.py::Манифест::test_help_печатает_формы_вызова_а_не_одни_коды"
+   ],
+   "anchor": "cb4b044c3ee9484d"
+  },
+  "w14s1.manifest-no-said-hint": {
+   "tests": [
+    "tests/test_w14_hints.py::Манифест::test_чужие_слова_в_ответе_называют_что_принимается"
+   ],
+   "anchor": "857bd1d46aa6967d"
+  },
+  "w14s1.progress-help-empty": {
+   "tests": [
+    "tests/test_w14_hints.py::Критерии::test_progress_help_печатает_форму_критерия"
+   ],
+   "anchor": "a72d36eb92b27b61"
+  },
+  "w14s1.prove-no-form": {
+   "tests": [
+    "tests/test_w14_hints.py::Проверка::test_нет_набора_поломок_печатает_форму_файла"
+   ],
+   "anchor": "a20f45951ea14e0d"
+  },
+  "w14s1.single-direct-silent": {
+   "tests": [
+    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+   ],
+   "anchor": "8a18ec565c4c6091"
+  },
+  "w14s1.theme-no-fix": {
+   "tests": [
+    "tests/test_w14_hints.py::Дизайн::test_тема_называет_замену_числа_переменной"
+   ],
+   "anchor": "7bc1dee1bd67b953"
+  },
+  "w14s1.verify-no-detect-hint": {
+   "tests": [
+    "tests/test_w14_hints.py::Проверка::test_нет_тестов_называет_что_гейт_распознаёт"
+   ],
+   "anchor": "75d210297a16c169"
+  },
+  "w14s2.packet-not-written": {
+   "tests": [
+    "tests/test_w14_blind_packet.py::Пакет::test_большой_пакет_уходит_в_файл"
+   ],
+   "anchor": "4cac879d929bd9c6"
+  },
+  "w14s2.packet-on-screen": {
+   "tests": [
+    "tests/test_w14_blind_packet.py::Пакет::test_большой_пакет_уходит_в_файл"
+   ],
+   "anchor": "6ee2704de89c3241"
+  },
+  "w14s4.choice-without-question-mark": {
+   "tests": [
+    "tests/test_bench.py::Сценарий::test_новичок_отвечает_по_сценарию"
+   ],
+   "anchor": "b516bcf93f626136"
+  },
+  "w14s5.bench-copy-without-deps": {
+   "tests": [
+    "tests/test_bench.py::Показатели::test_зависимости_проекта_доезжают_до_проверки"
+   ],
+   "anchor": "8ba724abe329adaf"
+  },
+  "w14s6.host-envelope-is-human-words": {
+   "tests": [
+    "tests/test_said.py::ХукТест::test_а_уведомление_хоста_не_слова_человека"
+   ],
+   "anchor": "d23deb90215a1bbd"
+  },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"

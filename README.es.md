@@ -11,9 +11,9 @@
 
 **Describe un producto con tus palabras. Recibe una versión que funciona y la dirección para abrirla. Lo da por terminado una comprobación, no el modelo.**
 
-[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.18.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3293-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1171-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requisitos)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -54,6 +54,7 @@ uno con un mecanismo propio, y cada mecanismo está en un archivo que puedes abr
 | Un cambio rompió algo que funcionaba | Antes de cada cambio se toma una instantánea. «Déjalo como estaba» la restaura con una frase |
 | No sabes qué está pasando ni cuánto falta | Una página de progreso en el navegador. Su cifra principal solo cuenta lo que la máquina verificó |
 | La web se rompe en la página real | La web terminada se abre en un navegador y se comprueba. El texto no se sale ni se superpone, las imágenes no están rotas, los nombres y precios largos no rompen el diseño y en el móvil no hace falta ampliar. La casilla de consentimiento tiene tamaño normal |
+| La web parece una plantilla típica de IA | Antes de construir eliges una dirección y ves los tableros de diseño. Los colores y las fuentes pasan al código tal cual. 60 reglas contra el aspecto de plantilla revisan la página terminada en el móvil y en el portátil. El código comprueba 54, un juez aparte mira las capturas para las otras 6. Cada hallazgo indica su lugar en la página |
 | Explicar tu gusto de nuevo cada vez | Tu gusto («títulos grandes», «sin tarjetas») y tus excepciones a propósito se guardan con tus palabras. Las páginas siguientes las respetan |
 | La web presenta datos inventados sobre tu negocio como ciertos | Un dato que no dijiste (titulación, dirección, precios, reseñas) lleva la etiqueta «Ejemplo» o queda como hueco visible. La comprobación de la página detecta el que no está marcado |
 | Tras una pausa todo empieza de cero | El trabajo sigue desde el mismo punto. Antes de empezar, el plugin pregunta solo lo que sabes tú |
@@ -176,6 +177,7 @@ los demás salen de su código y sus descripciones del 5 de diciembre de 2026. L
 | Parar con una palabra | **sí** (`tools/pause.py`) | no | no | no |
 | Tu lista de requisitos | **sí**, literal y numerada, solo se quita con tu propia cita (`tools/manifest.py`) | tareas del plan | tareas numeradas | requisitos numerados que escribe el modelo |
 | Cómo se empieza | se instala el plugin una vez, luego siete comandos y palabras normales | un plugin, las skills se activan solas | un plugin y una configuración en cada proyecto | un programa aparte en Python, `specify`, luego comandos paso a paso |
+| Revisión del diseño | **sí**, 60 reglas contra el aspecto de plantilla, el código comprueba 54 en la página real, un juez revisa 6 en capturas (`tools/craft_check.py`) | bocetos en el navegador mientras se habla, la página terminada no se revisa | no | no |
 | Dónde funciona | Claude Code, Google Antigravity y DeepSeek Harness (`plugins/superstack/hosts/`) | Claude Code y otros agentes | Claude Code y otros agentes | Claude Code y otros agentes |
 
 ### Cuándo te conviene otro conjunto

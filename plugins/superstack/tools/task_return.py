@@ -205,7 +205,12 @@ def сдать(root: Path, tid: str, файл: "Path | None") -> tuple:
         return RED, строки + [f"файл вне зоны: {п}" for п in з["вне"]]
     v = прогон(root)
     if v.get("status") == "absent":
-        return NOTHING, строки + ["тестов нет: доказывать нечем"]
+        return NOTHING, строки + [
+            "тестов нет: доказывать нечем",
+            "заведи тест, который гейт увидит: package.json со скриптом test "
+            "(\"test\": \"node --test tests/\") и файл tests/*.test.js; Python — "
+            "tests/test_*.py. Проверь: verify.py . — должен дать ПРОШЛО; потом "
+            "повтори task_return"]
     if v.get("status") != "pass":
         причина = str(v.get("detail") or v.get("next") or "тесты красные").splitlines()[0][:200]
         return RED, строки + [f"тесты красные: {причина}",

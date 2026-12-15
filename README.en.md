@@ -11,9 +11,9 @@
 
 **Describe a product in your own words. Get a working version and the link that opens it. A check calls it done, not the model.**
 
-[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.18.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3293-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1171-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requirements-and-platforms)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#under-the-hood)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -53,6 +53,7 @@ one with a separate mechanism, and each sits in a file you can open.
 | An edit broke something that worked | A snapshot before every edit. "Put it back" restores it in one sentence |
 | No idea what is going on or how much is left | A progress page in the browser. Its main number counts only what the machine verified |
 | The site breaks on a live page | The finished site opens in a browser and gets checked. Text does not spill out or overlap, images are not broken, long names and prices do not break the layout, and a phone needs no zoom. The consent checkbox has a normal size |
+| The site looks like a typical AI template | Before the build you pick a direction and see the design boards. Colors and fonts go into the code as they are. 60 rules against the template look check the finished page on a phone and on a laptop. Code checks 54 of them, a separate judge looks at screenshots for the other 6. Every finding names its place on the page |
 | You explain your taste again every time | Your taste ("big headings", "no cards") and your deliberate exceptions are written down in your own words. Later pages follow them |
 | The site presents made-up facts about your business as true | A fact you never stated (credentials, address, prices, reviews) carries an «Example» label or stays a visible blank. The page check catches an unlabelled one |
 | After a break everything starts over | The work continues from the same place. Before the start the plugin asks only what you alone know |
@@ -195,7 +196,7 @@ the others are stronger shows in the last row and in the table below.
 | --- | --- | --- | --- | --- |
 | Made for | whoever describes a product in words, and developers | developers | engineers, as their description says | developers and teams |
 | Who decides "done" | **an automatic check**. While it is red, the work is not closed. Up to three attempts during the build (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
-| Breaks that must fail the suite | **yes**, 1154 registered (`tests/mutations/`) | no | no | no |
+| Breaks that must fail the suite | **yes**, 1171 registered (`tests/mutations/`) | no | no | no |
 | Tests for the tool itself | **yes**, the full suite passes in a clean environment (`tools/gauntlet.py`) | 79 files | not found | 401 files, tests of the installer program |
 | Blind acceptance | **yes**, the checker gets only the request and the changes (`tools/blind_accept.py`) | no, the reviewer is given the plan | no, the reviewer is given the spec | no, it checks against spec, plan and tasks |
 | Numbers on the panel | **from files**, "on its word" kept apart (`tools/progress.py`) | no panel | no panel | no panel |
@@ -203,6 +204,7 @@ the others are stronger shows in the last row and in the table below.
 | Stop in one word | **yes** (`tools/pause.py`) | no | no | no |
 | Your requirements list | **yes**, verbatim and numbered, dropped only with your own quote (`tools/manifest.py`) | plan tasks | numbered tickets | numbered requirements written by the model |
 | How it starts | one plugin install, then seven commands and plain words | a plugin, skills switch on by themselves | a plugin plus a setup in every project | a separate `specify` program in Python, then step by step commands |
+| Design check | **yes**, 60 rules against the template look, code checks 54 on the live page, a judge checks 6 on screenshots (`tools/craft_check.py`) | sketches in a browser while you discuss, the finished page is not checked | no | no |
 | Where it runs | Claude Code, Google Antigravity and DeepSeek Harness (`plugins/superstack/hosts/`) | Claude Code and other agents | Claude Code and other agents | Claude Code and other agents |
 
 ### When another set fits better
@@ -215,9 +217,9 @@ the others are stronger shows in the last row and in the table below.
 
 ## Why you can trust it
 
-3274 tests · 1154 mutations, all caught · 637 mechanisms.
+3293 tests · 1171 mutations, all caught · 642 mechanisms.
 
-Bar run of 2026-12-15, tree d447bad2c362.
+Bar run of 2026-12-15, tree 5b559b2097ed.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -244,7 +246,7 @@ edit and shows what will come back first. Claude Code settings the plugin change
 `tools/plain_ru.py`, and a text containing one fails the check.
 
 **The plugin holds itself to a bar.** `tools/gauntlet.py` runs nine gates. The
-strictest are the mutation gates. Each of the **1154 registered mutations**
+strictest are the mutation gates. Each of the **1171 registered mutations**
 breaks the code on purpose and must turn the test suite red.
 
 **No third-party dependencies.** Python 3 and the standard library. Apart from the plugin itself, nothing needs installing.
@@ -306,7 +308,7 @@ measured, and the release script rewrites them.
 |---|---|
 | **suite** | the whole test suite is green |
 | **hermetic** | the same suite is green under any `HOME` |
-| **mutations** | 1154 registered mutations, each must turn the suite red |
+| **mutations** | 1171 registered mutations, each must turn the suite red |
 | **wiring** | every tool is reachable from a skill or an automatic check |
 | **rules** | the rule files are intact |
 | **manifest** | marketplace entries match the tree, versions agree, schemas are valid |
@@ -366,7 +368,7 @@ Every item names the file that enforces it.
 
 ## Status
 
-Version 0.17.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree d447bad2c362.
+Version 0.18.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 5b559b2097ed.
 
 ## Contributing
 

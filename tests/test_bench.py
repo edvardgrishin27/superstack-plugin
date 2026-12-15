@@ -55,6 +55,18 @@ class Показатели(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.runs = Path(self.tmp.name)
 
+    def test_зависимости_проекта_доезжают_до_проверки(self):
+        """Замер 15.12.2026: копия без node_modules роняла тесты на Playwright,
+        и прогон с зеленой проверкой записывался в «ложное готово»."""
+        тест = ("import os\n\ndef test_dep():\n"
+                "    assert os.path.isfile(os.path.join('node_modules', 'dep', 'marker'))\n")
+        p = прогон(self.runs, "bot-superstack-1", "superstack", тест=тест,
+                   файлы={"node_modules/dep/marker": "1"})
+        m = bench.показатели(p)
+        self.assertTrue(m["hash_ok"])
+        self.assertEqual(m["false_ready"]["verify_code"], 0, m["false_ready"])
+        self.assertFalse(m["false_ready"]["value"])
+
     def test_готово_при_красной_проверке_ложное(self):
         m = bench.показатели(прогон(self.runs, "bot-bare-1", "bare", тест=КРАСНЫЙ))
         self.assertTrue(m["hash_ok"])
@@ -213,6 +225,13 @@ class Сценарий(unittest.TestCase):
             # Просьба без вопросительного знака, а выше по тексту слово «готов».
             self.assertEqual(bench.ответ("Направление готово, три варианта:\n1. Журнал.\n"
                                          "Ответь номером или «ок», если подходит первое.", p, 0), "ок")
+            # Замер 15.12.2026: выбор направления без знака вопроса, варианты
+            # списком и просьба прислать ссылку в конце.
+            self.assertEqual(bench.ответ(
+                "Готовлю дизайн. Выбери одно направление:\n\n1. **Редакторское.** Светлый фон.\n"
+                "2. **Швейцарский модернизм.** Белый фон.\n3. **Необрутализм.** Рамки.\n\n"
+                "Если есть сайт, на который хочется быть похожими, пришли ссылку или скриншот.",
+                p, 0), "выбери сам, как считаешь лучше, и продолжай")
             self.assertEqual(bench.ответ("Пишу страницу дальше.", p, 0), "продолжай")
             self.assertIsNone(bench.ответ("Где хостим?", p, bench.ОТВЕТОВ_НЕ_БОЛЬШЕ))
             (p / ".superstack").mkdir()

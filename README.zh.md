@@ -11,9 +11,9 @@
 
 **用你自己的话描述产品。得到一个能运行的版本，以及打开它的地址。宣布完成的是检查程序，而不是模型。**
 
-[![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.18.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3293-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1171-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#系统要求)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#系统要求)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -51,6 +51,7 @@ SUPERSTACK 用单独的机制解决每一个问题，每个机制都在一个你
 | 一次修改把原本能用的东西弄坏了 | 每次修改前都会拍快照。一句“恢复原样”就能回去 |
 | 不知道进展如何、还剩多少 | 浏览器里有进度页。上面的主数字只统计机器验证过的部分 |
 | 网站在真实页面上出毛病 | 做好的网站会在浏览器里打开并检查。文字不溢出、不重叠，图片不破损，过长的名字和价格不会撑坏版面，手机上不用放大。同意勾选框保持正常大小，字体带有俄文字母 |
+| 网站看起来像典型的 AI 模板 | 动手之前你先选方向、看设计画板。颜色和字体按原样进入代码。60 条反模板规则在手机和电脑上检查做好的页面，其中 54 条由代码检查，6 条由单独的评审看截图。每个问题都会指出它在页面上的位置 |
 | 每次都要重新解释你的品味 | 你的品味（“大标题”“不要卡片”）和你有意定下的例外，会用你的原话记下来。后面的页面都会照着做 |
 | 网站把编造的信息当成关于你业务的事实 | 你没说过的事实（资质、地址、价格、评价）要么标注“示例”，要么留作可见的空位。未标注的会被页面检查拦下 |
 | 中断之后一切从头开始 | 工作从原来的地方继续。开工前，插件只问只有你知道的事 |
@@ -162,6 +163,7 @@ SUPERSTACK 一栏给出了可以打开的文件。其他工具集的数据来自
 | 一个字就能停 | **有**（`tools/pause.py`） | 无 | 无 | 无 |
 | 你的需求清单 | **有**，逐字记录并编号，只能用你的原话删除（`tools/manifest.py`） | 计划中的任务 | 带编号的任务 | 带编号的需求，由模型编写 |
 | 怎么开始用 | 装一次插件，然后用七个命令和普通的话 | 插件，技能自动启用 | 插件，每个项目单独设置 | 单独的 Python 程序 `specify`，再逐步执行命令 |
+| 设计检查 | **有**，60 条反模板规则，54 条由代码在真实页面上检查，6 条由评审看截图（`tools/craft_check.py`） | 讨论时在浏览器里显示草图，不检查做好的页面 | 无 | 无 |
 | 在哪里运行 | Claude Code、Google Antigravity 和 DeepSeek Harness（`plugins/superstack/hosts/`） | Claude Code 和其他智能体 | Claude Code 和其他智能体 | Claude Code 和其他智能体 |
 
 ### 什么时候其他工具集更合适

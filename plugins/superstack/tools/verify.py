@@ -304,7 +304,12 @@ def verdict(results: list, project: Path, unrunnable: tuple = ()) -> dict:
             "blockers": ["проект не объявил ни одной проверки"],
             "evidence": [],
             "next": "завести хотя бы один тест — иначе «готово» останется "
-                    "утверждением, которое нечем подтвердить",
+                    "утверждением, которое нечем подтвердить. Что гейт "
+                    "распознаёт: package.json со скриптом test "
+                    "(\"scripts\": {\"test\": \"node --test tests/\"}) и тест в "
+                    "tests/*.test.js; Python — tests/test_*.py и pytest; "
+                    "go.mod, Cargo.toml или Makefile с целью test. После — "
+                    "повтори verify.py",
         }
 
     blockers, evidence = [], []

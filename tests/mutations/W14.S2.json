@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "w14s2.packet-not-written",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "        цель.write_text(текст + \"\\n\", encoding=\"utf-8\")",
+   "replace": "        pass",
+   "why": "пакет приёмки не пишется в файл: судье нечего читать"
+  },
+  {
+   "id": "w14s2.packet-on-screen",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "        print(_сводка(v, цель))",
+   "replace": "        print(json.dumps(v, ensure_ascii=False, indent=1))",
+   "why": "пакет снова целиком на экране (40-50 КБ в контексте)"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "W14.S6": {
+  "mutations": [
+   "w14s6.host-envelope-is-human-words"
+  ],
+  "tests": [
+   "tests/test_said.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/said.py"
+  ]
+ }
+}

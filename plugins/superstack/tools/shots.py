@@ -344,6 +344,9 @@ def сверить(root: Path) -> dict:
     if огл.get("failed"):
         вид = огл["failed"] if огл["failed"] in ПРИЧИНЫ else "browser"
         строки.append(языки.t("shots_failed_" + вид, я))
+        if вид in ("no_command", "no_address"):
+            строки.append("что делать: " + launch.ЧТО_ДЕЛАТЬ["no_command"].replace(
+                "<tools>", str(Path(__file__).resolve().parent)))
     if огл.get("fingerprint") != отпечаток(root):
         строки.append(языки.t("shots_stale", я))
     есть = {(z.get("screen"), z.get("width")): z for z in огл.get("shots") or []}

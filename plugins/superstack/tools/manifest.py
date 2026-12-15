@@ -411,6 +411,10 @@ def _не_его_слова(lock) -> int:
     lock.__exit__()
     import said
     print(f"НЕ УДАЛОСЬ: {said.НЕТ}", file=sys.stderr)
+    print("  в --answer и --said идут слова ЧЕЛОВЕКА дословно, как он написал "
+          "в чате (короткое «ок» годится, если он так и ответил); пересказ и "
+          "твой текст не принимаются. Не его слова: оставь строку открытой "
+          "и спроси его ещё раз.", file=sys.stderr)
     return 1
 
 
@@ -433,8 +437,12 @@ def _flag(argv: list, name: str, default=None):
 def main() -> int:
     halt_if_paused()
     argv = sys.argv[1:]
-    if len(argv) < 2:
-        print(__doc__.strip().split("\n\n")[-1], file=sys.stderr)
+    if len(argv) < 2 or "--help" in argv or "-h" in argv:
+        # Форма вызова целиком, а не одни коды возврата: по `--help` модель
+        # иначе шла читать исходник за списком флагов.
+        print("\n\n".join(__doc__.strip().split("\n\n")[-2:]), file=sys.stderr)
+        print("пример: python3 manifest.py add .superstack/manifest.json R01 "
+              "--quote \"слова из брифа дословно\"", file=sys.stderr)
         return 3
     cmd, path = argv[0], Path(argv[1])
     rest = argv[2:]

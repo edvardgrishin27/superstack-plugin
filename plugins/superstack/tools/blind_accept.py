@@ -555,6 +555,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from host import halt_if_paused  # noqa: E402,F401
 
 
+ФАЙЛ_ПАКЕТА = "blind-packet.json"
+
+
+def _сводка(v: dict, цель: Path) -> str:
+    """Записать пакет в файл и вернуть короткую сводку для экрана."""
+    текст = json.dumps(v, ensure_ascii=False, indent=1)
+    try:
+        цель.parent.mkdir(parents=True, exist_ok=True)
+        цель.write_text(текст + "\n", encoding="utf-8")
+    except OSError as e:
+        return (f"пакет в файл записать не вышло ({e}): повтори с --json — "
+                "полный пакет придёт на экран")
+    if v["status"] != "ready":
+        return f"пакет: {цель} ({len(текст)} знаков); статус {v['status']}; дальше: {v['next']}"
+    return (f"пакет: {цель} ({len(текст)} знаков, файлов показано "
+            f"{len(v['shown_files'])}). Дальше: дай агенту blind-acceptance "
+            "ЭТОТ ПУТЬ — он прочтёт файл сам и увидит просьбу, слова человека "
+            "и изменения, ничего больше. Сам файл не читай и не вставляй в чат.")
+
+
 def main() -> int:
     halt_if_paused()
     argv = [a for a in sys.argv[1:] if a != "--json"]
@@ -581,6 +601,13 @@ def main() -> int:
                                  diff_p.read_text("utf-8", errors="replace")))
     if not quiet:
         print(human(v), file=sys.stderr)
+        # Пакет — это просьба плюс весь diff: десятки килобайт. На экран он не
+        # идёт, остаётся в контексте до конца прогона и ничего там не делает.
+        # В файл — целиком, на экран — путь, размер и что делать дальше.
+        цель = (Path(argv[1]) / ".superstack" if argv[0] == "collect"
+                else Path(argv[1]).resolve().parent) / ФАЙЛ_ПАКЕТА
+        print(_сводка(v, цель))
+        return EXIT.get(v["status"], 2)
     print(json.dumps(v, ensure_ascii=False, indent=1))
     return EXIT.get(v["status"], 2)
 

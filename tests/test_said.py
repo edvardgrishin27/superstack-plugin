@@ -66,6 +66,18 @@ class ХукТест(Журнал):
         self.assertTrue(said.has(self.root, "экспорт в pdf"))
         self.assertFalse(said.has(self.root, "экспорт не нужен"))
 
+    def test_а_уведомление_хоста_не_слова_человека(self):
+        """Замер 15.12.2026: уведомление о фоновой задаче легло в журнал словами
+        человека, и выдуманный ник из него сошел за сказанный."""
+        self.сказал("<task-notification>\n<task-id>a1</task-id>\n"
+                    "<result>подвал: @stretch_studio, да</result>\n</task-notification>")
+        self.assertFalse(said.has(self.root, "@stretch_studio"))
+        self.assertFalse(said.has(self.root, "да"))
+        self.сказал("  <system-reminder>да</system-reminder>")
+        self.assertFalse(said.has(self.root, "да"))
+        self.сказал("да, ставь")
+        self.assertTrue(said.has(self.root, "да"))
+
     def test_б_ключ_не_доходит_до_журнала(self):
         self.сказал(f"вот токен {КЛЮЧ} для гитхаба")
         текст = said.журнал(self.root).read_text("utf-8")
