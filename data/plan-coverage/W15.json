@@ -1,0 +1,67 @@
+{
+ "mechanisms": [
+  {
+   "id": "W15.S1.batch-records-all-or-none",
+   "layer": "инструменты",
+   "mechanism": "manifest add/set, premortem add и progress debt принимают несколько записей одним вызовом через --next: каждая проверяется как одиночная, отказ называет виноватую, при отказе не пишется ни одна",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "    группы = _группы(rest)"
+   }
+  },
+  {
+   "id": "W15.S1.premortem-batch",
+   "layer": "инструменты",
+   "mechanism": "находки разбора рисков пишутся пакетом через --next, файл сохраняется один раз после последней",
+   "evidence": {
+    "file": "plugins/superstack/tools/premortem.py",
+    "contains": "            куски.append([]) if a == \"--next\" else куски[-1].append(a)"
+   }
+  },
+  {
+   "id": "W15.S1.debt-batch",
+   "layer": "инструменты",
+   "mechanism": "долги (заглушка, допущение, переменная) пишутся пакетом через --next, все или ни одного",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "            группы = _группы(rest)"
+   }
+  },
+  {
+   "id": "W15.S2.phase-snap-and-fields-one-call",
+   "layer": "инструменты",
+   "mechanism": "progress.py phase на смене этапа сам делает снимок папки (--snap) и пишет поля состояния (--field): на диске то же, что давала цепочка из трёх вызовов, код отказа снимка виден",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "        return _снимок_этапа(path, rest[0])"
+   }
+  },
+  {
+   "id": "W15.S2.phase-fields-same-write",
+   "layer": "инструменты",
+   "mechanism": "поля из --field проходят проверку state_fields.py set и пишутся в одной записи с этапом: ошибка поля оставляет этап прежним",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "            for k, v in _поля_этапа(rest):"
+   }
+  },
+  {
+   "id": "W15.S3.phases-call-one-command",
+   "layer": "фазы",
+   "mechanism": "фазы 0, 1, 2 и 4 учат пакетную запись и одну команду смены этапа вместо цепочки одиночных вызовов; вес пути лендинга не вырос",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "--detail \"ушёл собирать правила внешнего вида\" --snap"
+   }
+  },
+  {
+   "id": "W15.S4.foreign-server-is-not-the-product",
+   "layer": "запуск",
+   "mechanism": "если адрес продукта отвечает еще до запуска, его держит чужой процесс: запуск отказывает с причиной busy, и снимки, проверка дизайна и «продукт открылся» не мерят чужую страницу",
+   "evidence": {
+    "file": "plugins/superstack/tools/launch.py",
+    "contains": "        yield {\"ok\": False, \"reason\": \"busy\", \"url\": url, \"cmd\": cmd,"
+   }
+  }
+ ]
+}

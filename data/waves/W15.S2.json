@@ -1,0 +1,15 @@
+{
+ "W15.S2": {
+  "mutations": [
+   "w15s2.phase-snap-skipped",
+   "w15s2.phase-field-dropped",
+   "w15s2.snap-failure-hidden"
+  ],
+  "tests": [
+   "tests/test_w15_batch.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/progress.py"
+  ]
+ }
+}

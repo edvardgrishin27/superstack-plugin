@@ -1,0 +1,15 @@
+{
+ "W15.S4": {
+  "mutations": [
+   "w15s4.foreign-server-accepted"
+  ],
+  "tests": [
+   "tests/test_launch.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/launch.py",
+   "plugins/superstack/tools/shots.py",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

@@ -87,6 +87,9 @@ SOFT_GRACE = 3.0
                  "проверь порт в launch_cmd и что команда не завершается сразу",
     "died": "команда запуска завершилась сама, не дав ответа: запусти её "
             "вручную и прочитай ошибку",
+    "busy": "адрес отвечает ещё до запуска: его держит чужой процесс, и снимки "
+            "показали бы не этот продукт. Возьми свободный порт в launch_cmd "
+            "(и launch_url), команда должна сама поднимать сервер продукта",
 }
 
 
@@ -194,6 +197,13 @@ def поднятый(root: Path, timeout: float = TIMEOUT):
     if not cmd:
         yield {"ok": False, "reason": "no_command", "url": None, "cmd": None}
         return
+    if url and отвечает(url):
+        # Замер 15.12.2026: на порту 8788 десять дней жил чужой сервер, команда
+        # запуска была заглушкой, и снимки, проверка дизайна и «продукт
+        # открылся» мерили чужую страницу. Ответ до запуска — не наш ответ.
+        yield {"ok": False, "reason": "busy", "url": url, "cmd": cmd,
+               "result": "адрес отвечает до запуска"}
+        return
     p = _поднять(root, cmd)
     try:
         итог = дождаться(p, url, timeout)
@@ -240,6 +250,11 @@ def keep(root: Path, timeout: float = TIMEOUT) -> dict:
     когда = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not cmd:
         итог = {"ok": False, "reason": "no_command", "url": None, "at": когда}
+        _записать_подъём(root, итог)
+        return итог
+    if url and отвечает(url):
+        итог = {"ok": False, "reason": "busy", "url": url, "at": когда,
+                "result": "адрес отвечает до запуска"}
         _записать_подъём(root, итог)
         return итог
     p = _поднять(root, cmd)

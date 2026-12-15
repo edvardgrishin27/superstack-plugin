@@ -6547,6 +6547,72 @@
    ],
    "anchor": "d23deb90215a1bbd"
   },
+  "w15s1.debt-next-ignored": {
+   "tests": [
+    "tests/test_w15_batch.py::ПакетДолгов::test_неверный_вид_в_пакете_не_пишет_ничего"
+   ],
+   "anchor": "83da2e58f866af6c"
+  },
+  "w15s1.manifest-batch-no-culprit": {
+   "tests": [
+    "tests/test_w15_batch.py::ПакетМанифеста::test_плохая_цитата_в_пакете_называется_и_ничего_не_пишется"
+   ],
+   "anchor": "86a1ae7f8639e90f"
+  },
+  "w15s1.manifest-batch-skips-bad-record": {
+   "tests": [
+    "tests/test_w15_batch.py::ПакетМанифеста::test_пакет_set_с_чужим_id_не_меняет_годные"
+   ],
+   "anchor": "245858aa43e9f2ab"
+  },
+  "w15s1.manifest-next-ignored": {
+   "tests": [
+    "tests/test_w15_batch.py::ПакетМанифеста::test_пакет_add_и_set_даёт_то_же_что_цепочка"
+   ],
+   "anchor": "605d733637b9d9c4"
+  },
+  "w15s1.premortem-next-ignored": {
+   "tests": [
+    "tests/test_w15_batch.py::ПакетРазбораРисков::test_пакет_даёт_то_же_что_цепочка"
+   ],
+   "anchor": "a64f150771b49ef5"
+  },
+  "w15s2.phase-field-dropped": {
+   "tests": [
+    "tests/test_w15_batch.py::СменаЭтапа::test_одна_команда_даёт_то_же_что_прежняя_цепочка"
+   ],
+   "anchor": "85f9d783414b96fd"
+  },
+  "w15s2.phase-snap-skipped": {
+   "tests": [
+    "tests/test_w15_batch.py::СменаЭтапа::test_одна_команда_даёт_то_же_что_прежняя_цепочка"
+   ],
+   "anchor": "da8a4e660f3869b6"
+  },
+  "w15s2.snap-failure-hidden": {
+   "tests": [
+    "tests/test_w15_batch.py::СменаЭтапа::test_снимок_не_сделан_код_отказа_виден"
+   ],
+   "anchor": "edeaa9c3fb2e2c85"
+  },
+  "w15s3.phase0-back-to-two-calls": {
+   "tests": [
+    "tests/test_w15_batch.py::ФазыЗовутПакет::test_смена_этапа_одной_командой"
+   ],
+   "anchor": "3789875d3d0a5b92"
+  },
+  "w15s3.phase1-single-requirements": {
+   "tests": [
+    "tests/test_w15_batch.py::ФазыЗовутПакет::test_записи_пакетом"
+   ],
+   "anchor": "d12cd3a387b42932"
+  },
+  "w15s4.foreign-server-accepted": {
+   "tests": [
+    "tests/test_launch.py::LaunchTest::test_foreign_server_on_the_address_is_refused"
+   ],
+   "anchor": "d80b72c726d4899d"
+  },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"

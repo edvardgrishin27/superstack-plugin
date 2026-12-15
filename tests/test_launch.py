@@ -107,6 +107,24 @@ class LaunchTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertLess(time.monotonic() - t0, 30, "ожидание не ограничено")
 
+    def test_foreign_server_on_the_address_is_refused(self):
+        """Замер 15.12.2026: команда-заглушка и чужой сервер на том же порту —
+        снимки и «продукт открылся» мерили чужую страницу."""
+        чужой = subprocess.Popen([PY, "-m", "http.server", str(self.port), "--bind",
+                                  "127.0.0.1"], cwd=str(self.root),
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(чужой.wait)
+        self.addCleanup(чужой.terminate)
+        for _ in range(50):
+            if port_open(self.port):
+                break
+            time.sleep(0.1)
+        self.field("launch_cmd", "sleep 30")
+        self.field("launch_url", f"http://127.0.0.1:{self.port}/")
+        r = self.launch("--probe", "--timeout", "5")
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(json.loads(r.stdout)["reason"], "busy")
+
     def test_no_command_is_code_1(self):
         r = self.launch("--probe")
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)

@@ -35,6 +35,10 @@
     которое ничего не покупает и портит весь проход.
 
   python3 premortem.py add <файл> --q провал --what "..." --then "..."
+  python3 premortem.py add <файл> --q провал --what "..." --then "..." \
+                           --next --q цена --what "..." --then "..."
+        (несколько находок одним вызовом: каждая проверяется как одиночная,
+        отказ любой называет её, и не пишется ни одна)
   python3 premortem.py show <файл> [--mode full|semi|interview]
 
   код 0 — проход состоялся, 1 — нарушен, 2 — не проведён, 3 — вызов
@@ -188,9 +192,20 @@ def main() -> int:
     data = load(path)
 
     if cmd == "add":
+        # Находки через `--next`: все или ни одной. Проход, записанный
+        # наполовину, выглядит проведённым, а недостающая находка не видна.
+        куски = [[]]
+        for a in argv:
+            куски.append([]) if a == "--next" else куски[-1].append(a)
         try:
-            data = add(data, _one(argv, "--q"), _one(argv, "--what"),
-                       _one(argv, "--then"), _one(argv, "--outcome", ASK))
+            for номер, г in enumerate(куски, 1):
+                метка = f"находка {номер} из {len(куски)}: " if len(куски) > 1 else ""
+                try:
+                    data = add(data, _one(г, "--q"), _one(г, "--what"),
+                               _one(г, "--then"), _one(г, "--outcome", ASK))
+                except ValueError as e:
+                    raise ValueError(f"{метка}{e}" + ("; ничего не записано"
+                                                      if метка else ""))
         except ValueError as e:
             print(f"НЕ УДАЛОСЬ: {e}", file=sys.stderr)
             return 3

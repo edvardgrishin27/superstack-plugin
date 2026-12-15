@@ -39,6 +39,10 @@
   python3 manifest.py drop <файл> <id> --said "слова человека, отменяющие это"
   python3 manifest.py show <файл>
   python3 manifest.py md   <файл>
+  Несколько записей одним вызовом: куски `add` или `set` через `--next`.
+  Каждая проверяется как одиночная; отказ любой называет её, и не пишется ни одна:
+  python3 manifest.py add <файл> R01 --quote "..." --next R02 --implied "..."
+  python3 manifest.py set <файл> R01 in-spec --where "spec §1" --next R02 done
 
   код 0 — всё в порядке, 1 — манифест нарушен, 2 — не смог проверить,
   3 — вызов, 4 — файл уже есть и не пуст: ничего не тронуто (см. --fresh)
@@ -418,6 +422,22 @@ def _не_его_слова(lock) -> int:
     return 1
 
 
+def _группы(rest: list) -> list:
+    """Записи одного вызова: куски, разделённые `--next`. Пустой кусок —
+    ошибка вызова, а не молча пропущенная запись."""
+    группы, текущая = [], []
+    for a in rest:
+        if a == "--next":
+            группы.append(текущая)
+            текущая = []
+        else:
+            текущая.append(a)
+    группы.append(текущая)
+    if any(not г for г in группы):
+        raise ValueError("между --next или после него нет записи")
+    return группы
+
+
 def _fail(msg: str) -> int:
     print(f"НЕ УДАЛОСЬ: {msg}", file=sys.stderr)
     return 3
@@ -432,6 +452,70 @@ def _flag(argv: list, name: str, default=None):
     if name in argv and argv.index(name) + 1 < len(argv):
         return argv[argv.index(name) + 1]
     return default
+
+
+def _запись_add(data: dict, path: Path, rest: list, lock) -> "dict | int":
+    """Одно требование. Число вместо словаря — код отказа без записи."""
+    if not rest:
+        return _fail("нужен id требования")
+    rid = rest[0]
+    bp = brief_path(data, path)
+    btext = bp.read_text("utf-8", errors="replace") if bp and bp.is_file() else ""
+    if (q := _flag(rest, "--quote")) is not None:
+        return add(data, rid, EXPLICIT, quote=q, brief_text=btext,
+                   where=_flag(rest, "--where", ""))
+    if (b := _flag(rest, "--implied")) is not None:
+        return add(data, rid, IMPLIED, basis=b)
+    if (a := _flag(rest, "--answer")) is not None:
+        if a.strip() and not _слова_человека(path, a):
+            return _не_его_слова(lock)
+        return add(data, rid, ANSWER, quote=a)
+    # `--parent` и `--serves` — одно и то же поле. Раньше добавка знала
+    # только первый флаг, находка только второй, и ошибка не называла
+    # ни один: «находка обязана назвать требование, которому служит» —
+    # верно и бесполезно, потому что не говорит ЧЕМ. На живом прогоне
+    # это стоило четырёх отказов подряд и мусорной строки в манифесте,
+    # которую потом нечем было убрать.
+    if (t := _flag(rest, "--addition")) is not None:
+        return add(data, rid, ADDITION, basis=t,
+                   parent=_flag(rest, "--parent", _flag(rest, "--serves", "")))
+    if (d := _flag(rest, "--discovered")) is not None:
+        return add(data, rid, DISCOVERED, basis=d,
+                   parent=_flag(rest, "--serves", _flag(rest, "--parent", "")))
+    return _fail("нужен один из: --quote | --implied | --answer | "
+                 "--addition | --discovered")
+
+
+def _запись_set(data: dict, path: Path, rest: list, lock) -> "dict | int":
+    if len(rest) < 2:
+        return _fail("нужны id и статус")
+    return set_status(data, rest[0], rest[1], _flag(rest, "--where", ""),
+                      _flag(rest, "--why", _flag(rest, "--basis", "")))
+
+
+def _пакет(data: dict, path: Path, rest: list, lock, запись) -> "dict | int":
+    """Одна запись или несколько через `--next`: все или ни одной.
+
+    Файл пишется один раз, после последней записи, поэтому отказ любой
+    оставляет его нетронутым; отказ называет запись по номеру и id. Выбрано
+    «все или ни одной», а не «годные пройдут»: набор требований, записанный
+    наполовину, выглядит законченным, а потерянное в нём требование никто
+    не заметит.
+    """
+    группы = _группы(rest)
+    for номер, г in enumerate(группы, 1):
+        метка = f"запись {номер} из {len(группы)} ({г[0]}): " \
+            if len(группы) > 1 else ""
+        try:
+            итог = запись(data, path, г, lock)
+        except ValueError as e:
+            raise ValueError(f"{метка}{e}" + ("; ничего не записано" if метка else ""))
+        if isinstance(итог, int):
+            if метка:
+                print(f"{метка}отказ; ничего не записано", file=sys.stderr)
+            return итог
+        data = итог
+    return data
 
 
 def main() -> int:
@@ -476,37 +560,9 @@ def main() -> int:
             data["brief"] = os.path.relpath(b.resolve(), path.resolve().parent)
             data["brief_sha"] = sha(b)
         elif cmd == "add":
-            if not rest:
-                return _fail("нужен id требования")
-            rid = rest[0]
-            bp = brief_path(data, path)
-            btext = bp.read_text("utf-8", errors="replace") if bp and bp.is_file() else ""
-            if (q := _flag(rest, "--quote")) is not None:
-                data = add(data, rid, EXPLICIT, quote=q, brief_text=btext,
-                           where=_flag(rest, "--where", ""))
-            elif (b := _flag(rest, "--implied")) is not None:
-                data = add(data, rid, IMPLIED, basis=b)
-            elif (a := _flag(rest, "--answer")) is not None:
-                if a.strip() and not _слова_человека(path, a):
-                    return _не_его_слова(lock)
-                data = add(data, rid, ANSWER, quote=a)
-            # `--parent` и `--serves` — одно и то же поле. Раньше добавка знала
-            # только первый флаг, находка только второй, и ошибка не называла
-            # ни один: «находка обязана назвать требование, которому служит» —
-            # верно и бесполезно, потому что не говорит ЧЕМ. На живом прогоне
-            # это стоило четырёх отказов подряд и мусорной строки в манифесте,
-            # которую потом нечем было убрать.
-            elif (t := _flag(rest, "--addition")) is not None:
-                data = add(data, rid, ADDITION, basis=t,
-                           parent=_flag(rest, "--parent",
-                                        _flag(rest, "--serves", "")))
-            elif (d := _flag(rest, "--discovered")) is not None:
-                data = add(data, rid, DISCOVERED, basis=d,
-                           parent=_flag(rest, "--serves",
-                                        _flag(rest, "--parent", "")))
-            else:
-                return _fail("нужен один из: --quote | --implied | --answer | "
-                             "--addition | --discovered")
+            data = _пакет(data, path, rest, lock, _запись_add)
+            if isinstance(data, int):
+                return data
         elif cmd == "coverage":
             found = _flag(rest, "--found")
             if found is None:
@@ -539,10 +595,9 @@ def main() -> int:
                 return _fail("отложенное обязано быть названо: "
                              "--deferred-what \"одно; другое\"")
         elif cmd == "set":
-            if len(rest) < 2:
-                return _fail("нужны id и статус")
-            data = set_status(data, rest[0], rest[1], _flag(rest, "--where", ""),
-                              _flag(rest, "--why", _flag(rest, "--basis", "")))
+            data = _пакет(data, path, rest, lock, _запись_set)
+            if isinstance(data, int):
+                return data
         elif cmd == "drop":
             if not rest:
                 return _fail("нужен id требования")

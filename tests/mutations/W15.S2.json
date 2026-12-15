@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w15s2.phase-snap-skipped",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if cmd == \"phase\" and \"--snap\" in rest:",
+   "replace": "    if False:",
+   "why": "--snap принят, но снимка нет: этап записан, вернуться к нему нельзя, а код 0"
+  },
+  {
+   "id": "w15s2.phase-field-dropped",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "                data[k] = v",
+   "replace": "                pass",
+   "why": "--field принят, но поле не пишется: следующий инструмент читает пустое"
+  },
+  {
+   "id": "w15s2.snap-failure-hidden",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    print(v[\"линия\"], file=sys.stderr)\n    return v.get(\"код\", 1)",
+   "replace": "    print(v[\"линия\"], file=sys.stderr)\n    return 0",
+   "why": "снимок не сделан, а код 0: модель не скажет человеку, что возврата не будет"
+  }
+ ]
+}

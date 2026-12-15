@@ -11,9 +11,9 @@
 
 **Describe a product in your own words. Get a working version and the link that opens it. A check calls it done, not the model.**
 
-[![version](https://img.shields.io/badge/version-0.18.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3293-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1171-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.0-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3310-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1182-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requirements-and-platforms)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#under-the-hood)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -196,7 +196,7 @@ the others are stronger shows in the last row and in the table below.
 | --- | --- | --- | --- | --- |
 | Made for | whoever describes a product in words, and developers | developers | engineers, as their description says | developers and teams |
 | Who decides "done" | **an automatic check**. While it is red, the work is not closed. Up to three attempts during the build (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
-| Breaks that must fail the suite | **yes**, 1171 registered (`tests/mutations/`) | no | no | no |
+| Breaks that must fail the suite | **yes**, 1182 registered (`tests/mutations/`) | no | no | no |
 | Tests for the tool itself | **yes**, the full suite passes in a clean environment (`tools/gauntlet.py`) | 79 files | not found | 401 files, tests of the installer program |
 | Blind acceptance | **yes**, the checker gets only the request and the changes (`tools/blind_accept.py`) | no, the reviewer is given the plan | no, the reviewer is given the spec | no, it checks against spec, plan and tasks |
 | Numbers on the panel | **from files**, "on its word" kept apart (`tools/progress.py`) | no panel | no panel | no panel |
@@ -217,9 +217,9 @@ the others are stronger shows in the last row and in the table below.
 
 ## Why you can trust it
 
-3293 tests · 1171 mutations, all caught · 642 mechanisms.
+3310 tests · 1182 mutations, all caught · 649 mechanisms.
 
-Bar run of 2026-12-15, tree 5b559b2097ed.
+Bar run of 2026-12-15, tree 68b97606e65d.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -246,7 +246,7 @@ edit and shows what will come back first. Claude Code settings the plugin change
 `tools/plain_ru.py`, and a text containing one fails the check.
 
 **The plugin holds itself to a bar.** `tools/gauntlet.py` runs nine gates. The
-strictest are the mutation gates. Each of the **1171 registered mutations**
+strictest are the mutation gates. Each of the **1182 registered mutations**
 breaks the code on purpose and must turn the test suite red.
 
 **No third-party dependencies.** Python 3 and the standard library. Apart from the plugin itself, nothing needs installing.
@@ -308,7 +308,7 @@ measured, and the release script rewrites them.
 |---|---|
 | **suite** | the whole test suite is green |
 | **hermetic** | the same suite is green under any `HOME` |
-| **mutations** | 1171 registered mutations, each must turn the suite red |
+| **mutations** | 1182 registered mutations, each must turn the suite red |
 | **wiring** | every tool is reachable from a skill or an automatic check |
 | **rules** | the rule files are intact |
 | **manifest** | marketplace entries match the tree, versions agree, schemas are valid |
@@ -368,7 +368,7 @@ Every item names the file that enforces it.
 
 ## Status
 
-Version 0.18.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 5b559b2097ed.
+Version 0.19.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 68b97606e65d.
 
 ## Contributing
 

@@ -93,7 +93,7 @@ BROWSER_ENV = "SUPERSTACK_BROWSER"
 
 #: Почему снимков нет. Причины подъёма те же, что у `launch.py`; своя только
 #: «браузер не ответил».
-ПРИЧИНЫ = ("no_command", "died", "no_answer", "exit", "no_address", "browser")
+ПРИЧИНЫ = ("no_command", "died", "no_answer", "exit", "no_address", "browser", "busy")
 #: Отдельная причина: смотреть нечем. Это код 2, а не «снимков нет».
 НЕТ_БРАУЗЕРА = "no_browser"
 

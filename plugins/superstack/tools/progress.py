@@ -25,7 +25,10 @@
 
   python3 progress.py init <файл> <название>   [--fresh]
   python3 progress.py phase <файл> <имя> <держатель> [--detail X]
+                            [--snap] [--field имя=значение]...
                             держатель: человек|система|исполнитель|внешний-инструмент
+                            --snap — тут же снимок папки (как checkpoint.py snap);
+                            --field — поле состояния (как state_fields.py set)
   python3 progress.py stage <файл> <имя> <статус> [--detail X]
   python3 progress.py task  <файл> <id> <имя> --wave N --status X [--exit-code N]
                             [--requirements R01,R02] [--zone src/a/] [--blocked-by 01]
@@ -44,6 +47,8 @@
                             первой фразе, читают все инструменты
   python3 progress.py debt  <файл> <вид> <текст>        вид: stub|assumption|env
   python3 progress.py debt  <файл> <вид> --none         смотрели, закрывать нечего
+  python3 progress.py debt  <файл> <вид> <текст> --next <вид> <текст> --next <вид> --none
+                            несколько записей одним вызовом: все или ни одной
   python3 progress.py criteria <файл> строгие|свободные
                             строгие: критерий без адреса дальше не передаётся
   python3 progress.py source <файл> <путь>              где лежат требования и задачи
@@ -641,6 +646,51 @@ def _вызовы() -> str:
             "(`npm test`), эндпоинт или экран")
 
 
+def _группы(rest: list) -> list:
+    """Записи одного вызова: куски, разделённые `--next`. Пустой кусок —
+    ошибка вызова, а не молча пропущенная запись."""
+    группы, текущая = [], []
+    for a in rest:
+        if a == "--next":
+            группы.append(текущая)
+            текущая = []
+        else:
+            текущая.append(a)
+    группы.append(текущая)
+    if any(not г for г in группы):
+        raise ValueError("между --next или после него нет записи")
+    return группы
+
+
+def _поля_этапа(rest: list) -> list:
+    """Пары (имя, значение) из повторяемого `--field имя=значение`, проверенные
+    теми же правилами, что у `state_fields.py set`."""
+    import state_fields
+    пары = []
+    for i, a in enumerate(rest):
+        if a != "--field":
+            continue
+        if i + 1 >= len(rest) or "=" not in rest[i + 1]:
+            raise ValueError("--field ждёт имя=значение, например has_ui=true")
+        имя, _, текст = rest[i + 1].partition("=")
+        if имя == "design_mode":
+            raise ValueError("design_mode пишется только командой "
+                             "state_fields.py set … --brought")
+        пары.append((имя, state_fields.значение_поля(имя, текст)))
+    return пары
+
+
+def _снимок_этапа(path: Path, имя: str) -> int:
+    """Снимок папки на смене этапа — тот же, что `checkpoint.py <папка> snap`."""
+    import checkpoint
+    корень = path.resolve().parent
+    if корень.name == ".superstack":
+        корень = корень.parent
+    v = checkpoint.исполнить(корень, "snap", [имя])
+    print(v["линия"], file=sys.stderr)
+    return v.get("код", 1)
+
+
 def main() -> int:
     halt_if_paused()
     argv = sys.argv[1:]
@@ -700,6 +750,10 @@ def main() -> int:
                 return _fail(f"нет такого этапа: «{rest[0]}». Этапы: "
                              + ", ".join(PHASES))
             data = set_phase(data, rest[0], rest[1], _flag(rest, "--detail", ""))
+            # Поля — тем же вызовом, до записи: ошибка в любом оставляет файл
+            # нетронутым, а не с наполовину сменённым этапом.
+            for k, v in _поля_этапа(rest):
+                data[k] = v
         elif cmd == "stage":
             if len(rest) < 2:
                 return _fail("нужны имя этапа и статус")
@@ -765,12 +819,22 @@ def main() -> int:
         elif cmd == "debt":
             if not rest:
                 return _fail("нужен вид долга")
-            if len(rest) >= 2 and rest[1] == "--none":
-                data = review_debt(data, rest[0])
-            elif len(rest) < 2:
-                return _fail("нужен текст долга либо --none")
-            else:
-                data = add_debt(data, rest[0], " ".join(rest[1:]))
+            # Несколько записей — через `--next`; каждая проверяется как
+            # одиночная, а при отказе любой не пишется ни одна.
+            группы = _группы(rest)
+            for н, г in enumerate(группы, 1):
+                метка = f"запись {н} из {len(группы)} ({' '.join(г)[:40]})" \
+                    if len(группы) > 1 else ""
+                try:
+                    if len(г) >= 2 and г[1] == "--none":
+                        data = review_debt(data, г[0])
+                    elif len(г) < 2:
+                        raise ValueError("нужен текст долга либо --none")
+                    else:
+                        data = add_debt(data, г[0], " ".join(г[1:]))
+                except ValueError as e:
+                    raise ValueError(f"{метка}: {e}; ничего не записано"
+                                     if метка else str(e))
         elif cmd == "source":
             if not rest:
                 return _fail("нужен путь к источнику требований и задач")
@@ -800,6 +864,8 @@ def main() -> int:
     print(json.dumps({**data, "summary": s}, ensure_ascii=False, indent=1))
     # Запись состояния — не место для вердикта о полноте: пока идёт стройка,
     # неполнота нормальна, и код 2 на каждой записи приучил бы его не читать.
+    if cmd == "phase" and "--snap" in rest:
+        return _снимок_этапа(path, rest[0])
     return 0
 
 

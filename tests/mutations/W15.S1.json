@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "w15s1.manifest-batch-skips-bad-record",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            raise ValueError(f\"{метка}{e}\" + (\"; ничего не записано\" if метка else \"\"))",
+   "replace": "            continue",
+   "why": "плохая запись пакета молча пропускается, остальные пишутся: набор требований выглядит полным, а одного нет"
+  },
+  {
+   "id": "w15s1.manifest-batch-no-culprit",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "из {len(группы)} ({г[0]}): \"",
+   "replace": "из {len(группы)}: \"",
+   "why": "отказ пакета не называет виноватую запись: модель перебирает все, ходов больше"
+  },
+  {
+   "id": "w15s1.manifest-next-ignored",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    группы = _группы(rest)\n    for номер",
+   "replace": "    группы = [rest]\n    for номер",
+   "why": "--next не делит вызов: две записи сливаются в одну, вторая теряется"
+  },
+  {
+   "id": "w15s1.premortem-next-ignored",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "            куски.append([]) if a == \"--next\" else куски[-1].append(a)",
+   "replace": "            куски[-1].append(a)",
+   "why": "--next не делит находки: пишется одна первая, остальные теряются без отказа"
+  },
+  {
+   "id": "w15s1.debt-next-ignored",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "            группы = _группы(rest)\n            for н, г",
+   "replace": "            группы = [rest]\n            for н, г",
+   "why": "--next не делит долги: две записи склеиваются в один текст"
+  }
+ ]
+}

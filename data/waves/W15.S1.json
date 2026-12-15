@@ -1,0 +1,19 @@
+{
+ "W15.S1": {
+  "mutations": [
+   "w15s1.manifest-batch-skips-bad-record",
+   "w15s1.manifest-batch-no-culprit",
+   "w15s1.manifest-next-ignored",
+   "w15s1.premortem-next-ignored",
+   "w15s1.debt-next-ignored"
+  ],
+  "tests": [
+   "tests/test_w15_batch.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/manifest.py",
+   "plugins/superstack/tools/premortem.py",
+   "plugins/superstack/tools/progress.py"
+  ]
+ }
+}

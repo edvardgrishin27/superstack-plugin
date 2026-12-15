@@ -1,0 +1,15 @@
+{
+ "W15.S3": {
+  "mutations": [
+   "w15s3.phase0-back-to-two-calls",
+   "w15s3.phase1-single-requirements"
+  ],
+  "tests": [
+   "tests/test_w15_batch.py"
+  ],
+  "files": [
+   "plugins/superstack/skills/go/phases/0-завести.md",
+   "plugins/superstack/skills/go/phases/1-понять.md"
+  ]
+ }
+}

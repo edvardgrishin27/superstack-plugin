@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "w15s4.foreign-server-accepted",
+   "file": "plugins/superstack/tools/launch.py",
+   "find": "    if url and отвечает(url):\n        # Замер 15.12.2026",
+   "replace": "    if False:\n        # Замер 15.12.2026",
+   "why": "чужой сервер на адресе продукта принимается за продукт: снимки, проверка дизайна и «продукт открылся» мерят чужую страницу"
+  }
+ ]
+}

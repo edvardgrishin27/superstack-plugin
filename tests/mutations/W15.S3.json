@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "w15s3.phase0-back-to-two-calls",
+   "file": "plugins/superstack/skills/go/phases/0-завести.md",
+   "find": " --detail \"ушёл собирать правила внешнего вида\" --snap",
+   "replace": " --detail \"ушёл собирать правила внешнего вида\"",
+   "why": "фаза снова учит смену этапа без --snap: снимок забывается или идёт отдельным вызовом"
+  },
+  {
+   "id": "w15s3.phase1-single-requirements",
+   "file": "plugins/superstack/skills/go/phases/1-понять.md",
+   "find": " \\\n  --next R06i --implied \"<из чего следует>\"",
+   "replace": "",
+   "why": "фаза 1 снова учит записывать требования по одному"
+  }
+ ]
+}

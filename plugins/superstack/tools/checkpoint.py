@@ -669,6 +669,28 @@ _ВЫЗОВ = ("вызов: checkpoint.py <папка> init|snap \"<этап>\"|
            "проект к прежнему состоянию будет нельзя.")
 
 
+def исполнить(root: Path, cmd: str, rest: list, заново: bool = False) -> dict:
+    """Одна команда снимков и её итог. Общая для командной строки и для
+    `progress.py phase --snap`: две копии обработки отказов разошлись бы."""
+    try:
+        if cmd == "init":
+            return завести(root)
+        if cmd == "snap":
+            return снимок(root, rest[0])
+        if cmd == "list":
+            return список(root)
+        if cmd == "start":
+            return начать(root, заново)
+        return откат(root, rest[0])
+    except НетGit:
+        return {"код": 1, "нет_git": True, "линия": БЕЗ_GIT}
+    except ПроверкаНедоступна as e:
+        return {"код": 1, "линия": f"снимок не сделан: проверить файлы на ключи "
+                                   f"нечем — {e}"}
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return {"код": 1, "линия": f"снимок не сделан: git не отработал — {e}"}
+
+
 def main() -> int:
     halt_if_paused()
     args = [a for a in sys.argv[1:] if a != "--json"]
@@ -693,24 +715,7 @@ def main() -> int:
         print(_ВЫЗОВ, file=sys.stderr)
         return 3
 
-    try:
-        if cmd == "init":
-            v = завести(root)
-        elif cmd == "snap":
-            v = снимок(root, rest[0])
-        elif cmd == "list":
-            v = список(root)
-        elif cmd == "start":
-            v = начать(root, заново)
-        else:
-            v = откат(root, rest[0])
-    except НетGit:
-        v = {"код": 1, "нет_git": True, "линия": БЕЗ_GIT}
-    except ПроверкаНедоступна as e:
-        v = {"код": 1, "линия": f"снимок не сделан: проверить файлы на ключи "
-                                f"нечем — {e}"}
-    except (OSError, subprocess.TimeoutExpired) as e:
-        v = {"код": 1, "линия": f"снимок не сделан: git не отработал — {e}"}
+    v = исполнить(root, cmd, rest, заново)
 
     код = v.get("код", 1)
     if not тихо:
