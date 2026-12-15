@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "facts.empty-key-passes",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "        if not isinstance(k, str) or not k.strip():",
+   "replace": "        if False:",
+   "why": "пустой ключ факта снова доходит до подстановки: все правила уходят в skipped, аудита нет, а баннер честный"
+  }
+ ]
+}

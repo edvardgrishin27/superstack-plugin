@@ -30,8 +30,11 @@ on:
   push:
   pull_request:
   schedule:
-    # Раз в неделю, в понедельник 03:00 UTC: ночной прогон каждый день съедал
-    # ~380 минут Actions в месяц из 2000 бесплатных (решение владельца 26.10.2026).
+    # Раз в неделю, в понедельник 03:00 UTC (решение владельца 26.10.2026,
+    # подтверждено 14.12.2026). Полная проверка всех поломок выпуск не держит:
+    # выпуск держит быстрая проверка правки (tools/release_check.py), а
+    # выжившая за неделю поломка идёт в следующую версию. Прогон идёт только
+    # в публичном хранилище, где минуты Actions бесплатные (см. условие ниже).
     - cron: "0 3 * * 1"
   workflow_dispatch:
 
@@ -44,11 +47,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --quiet pytest
+      # pytest-xdist: набор последовательно идёт около 25 минут, параллельно —
+      # в разы быстрее. Тот же набор, те же тесты, другой только порядок.
+      - run: python -m pip install --quiet pytest pytest-xdist
       - name: тесты
-        run: python -m pytest tests/ -q
+        run: python -m pytest tests/ -q -n auto
       - name: герметичность — тот же набор при чужом HOME
-        run: HOME="$(mktemp -d)" python -m pytest tests/ -q
+        run: HOME="$(mktemp -d)" python -m pytest tests/ -q -n auto
 
   floor:
     name: набор на нижней версии Python
@@ -62,9 +67,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.8"
-      - run: python -m pip install --quiet pytest
+      - run: python -m pip install --quiet pytest pytest-xdist
       - name: тесты на нижней версии
-        run: python -m pytest -q tests/
+        run: python -m pytest -q tests/ -n auto
 
   gates:
     name: ворота
@@ -74,16 +79,54 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --quiet pytest
+      - run: python -m pip install --quiet pytest pytest-xdist
       - name: проводка, правила, манифест, план
+        # Набор внутри планки — параллельно: последовательно он больше не
+        # влезает в предел ворот в 15 минут (15.12.2026).
+        env:
+          SUPERSTACK_PYTEST_WORKERS: auto
         run: |
           python3 tools/gauntlet.py --quick > ворота.json || true
           python3 tools/gauntlet.py --ci ворота.json
 
+  changed:
+    name: поломки правки
+    # На каждый push и PR — только поломки, которых касается правка (их файл,
+    # тест из карты, запись реестра), и по карте: минуты, а не часы. Весь
+    # набор раз в неделю (ниже) сверяет, что карта не врёт.
+    # В публичном хранилище push — это выкладка выпуска, а выпуск уже прошёл те
+    # же поломки правки локально (release_check.py), и разом за все правки
+    # между выпусками: это задание на нём вышло бы за предел и покраснело бы
+    # не от кода. PR туда идут, как прежде.
+    if: (github.event_name == 'push' || github.event_name == 'pull_request') && !(github.event_name == 'push' && github.repository == 'edvardgrishin27/superstack-plugin')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet pytest pytest-xdist
+      - name: поломки, которых касается правка
+        env:
+          SUPERSTACK_PYTEST_WORKERS: auto
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="HEAD~1"
+          fi
+          rc=0
+          python3 tools/gauntlet.py --gate мутации --changed "$BASE" --json > changed.json || rc=$?
+          python3 tools/ci_minutes.py changed.json >> "$GITHUB_STEP_SUMMARY" || true
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit "$rc"; fi
+
   mutations:
     name: мутации ${{ matrix.shard }}
-    # Только по расписанию (раз в неделю), на теге и по кнопке: 648 поломок × прогон набора.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    # По расписанию (раз в неделю, только в публичном хранилище), на теге и по
+    # кнопке: больше тысячи поломок × прогон набора.
+    if: (github.event_name == 'schedule' && github.repository == 'edvardgrishin27/superstack-plugin') || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     # На долю приходится около сорока поломок и один базовый прогон — это
     # четверть часа против сорока пяти минут предела. Запас нужен не на
@@ -101,8 +144,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --quiet pytest
+      - run: python -m pip install --quiet pytest pytest-xdist
       - name: своя доля поломок
+        env:
+          SUPERSTACK_PYTEST_WORKERS: auto
         # Код 2 — «проверена только выборка»: для доли это НОРМА, доля не
         # выносит вердикт по набору. Всё остальное (выжившая поломка, красный
         # базовый прогон, падение самой планки) роняет задание сразу.
@@ -110,9 +155,12 @@ jobs:
         # присваивание, а попытка запустить команду с таким именем.
         run: |
           rc=0
+          # Раз в неделю — весь набор на каждую поломку, без карты «поломка →
+          # тесты»: честная перепроверка карты. Тег и кнопка идут по карте.
           python3 tools/gauntlet.py --gate мутации \
             --shard ${{ matrix.shard }}/16 \
             --progress shards/shard-${{ matrix.shard }}.json \
+            ${{ github.event_name == 'schedule' && '--no-map' || '' }} \
             --json > /dev/null || rc=$?
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit "$rc"; fi
       - name: выгрузить долю — в том числе у отменённого задания
@@ -132,8 +180,13 @@ jobs:
     # снята по таймауту: именно тогда его вердикт и нужен. Условие по событию
     # повторяет условие долей — иначе сведение либо не запустится ночью, либо
     # запустится на каждый push и покраснеет на пустом каталоге.
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) }}
+    if: ${{ !cancelled() && ((github.event_name == 'schedule' && github.repository == 'edvardgrishin27/superstack-plugin') || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) }}
     runs-on: ubuntu-latest
+    # Право завести задачу: выжившая за неделю поломка не должна жить только в
+    # красном значке, её чинят в следующей версии.
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -145,4 +198,34 @@ jobs:
           pattern: shard-*
           merge-multiple: true
       - name: зелено, только если сумма выполненных равна числу зарегистрированных
-        run: python3 tools/gauntlet.py --merge shards
+        run: |
+          rc=0
+          python3 tools/gauntlet.py --merge shards > merged.out || rc=$?
+          cat merged.out
+          python3 tools/ci_minutes.py merged.out >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$rc"
+      - name: красный недельный прогон — задача на следующую версию
+        # Выпуск недельный прогон не держит, поэтому красное обязано куда-то
+        # лечь. Одна открытая задача на все прогоны: новый дописывает комментарий.
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Недельная проверка: выжили поломки"
+          BODY="$(tail -c 3000 merged.out)
+
+          Прогон: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          Выпуск это не держит: чинится в следующей версии."
+          NUM="$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number')"
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+      - name: выгрузить карту «поломка → тесты» — её пересобрал этот прогон
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-map
+          path: data/mutation-map.json
+          if-no-files-found: warn

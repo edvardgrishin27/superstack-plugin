@@ -151,49 +151,6 @@ class ДоказаноТолькоПоЗаписи(Проект):
         self.assertEqual(self.statuses()["01"], "claimed")
 
 
-class МостФазыПроверки(Проект):
-    """Фаза проверки переводит ждущие и заявленные части в «доказано» — только
-    по свежей зелёной записи гейта."""
-
-    def setUp(self):
-        super().setUp()
-        self.tool(PROGRESS, "init", str(self.state), "проба")
-        self.tool(PROGRESS, "task", str(self.state), "01", "ждёт", "--wave", "1",
-                  "--status", "waiting", "--requirements", "R01")
-        self.tool(PROGRESS, "task", str(self.state), "02", "со слов",
-                  "--wave", "1", "--status", "claimed")
-        self.tool(PROGRESS, "task", str(self.state), "03", "в работе",
-                  "--wave", "2", "--status", "running")
-        self.before = self.statuses()
-
-    def promote(self) -> subprocess.CompletedProcess:
-        return self.tool(STATE_FIELDS, "promote", str(self.state))
-
-    def test_without_a_record_nothing_changes(self):
-        r = self.promote()
-        self.assertEqual(r.returncode, 1)
-        self.assertIn(СО_СЛОВ, r.stderr)
-        self.assertEqual(self.statuses(), self.before)
-
-    def test_a_red_record_changes_nothing(self):
-        (self.root / "tests" / "test_one.py").write_text(real_gate.RED,
-                                                         encoding="utf-8")
-        self.assertEqual(self.gate().returncode, 1)
-        self.assertEqual(self.promote().returncode, 1)
-        self.assertEqual(self.statuses(), self.before)
-
-    def test_a_green_record_proves_waiting_and_claimed(self):
-        self.assertEqual(self.gate().returncode, 0)
-        r = self.promote()
-        self.assertEqual(r.returncode, 0, r.stderr[-300:])
-        self.assertEqual(self.statuses(),
-                         {"01": "proven", "02": "proven", "03": "running"})
-        data = json.loads(self.state.read_text("utf-8"))
-        первая = next(t for t in data["waves"]["1"] if t["id"] == "01")
-        self.assertEqual(первая.get("requirements"), ["R01"],
-                         "перевод в «доказано» потерял требования части")
-
-
 class ТолькоСборкаНеЗелёная(unittest.TestCase):
     """«Прошло» требует хотя бы одной прошедшей проверки с меткой «тесты»."""
 
@@ -265,11 +222,13 @@ class СчётчикНеизвестнойФормы(Проект):
         записано = json.loads(self.attempts.read_text("utf-8"))[str(self.root)]
         self.assertIsInstance(записано, dict, "старая запись не заменена")
 
-    def test_the_router_reads_a_number_as_no_series(self):
+    def test_the_router_ignores_the_project_counter(self):
+        # Волна 4: заход считается по лестнице ремонта этой задачи, файл
+        # счётчика проекта роутер не читает вовсе — ни числом, ни словарём.
         mr = _load("ss_model_" "route_gat" "e_record", TOOLS / "model_route.py")
         with mock.patch.dict(os.environ,
                              {"SUPERSTACK_VERIFY_STATE": str(self.attempts)}):
-            число, _ = mr.заход(self.root)
+            число, _ = mr.заход(self.root, "01")
         self.assertEqual(число, 1)
 
 

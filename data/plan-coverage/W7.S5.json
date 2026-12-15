@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W7.lead-commands-measured",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "замер считает служебные команды ведущего на одну задачу по журналу; возврат волны — одна команда wave.py back",
+   "evidence": {
+    "file": "plugins/superstack/tools/measure_run.py",
+    "contains": "def задач_в_прогоне("
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "plan.evidence-counts-prose",
+   "file": "tools/gauntlet.py",
+   "find": "                ok = ev[\"contains\"] in executable_text(f)",
+   "replace": "                ok = ev[\"contains\"] in f.read_text(\"utf-8\", errors=\"replace\")",
+   "why": "улика снова засчитывается из докстринга и комментария: выпотрошенный механизм с сохранённым названием проходит ворота «план», и «N из N» горит поверх пустоты"
+  },
+  {
+   "id": "plan.prose-not-blanked",
+   "file": "tools/gauntlet.py",
+   "find": "            text = _blank_prose(text)",
+   "replace": "            pass",
+   "why": "проза перестаёт вырезаться из .py — то же самое другим путём"
+  },
+  {
+   "id": "plan.blanking-breaks-adjacency",
+   "file": "tools/gauntlet.py",
+   "find": "            if out[i] != \"\\n\":                       # переводы строк сохраняем\n                out[i] = \" \"",
+   "replace": "            out[i] = \"\"",
+   "why": "затирание рвёт соседство слов: `def probe_runtime` распадается, и улика перестаёт находиться в коде, который на месте"
+  },
+  {
+   "id": "plan.one-loud-number",
+   "file": "tools/gauntlet.py",
+   "find": "    подтверждено = [it for it in present\n                    if it[\"evidence\"][\"file\"] in сломанные]",
+   "replace": "    подтверждено = present",
+   "why": "два честных числа схлопываются обратно в одно громкое: «228 механизмов» снова читается как «228 работают», хотя 24 доказаны только подстрокой"
+  }
+ ]
+}

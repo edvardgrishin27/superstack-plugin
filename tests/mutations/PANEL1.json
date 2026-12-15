@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "panel1.open-always-the-file",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    if ok:\n        return f\"http://localhost:{port}/{PANEL}\"\n    return str(run_dir / PANEL)",
+   "replace": "    return str(run_dir / PANEL)",
+   "why": "панель снова открывается файлом с диска при живом сервере: страница не читает state.json, цифры стоят до ручного обновления, сверху «живого обновления нет»"
+  },
+  {
+   "id": "panel1.no-open-ignored",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    if os.environ.get(NO_OPEN_ENV) == \"1\":",
+   "replace": "    if os.environ.get(NO_OPEN_ENV) == \"never\":",
+   "why": "выключатель открытия не действует: замер без человека открывает вкладку в браузере владельца на каждом прогоне"
+  },
+  {
+   "id": "panel1.skill-forgets-built-in-browser",
+   "file": "plugins/superstack/skills/go/phases/0-завести.md",
+   "find": "`Claude_Browser` или `Claude_Preview`, действие `preview_start` или\n`navigate`)",
+   "replace": "",
+   "why": "фаза перестает называть встроенный браузер Claude: панель в десктопе открывается чужим окном системного браузера, а не рядом с чатом"
+  },
+  {
+   "id": "panel1.bench-opens-windows",
+   "file": "tools/bench.py",
+   "find": "           \"SUPERSTACK_NO_OPEN\": \"1\"}",
+   "replace": "           }",
+   "why": "замер снова открывает окна в браузере того, кто сидит за машиной"
+  },
+  {
+   "id": "panel1.bench-kills-any-panel",
+   "file": "tools/bench.py",
+   "find": "        if any(п == корень or п.startswith(корень + os.sep) for п in папки):",
+   "replace": "        if True:",
+   "why": "замер гасит любую панель на машине, в том числе панель человека в его собственном проекте"
+  },
+  {
+   "id": "panel1.serve-blocks-the-caller",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "        if отвязаться():",
+   "replace": "        if False:",
+   "why": "сервер панели снова держит вызвавшую команду: прогон без человека висит на запуске панели, пока его не убьют руками"
+  },
+  {
+   "id": "panel1.skill-starts-server-attached",
+   "file": "plugins/superstack/skills/go/phases/0-завести.md",
+   "find": "--serve 8787 --detach",
+   "replace": "--serve 8787",
+   "why": "фаза запускает сервер без отвязки: модель зовет его обычной командой, и ход стоит на сервере"
+  },
+  {
+   "id": "panel1.open-questions-read-as-system-turn",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "    if f[\"вопросов без ответа\"]:",
+   "replace": "    if False:",
+   "why": "разбор с вопросами без ответа снова показывается как «работаю я»: человек ждет систему, система ждет человека"
+  }
+ ]
+}

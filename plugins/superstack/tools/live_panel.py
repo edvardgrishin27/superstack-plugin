@@ -34,8 +34,15 @@ HTML не перегенерируется и в контекст модели �
 
   python3 live_panel.py <каталог .superstack>     -> пишет panel.html
   python3 live_panel.py <каталог> --serve [порт]  -> и поднимает сервер
+  python3 live_panel.py <каталог> --serve [порт] --detach
+                                                  -> сервер уходит в фон сам,
+                                                     вызов возвращается сразу;
+                                                     упал — сторож поднимет его
+                                                     на том же порту
   python3 live_panel.py <каталог> --check [порт]  -> отвечает ли уже панель
-  python3 live_panel.py <каталог> --open          -> открыть файл в браузере
+  python3 live_panel.py <каталог> --open [порт]   -> открыть панель в браузере:
+                                                     живой адрес, если сервер
+                                                     отвечает, иначе файл
 
   `--serve` в прогоне всегда запускают отвязанным (`nohup … &`), и весь его
   вывод летит в /dev/null — если порт занят, узнать об этом изнутри того же
@@ -95,6 +102,12 @@ OPEN_FAILED = 5
 #: и в проверке отказа — иначе честность кода возврата нечем показать.
 OPENER_ENV = "SUPERSTACK_OPENER"
 
+#: Открытие выключено целиком. Нужно там, где окно открывать некому и незачем:
+#: замер гоняет `/go` без человека, и каждый прогон открывал вкладку в браузере
+#: того, кто сидит за машиной. Ответ тогда тот же, что при отказе открывателя:
+#: код 5 и ссылка словами.
+NO_OPEN_ENV = "SUPERSTACK_NO_OPEN"
+
 #: Сколько ждать открывателя. Он только передаёт файл браузеру и выходит;
 #: зависший вызов не имеет права держать фазу.
 OPEN_TIMEOUT_SECONDS = 10
@@ -133,6 +146,7 @@ PHASES = (
     "План работ",
     "Пишем код",
     "Проверяем",
+    "Посмотрели",
     "Приёмка",
     "Отчёт",
 )
@@ -172,6 +186,13 @@ BUILD_PHASE = "Пишем код"
 #: копии плагина, и относительный путь нашёл бы разметку только у автора.
 PAGE = Path(__file__).resolve().parent.parent / "data" / "panel-page.html"
 
+#: Фигура линии работы: та же проверочная линия, что на витрине, и позы её
+#: частей по этапам. Собираются заранее (tools/figure/line.mjs в репозитории)
+#: и едут в поставке рядом с разметкой: на машине человека рисовать нечем.
+LINE_SVG = PAGE.parent / "panel-line.svg"
+LINE_JSON = PAGE.parent / "panel-line.json"
+LINE_CSS = PAGE.parent / "panel-iso.css"
+
 
 def _markup() -> str:
     """Разметка страницы с диска. Пропажа файла — отказ, а не пустая страница.
@@ -189,6 +210,29 @@ def _markup() -> str:
             "с инструментом, значит пакет установлен не целиком") from e
 
 
+def _с_этапом(state: dict, run_dir: Path) -> dict:
+    """Снимок в файле страницы с тем же вычисленным этапом, что у живой.
+
+    Без сервера (DeepSeek Harness в песочнице, панель, открытая с диска)
+    страницу читают только по снимку. Снимок брал записанный этап, а его
+    агент забывает переключать: законченный прогон показывал «Пишем код».
+    Берется более поздний из двух: следы на диске отстают от записи в начале
+    этапа (дизайн записан, досок еще нет), а запись отстает от следов, когда
+    ее забыли. Вывод не удался — остается записанное, снимок не пропадает.
+    """
+    try:
+        got = derive_phase.этап(run_dir)
+    except Exception:  # noqa: BLE001 — снимок важнее вывода
+        return state
+    было = (state.get("phase") or {}).get("name")
+    место = {имя: i for i, имя in enumerate(PHASES)}
+    # Тот же этап — вычисленный: этап() сам берет из записи подпись и
+    # ожидание человека, а держателя и основание — по следам.
+    if было in место and место[было] > место.get(got["name"], -1):
+        return state
+    return {**state, "phase": {k: got[k] for k in ("name", "owner", "detail", "why", "since")}}
+
+
 def state_with_phase(run_dir: Path) -> dict:
     """Состояние прогона с этапом, вычисленным по следам на диске.
 
@@ -198,19 +242,11 @@ def state_with_phase(run_dir: Path) -> dict:
     под ним от прошлого часа, и заметить это нельзя.
     """
     state = derive_phase.read_state(run_dir)
-    got = derive_phase.derive(run_dir)
-    was = state.get("phase") or {}
-    same = was.get("name") == got["name"]
-    state["phase"] = {
-        "name": got["name"],
-        "owner": got["owner"],
-        "detail": was.get("detail", "") if same else "",
-        "why": got["why"],
-        # Отметка времени сохраняется, пока этап тот же: иначе «идёт уже»
-        # обнулялось бы каждые три секунды и застрявший этап выглядел бы
-        # вечно свежим — то есть ровно наоборот.
-        "since": was.get("since") if same else None,
-    }
+    # Тот же ответ, что у /what: `derive_phase.этап`. Отметка времени
+    # сохраняется, пока этап тот же: иначе «идёт уже» обнулялось бы каждые
+    # три секунды и застрявший этап выглядел бы вечно свежим.
+    got = derive_phase.этап(run_dir)
+    state["phase"] = {k: got[k] for k in ("name", "owner", "detail", "why", "since")}
     # Режим участия берётся из записи автономии, а не заводится второй раз
     # рядом: два места, где записано «как мы работаем», расходятся молча, и
     # панель начинает показывать не то, о чём договорились.
@@ -350,7 +386,7 @@ def embed_state(run_dir: Path, state: dict) -> Path:
         # Снимок едет с фактами: файл, открытый без сервера, обязан показывать
         # те же числа, что и живая страница. Иначе панель без сервера
         # показывала бы пустые места там, где у соседа по вкладке проценты.
-        state = with_facts(state, run_dir)
+        state = with_facts(_с_этапом(state, run_dir), run_dir)
         try:
             html = p.read_text("utf-8") if p.is_file() else _page()
             html = _with_snapshot(html, state)
@@ -370,7 +406,18 @@ def _page() -> str:
     новой версии продукта.
     """
     words = plain_ru.load()
+    try:
+        фигура = LINE_SVG.read_text("utf-8")
+        позы = json.loads(LINE_JSON.read_text("utf-8"))
+        стили = LINE_CSS.read_text("utf-8")
+    except (OSError, ValueError) as e:
+        raise FileNotFoundError(
+            f"нет фигуры линии работы рядом с разметкой ({e}) — она едет в "
+            "поставке, значит пакет установлен не целиком") from e
     return (_markup()
+                 .replace("__ISO_CSS__", стили)
+                 .replace("__LINE_SVG__", фигура)
+                 .replace("__LINE_JSON__", json.dumps(позы, ensure_ascii=False))
                  .replace("__CSS__", SYSTEM_CSS)
                  .replace("__BRAND__", BRAND)
                  .replace("__PHASES__", json.dumps(PHASES, ensure_ascii=False))
@@ -407,7 +454,7 @@ def write_panel(run_dir: Path) -> Path:
     # ходят по одной странице врозь, и запертым оказывается только один из них.
     with atomic_store.Lock(p):
         _write_atomically(p, _with_snapshot(
-            _page(), with_facts(read_state(run_dir), run_dir)))
+            _page(), with_facts(_с_этапом(read_state(run_dir), run_dir), run_dir)))
     return p
 
 
@@ -457,7 +504,22 @@ def panel_is_live(run_dir: Path, port: int) -> tuple[bool, str]:
     return False, f"порт {port} не отвечает — сервер не поднялся или ещё не успел"
 
 
-def open_in_browser(path: Path) -> tuple[bool, str]:
+def open_target(run_dir: Path, port: int) -> str:
+    """Что открывать: живой адрес, если на порту отвечает ЭТА панель, иначе файл.
+
+    Раньше открывался всегда файл. Сервер при этом работал, но страница,
+    открытая с диска, не может читать `state.json` (браузер запрещает), и
+    человек видел «снимок в файле, живого обновления нет», а цифры менялись
+    только по ручному обновлению. Сервер, ради которого и поднимали панель,
+    стоял рядом и простаивал.
+    """
+    ok, _why = panel_is_live(run_dir, port)
+    if ok:
+        return f"http://localhost:{port}/{PANEL}"
+    return str(run_dir / PANEL)
+
+
+def open_in_browser(path: "Path | str") -> tuple[bool, str]:
     """Открыть файл тем, чем открывает система, и честно сказать про отказ.
 
     Ссылка, которую человек должен открыть сам, открывается им ровно в
@@ -473,6 +535,8 @@ def open_in_browser(path: Path) -> tuple[bool, str]:
     import platform
     import subprocess
 
+    if os.environ.get(NO_OPEN_ENV) == "1":
+        return False, "открытие выключено (SUPERSTACK_NO_OPEN=1)"
     custom = os.environ.get(OPENER_ENV)
     system = platform.system()
     if not custom and system == "Windows":
@@ -494,6 +558,93 @@ def open_in_browser(path: Path) -> tuple[bool, str]:
     return True, "открыто"
 
 
+def отвязаться() -> bool:
+    """Увести сервер от вызвавшей оболочки. True в родителе, False в сервере.
+
+    `nohup … &` в тексте фазы модель переписывает по-своему: в прогоне без
+    человека (`claude -p`) она запустила `--serve` обычной командой, вызов
+    повис на сервере, и весь прогон простоял, пока его не убили руками.
+    Отвязка внутри самого инструмента не зависит от того, как его позвали:
+    родитель выходит сразу, сервер остается сиротой без терминала.
+    """
+    if not hasattr(os, "fork"):
+        import subprocess
+        флаги = 0x00000008 | 0x00000200   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        аргументы = [("--keep-alive" if a == "--detach" else a) for a in sys.argv]
+        subprocess.Popen([sys.executable, *аргументы], creationflags=флаги,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, close_fds=True)
+        return True
+    if os.fork() > 0:
+        return True
+    os.setsid()
+    if os.fork() > 0:
+        os._exit(0)
+    пусто = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(пусто, fd)
+    return False
+
+
+#: Сторож сервера (как у соседнего автопилота 2.0.1: упавший сервер панели
+#: поднимается на том же адресе). Сам сервер — дочерний процесс сторожа;
+#: упал — поднят снова через секунду. Больше ПЕРЕЗАПУСКОВ_В_МИНУТУ — сторож
+#: сдается: сервер, падающий в цикле, чинят, а не крутят.
+ХРАНИТЕЛЬ = "panel-keeper.json"
+ПЕРЕЗАПУСКОВ_В_МИНУТУ = 5
+
+
+def _поднять(run_dir: Path, port: int):
+    import subprocess
+    return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), str(run_dir),
+                             "--serve", str(port)],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+
+
+def сторожить(run_dir: Path, port: int, поднять=None, пауза: float = 1.0) -> int:
+    """Держать сервер панели живым. 0 — штатный конец, 1 — сдался."""
+    import signal
+    поднять = поднять or _поднять
+    сейчас_жив: dict = {}
+
+    def погасить(*_):
+        сервер = сейчас_жив.get("сервер")
+        if сервер is not None and сервер.poll() is None:
+            сервер.terminate()
+        try:
+            (run_dir / ХРАНИТЕЛЬ).unlink()
+        except OSError:
+            pass
+        raise SystemExit(0)
+
+    try:
+        прежний = signal.signal(signal.SIGTERM, погасить)
+    except ValueError:      # не главный поток — без обработчика
+        прежний = None
+    try:
+        падения: list = []
+        while run_dir.is_dir():
+            сервер = сейчас_жив["сервер"] = поднять(run_dir, port)
+            try:
+                _write_atomically(run_dir / ХРАНИТЕЛЬ, json.dumps(
+                    {"keeper": os.getpid(), "server": сервер.pid, "port": port}))
+            except OSError:
+                pass
+            код = сервер.wait()
+            if код == PORT_BUSY and panel_is_live(run_dir, port)[0]:
+                return 0    # жива другая копия этой же панели: вторая не нужна
+            сейчас = time.monotonic()
+            падения = [t for t in падения if сейчас - t < 60] + [сейчас]
+            if len(падения) > ПЕРЕЗАПУСКОВ_В_МИНУТУ:
+                return 1
+            time.sleep(пауза)
+        return 0
+    finally:
+        if прежний is not None:
+            signal.signal(signal.SIGTERM, прежний)
+
+
 def announce(p: Path, port: int) -> None:
     """Единственное место, печатающее ссылку.
 
@@ -508,12 +659,9 @@ def announce(p: Path, port: int) -> None:
                      ensure_ascii=False))
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:
@@ -552,18 +700,28 @@ def main() -> int:
     if "--open" in argv:
         # Открытие — отдельная команда, а не довесок к `--serve`: тот уходит в
         # фон и не может ни дождаться открывателя, ни вернуть его код.
-        opened, why = open_in_browser(p)
+        цель = open_target(run_dir, port)
+        opened, why = open_in_browser(цель)
         announce(p, port)
         if not opened:
             print(f"НЕ ОТКРЫЛ: {why}. Скажи человеку ссылку словами — "
                   "прогон это не останавливает", file=sys.stderr)
             return OPEN_FAILED
-        print(f"открыл файл: {p}", file=sys.stderr)
+        print(f"открыл: {цель}", file=sys.stderr)
         return 0
 
     if "--serve" not in argv:
         announce(p, port)
         return 0
+
+    if "--detach" in argv:
+        if отвязаться():
+            # Родитель вернулся сразу: сервер живет отдельно, а жив ли он,
+            # отвечает следующая команда, `--check`.
+            return 0
+        return сторожить(run_dir, port)
+    if "--keep-alive" in argv:
+        return сторожить(run_dir, port)
 
     import functools
     import http.server

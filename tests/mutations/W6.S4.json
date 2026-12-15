@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "step.mutations-skipped",
+   "file": "tools/accept_step.py",
+   "find": "        aw.mutations_are_caught(muts)\n",
+   "replace": "",
+   "why": "шаг принят без поломок: тесты зелёные, но ничего не доказано про то, что они держат"
+  },
+  {
+   "id": "step.quick-skipped",
+   "file": "tools/accept_step.py",
+   "find": "        aw.quick_is_clean()\n",
+   "replace": "",
+   "why": "шаг принят при красной быстрой планке: карта плана или проводка сломаны, а строка говорит «принят»"
+  },
+  {
+   "id": "step.missing-step-accepted",
+   "file": "tools/accept_step.py",
+   "find": "        raise aw.Stop(2, f\"шага {шаг} нет в списке волн\")",
+   "replace": "        return [\"\"], []",
+   "why": "опечатка в имени шага даёт приёмку чего-то другого вместо «не измерен»"
+  },
+  {
+   "id": "step.no-mutations-accepted",
+   "file": "tools/accept_step.py",
+   "find": "    if not muts:\n        raise aw.Stop(1,",
+   "replace": "    if False:\n        raise aw.Stop(1,",
+   "why": "шаг без единой поломки принимается: доказательства нет, а строка «принят» есть"
+  }
+ ]
+}

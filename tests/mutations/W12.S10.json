@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w12s10.agy-without-licenses",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "КОПИЯ = (\"tools\", \"hooks\", \"data\", \"references\", \"rules\", \"licenses\")",
+   "replace": "КОПИЯ = (\"tools\", \"hooks\", \"data\", \"references\", \"rules\")",
+   "why": "пакет Antigravity уходит без текстов лицензий чужих правил"
+  },
+  {
+   "id": "w12s10.dsh-without-notice",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "    for файл in база.ФАЙЛЫ:\n        if (ПАКЕТ / файл).is_file():",
+   "replace": "    for файл in ():\n        if (ПАКЕТ / файл).is_file():",
+   "why": "пакет DeepSeek уходит без NOTICE: авторы правил не названы"
+  },
+  {
+   "id": "w12s10.notice-blocks-release",
+   "file": "tools/sync_public.py",
+   "find": "        if not rel.startswith(ЛИЦЕНЗИОННОЕ):\n            for фраза in заимствования(text):",
+   "replace": "        if True:\n            for фраза in заимствования(text):",
+   "why": "обязательная по лицензии атрибуция в NOTICE блокирует выкладку"
+  },
+  {
+   "id": "w12s10.exception-too-wide",
+   "file": "tools/sync_public.py",
+   "find": "ЛИЦЕНЗИОННОЕ = (\"plugins/superstack/NOTICE.md\", \"plugins/superstack/licenses/\")",
+   "replace": "ЛИЦЕНЗИОННОЕ = (\"plugins/\",)",
+   "why": "исключение для атрибуции разъехалось на всю поставку: «откуда взято» перестало ловиться"
+  }
+ ]
+}

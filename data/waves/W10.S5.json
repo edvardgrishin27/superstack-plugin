@@ -1,0 +1,18 @@
+{
+ "W10.S5": {
+  "mutations": [
+   "w10s5.phase-name-unchecked",
+   "w10s5.part-zero",
+   "w10s5.building-line-broken"
+  ],
+  "tests": [
+   "tests/test_progress.py",
+   "tests/test_panel_markup.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/progress.py",
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

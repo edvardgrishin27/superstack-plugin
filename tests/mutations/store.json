@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "store.shared-temp-name",
+   "file": "plugins/superstack/tools/atomic_store.py",
+   "find": "    fd, имя = tempfile.mkstemp(dir=str(path.parent),\n                               prefix=path.name + \".\", suffix=\".tmp\")\n    os.close(fd)\n    return Path(имя)",
+   "replace": "    return path.with_suffix(path.suffix + \".tmp\")",
+   "why": "имя временного файла снова одно на всех: два процесса, пишущих одни настройки, отбирают друг у друга один и тот же файл — один падает «нет такого файла», одна из двух записей пропадает, и обе операции при этом завершаются успешно"
+  },
+  {
+   "id": "store.mode-widens-on-write",
+   "file": "plugins/superstack/tools/atomic_store.py",
+   "find": "    try:\n        return stat.S_IMODE(path.stat().st_mode)\n    except OSError:\n        return режим_нового",
+   "replace": "    return 0o644",
+   "why": "запись перестаёт наследовать режим цели: файл настроек с правами 0600 после первой же правки становится читаемым другим локальным пользователям машины, и человек об этом не узнаёт"
+  },
+  {
+   "id": "store.lock-refusal-is-silent",
+   "file": "plugins/superstack/tools/atomic_store.py",
+   "find": "                _сказать_без_замка(f\"ждали {предел:g} с, файл держит \"\n                                   f\"кто-то другой: {e}\")\n                return False",
+   "replace": "                return False",
+   "why": "работа без замка перестаёт называться вслух: правка соседнего процесса пропадает молча, и заметить это можно только глазами — ровно тот отказ, ради которого замок и заводился"
+  },
+  {
+   "id": "store.refusal-pretends-the-lock-was-taken",
+   "file": "plugins/superstack/tools/atomic_store.py",
+   "find": "                return False\n            time.sleep(_ШАГ_ОЖИДАНИЯ)",
+   "replace": "                return True\n            time.sleep(_ШАГ_ОЖИДАНИЯ)",
+   "why": "истёкшее ожидание объявляется взятым замком: снимается чужой замок по выходе, и запись идёт наперегонки с соседом, считая себя защищённой"
+  }
+ ]
+}

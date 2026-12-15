@@ -200,7 +200,7 @@ class TestTheBrakeWorksFromAPhrase(unittest.TestCase):
         # прежний якорь `printf '{"decision":"block"` жил ровно пока хук был
         # скриптом оболочки. После порта на Python строка собирается функцией,
         # и проверка, привязанная к способу печати, упала бы на верном коде.
-        блок = self.gate[self.gate.rindex("ГЕЙТ ВЕРИФИКАЦИИ НЕ ПРОЙДЕН"):]
+        блок = self.gate[self.gate.index("def заблокировать("):]
         for команда in ("SUPERSTACK_DISABLE=1", "pause.sh on"):
             with self.subTest(команда=команда):
                 self.assertNotIn(команда, блок,

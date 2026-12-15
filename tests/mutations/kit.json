@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "kit.unevaluable-swallowed",
+   "file": "plugins/superstack/tools/conditional_kit.py",
+   "find": "            пропущено.append({\"id\": a[\"id\"], \"why\": f\"условие не вычислено: {e}\"})\n            continue",
+   "replace": "            continue",
+   "why": "невычислимое условие проглатывается молча: добавка неотличима от невыполнимой, и обе выглядят как «не нужно»"
+  },
+  {
+   "id": "kit.own-grammar-copy",
+   "file": "plugins/superstack/tools/conditional_kit.py",
+   "find": "    v = proposals(d[\"additions\"], значения, _движок().evaluate)",
+   "replace": "    v = proposals(d[\"additions\"], значения, lambda в, з: bool(з))",
+   "why": "условия считает не движок правил, а своя копия — выражения выглядят одинаково и вычисляются по-разному, разницу найдут на чужой машине"
+  }
+ ]
+}

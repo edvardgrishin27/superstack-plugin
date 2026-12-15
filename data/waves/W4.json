@@ -1,0 +1,101 @@
+{
+ "W4.S1": {
+  "mutations": [
+   "theme.skips-functional-colors",
+   "theme.skips-vue-svelte",
+   "theme.build-drops-role",
+   "theme.recolor-without-rebuild",
+   "theme.hardcoded-passes",
+   "theme.palette-unchecked",
+   "handoff.theme-section-missing"
+  ],
+  "tests": [
+   "tests/test_theme.py"
+  ]
+ },
+ "W4.S2": {
+  "mutations": [
+   "look.no-verdict-required",
+   "look.fingerprint-not-checked",
+   "look.place-optional",
+   "look.third-round-passes",
+   "look.phase-skips-check",
+   "look.missing-sign-accepted",
+   "look.prose-accepted",
+   "report.judge-silent"
+  ],
+  "tests": [
+   "tests/test_look_verdict.py"
+  ]
+ },
+ "W4.S3": {
+  "mutations": [
+   "crew.single-task-between-tiers",
+   "env.runtime-not-checked",
+   "handoff.packages-not-checked",
+   "handoff.goal-optional",
+   "handoff.first-task-cannot-install",
+   "handoff.every-task-may-install"
+  ],
+  "tests": [
+   "tests/test_first_task.py",
+   "tests/test_crew.py"
+  ]
+ },
+ "W4.S4": {
+  "mutations": [
+   "task_return.exit-code-from-caller",
+   "task_return.zone-not-checked",
+   "task_return.commit-all-files",
+   "task_return.begin-moves-run-start",
+   "task_return.mixed-committed",
+   "task_return.blocked-hands-over"
+  ],
+  "tests": [
+   "tests/test_task_return.py"
+  ]
+ },
+ "W4.S5": {
+  "mutations": [
+   "task_return.handoff-counts-as-done",
+   "task_return.stub-marker-not-searched",
+   "task_return.handoff-counter-not-stored",
+   "task_return.needs-context-stays-running",
+   "task_return.blocked-package-not-granted",
+   "task_return.placeholder-vs-done-ignored",
+   "report.concerns-hidden",
+   "handoff.repair-without-reason"
+  ],
+  "tests": [
+   "tests/test_task_statuses.py"
+  ]
+ },
+ "W4.S6": {
+  "mutations": [
+   "wave.start-no-running",
+   "wave.start-time-from-state",
+   "model_route.attempt-ignores-task-ladder",
+   "wave.ran-model-assumed",
+   "wave.refusal-writes-state",
+   "watchdog.pairs-ignored",
+   "wave.missing-journal-silent",
+   "route.retry-not-counted",
+   "verify.attempt-record-shape-trusted"
+  ],
+  "tests": [
+   "tests/test_wave.py",
+   "tests/test_gate_record.py"
+  ]
+ },
+ "W4.S7": {
+  "mutations": [
+   "chain.running-status-name-split",
+   "chain.look-shots-folder-split"
+  ],
+  "tests": [
+   "tests/test_chain_run.py",
+   "tests/test_wave.py",
+   "tests/test_look_verdict.py"
+  ]
+ }
+}

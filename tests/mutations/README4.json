@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "readme4.zh-not-refreshed",
+   "file": "tools/sync_public.py",
+   "find": "ВИТРИНЫ = (\"README.md\", \"README.en.md\", \"README.zh.md\", \"README.es.md\")",
+   "replace": "ВИТРИНЫ = (\"README.md\", \"README.en.md\", \"README.es.md\")",
+   "why": "китайская витрина выпадает из обновления: ее значки навсегда показывают версию и числа прошлого релиза, а переключатель языка ведет прямо в нее"
+  },
+  {
+   "id": "readme4.es-not-carried",
+   "file": "tools/sync_public.py",
+   "find": "\"README.zh.md\",\n         \"README.es.md\",\n",
+   "replace": "\"README.zh.md\",\n",
+   "why": "испанская витрина не уезжает в публичное дерево: ссылка в первой строке трех других витрин ведет на 404"
+  },
+  {
+   "id": "readme4.en-gate-row-not-rewritten",
+   "file": "tools/sync_public.py",
+   "find": "(r\"(\\| \\*\\*mutations\\*\\* \\| )\\d+( registered mutations)\",",
+   "replace": "(r\"(\\| \\*\\*mutations\\*\\* \\| )\\d+( registered mutationz)\",",
+   "why": "строка таблицы ворот в английской витрине перестает переписываться, число мутаций в ней остается прошлым, и выкладка целиком отказывает на сверке немеренных чисел"
+  },
+  {
+   "id": "readme4.comparison-cell-path-drift",
+   "file": "tools/sync_public.py",
+   "find": "( зарегистрированных \\(`tests/mutations(?:\\.json|/)`\\))",
+   "replace": "( зарегистрированных \\(`tests/mutations\\.json`\\))",
+   "why": "ячейка сравнения с путем к каталогу мутаций снова не совпадает с подстановкой: число в продающей таблице остается прошлым, выкладка отказывает"
+  },
+  {
+   "id": "readme4.switcher-loses-spanish",
+   "file": "README.zh.md",
+   "find": " · [🇪🇸 Español](README.es.md)",
+   "replace": "",
+   "why": "китайская витрина перестает вести на испанскую: человек на одном языке не видит, что есть его язык"
+  },
+  {
+   "id": "readme4.short-showcase-types-a-count",
+   "file": "README.es.md",
+   "find": "**sí**, todas registradas en `tests/mutations/`",
+   "replace": "**sí**, 724 registradas en `tests/mutations/`",
+   "why": "в испанской витрине появляется число мутаций, набранное руками: выкладка его не перепишет, и после первого релиза витрина утверждает неправду"
+  }
+ ]
+}

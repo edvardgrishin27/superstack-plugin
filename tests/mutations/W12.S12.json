@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w12c.ask-without-question-mark",
+   "file": "tools/bench.py",
+   "find": "    if \"?\" in хвост or просит:",
+   "replace": "    if \"?\" in хвост:",
+   "why": "просьба «Ответь номером или «ок»» без знака вопроса закрывает прогон, сайт не строится"
+  },
+  {
+   "id": "w12c.agent-folders-counted",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "if any(ч in МИМО or ч.startswith(\".\") for ч in",
+   "replace": "if any(ч in МИМО for ч in",
+   "why": "служебные панели агентов в .claude и .autopilot засчитываются сайту как нарушения дизайна"
+  },
+  {
+   "id": "w12c.home-past-host",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    дом = host.профиль().parent  # домашняя папка: одно место, tools/host.py\n",
+   "replace": "    дом = Path.home()\n",
+   "why": "домашняя папка берется мимо tools/host.py"
+  }
+ ]
+}

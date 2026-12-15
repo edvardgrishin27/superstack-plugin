@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "checkpoint.back-erases-the-snapshots-it-returns-to",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "    p = _git(root, \"checkout\", sha, \"--\", \".\")",
+   "replace": "    p = _git(root, \"reset\", \"--hard\", sha)",
+   "why": "возврат к снимку отматывает историю вместо того, чтобы положить прежние файлы поверх: файлы на экране те же, а все снимки, снятые после этой точки, исчезают — следующая просьба «верни как было» снова остаётся без адреса, и сказать об этом некому"
+  },
+  {
+   "id": "checkpoint.git-paths-read-off-the-printed-line",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "\"status\", \"--porcelain\", \"-z\", \"-uall\", \"--\", \".\"",
+   "replace": "\"status\", \"--porcelain\", \"-uall\", \"--\", \".\"",
+   "why": "пути снова разбираются по печатной строке, а не по разделителям NUL: имя с кириллицей или пробелом git печатает в кавычках и восьмеричными последовательностями, такой путь с диска не читается — файл окружения рядом с ним молча выпадает из проверки на ключи"
+  },
+  {
+   "id": "checkpoint.git-paths-joined-to-the-subfolder",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "        if not путь.startswith(приставка):\n            continue\n        пути.append(путь[len(приставка):])",
+   "replace": "        пути.append(путь)",
+   "why": "пути от корня хранилища снова присоединяются к папке снимка: снимок из подпапки ищет product/product/.env, файла не находит и отчитывается «ключей нет», забрав ключ в снимок навсегда"
+  },
+  {
+   "id": "checkpoint.snapshot-commits-the-whole-index",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "    p = _git(root, \"commit\", \"-q\", \"--only\", \"-m\", ПРЕФИКС + этап, \"--\", \".\")",
+   "replace": "    p = _git(root, \"commit\", \"-q\", \"-m\", ПРЕФИКС + этап)",
+   "why": "снимок снова фиксирует весь индекс, а не свою область: то, что человек подготовил к своему коммиту рядом с папкой продукта, уезжает в чужую историю, а его индекс остаётся пустым"
+  },
+  {
+   "id": "checkpoint.a-tracked-file-excuses-a-new-key",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "    новый_ключ = [н for н in находки if н[\"уже_в_снимках\"] and н[\"новых\"]]",
+   "replace": "    новый_ключ = []",
+   "why": "решение про ключ снова принимается по факту отслеживания ФАЙЛА, а не по ЗНАЧЕНИЮ: ключ, впервые дописанный в давно отслеживаемый .env, уезжает в снимок навсегда, и человеку говорят, что такие ключи попадали в снимки и раньше"
+  }
+ ]
+}

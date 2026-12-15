@@ -1,0 +1,88 @@
+{
+ "mutations": [
+  {
+   "id": "accept.local-unmeasured-gate-passes",
+   "file": "tools/accept_wave.py",
+   "find": "            return False, f\"ворота «{name}» не измерены\"",
+   "replace": "            continue",
+   "why": "ворота, которые не мерились, перестают держать приёмку долями: сведённые мутации без остальных ворот читаются взятой планкой"
+  },
+  {
+   "id": "accept.local-red-gate-passes",
+   "file": "tools/accept_wave.py",
+   "find": "        if g.get(\"status\") != \"pass\":\n            return False, (f\"ворота «{name}»",
+   "replace": "        if False:\n            return False, (f\"ворота «{name}»",
+   "why": "красные ворота на исходном дереве не держат приёмку долями: «принята» при упавшей герметичности или плане"
+  },
+  {
+   "id": "accept.local-tree-edit-ignored",
+   "file": "tools/accept_wave.py",
+   "find": "    if before != after:\n        return False, \"дерево правили во время прогона",
+   "replace": "    if False:\n        return False, \"дерево правили во время прогона",
+   "why": "правку дерева за часы долей перестают замечать: итог относится к дереву, которого уже нет"
+  },
+  {
+   "id": "accept.local-merge-not-required",
+   "file": "tools/accept_wave.py",
+   "find": "    if (merge or {}).get(\"status\") != \"pass\":",
+   "replace": "    if False:",
+   "why": "несведённые доли (пропала, оборвалась, выжила поломка) больше не держат приёмку: мутации считаются проверенными без проверки"
+  },
+  {
+   "id": "accept.local-empty-gates-pass",
+   "file": "tools/accept_wave.py",
+   "find": "    if \"мутации\" not in names or len(names) < 2:",
+   "replace": "    if False:",
+   "why": "пустой список ворот проходит вердикт без единой проверки: планка «взята», ничего не измерив"
+  },
+  {
+   "id": "accept.background-log-silenced",
+   "file": "tools/accept_wave.py",
+   "find": "            stdout=log, stderr=subprocess.STDOUT)",
+   "replace": "            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)",
+   "why": "фоновая планка снова молчит часами: «ждёт» нельзя отличить от «встало», как с волной 2"
+  },
+  {
+   "id": "accept.quick-unknown-detail-hidden",
+   "file": "tools/accept_wave.py",
+   "find": "                   f\"{str(bad[0].get('detail') or 'причины нет')[:160]}\")",
+   "replace": "                   \"\")",
+   "why": "причина unknown быстрой планки снова прячется: человек видит одно слово статуса и идёт искать её в выводе, которого нет"
+  },
+  {
+   "id": "accept.sample-unknown-detail-hidden",
+   "file": "tools/accept_wave.py",
+   "find": "                f\"{str(gate.get('detail') or 'причины нет')[:160]}\")",
+   "replace": "                \"\")",
+   "why": "причина несостоявшейся выборки поломок снова прячется за словом статуса"
+  },
+  {
+   "id": "accept.local-copy-carries-lock",
+   "file": "tools/accept_wave.py",
+   "find": "        out = {n for n in names if n in SKIP_FILES or n.endswith(\".pyc\")}",
+   "replace": "        out = {n for n in names if n.endswith(\".pyc\")}",
+   "why": "копия для доли уносит замок рабочего дерева и объявляет себя занятой: доля отказывается мерить, сведение не сходится"
+  },
+  {
+   "id": "accept.waiting-hides-progress",
+   "file": "tools/accept_wave.py",
+   "find": "    return f\"Волна {n} ждёт полную планку\" + (f\" ({ход})\" if ход else \"\")",
+   "replace": "    return f\"Волна {n} ждёт полную планку\"",
+   "why": "строка «ждёт» перестаёт называть ход долей: часы прогона снова неотличимы от зависания"
+  },
+  {
+   "id": "accept.local-sample-survivor-ignored",
+   "file": "tools/accept_wave.py",
+   "find": "            why = caught_mutations(gate, len(chunk))\n            if why:\n                raise Stop(1, why)",
+   "replace": "            why = caught_mutations(gate, len(chunk))\n            if False:\n                raise Stop(1, why)",
+   "why": "выжившая поломка в куске выборки, нарезанной по копиям, перестаёт держать приёмку: волна принимается с механизмом, который можно удалить незаметно"
+  },
+  {
+   "id": "accept.local-sample-count-trusted",
+   "file": "tools/accept_wave.py",
+   "find": "            why = caught_mutations(gate, len(chunk))",
+   "replace": "            why = caught_mutations(gate, gate.get(\"executed\"))",
+   "why": "кусок выборки, который не проверил своё (выполнено меньше названного), считается пойманным: число берётся у того, кого проверяют"
+  }
+ ]
+}

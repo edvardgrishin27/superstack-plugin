@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "panel6.end-asks-how-long",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "(open ? W.copy.say_left_unknown : '')",
+   "replace": "(tasks.length ? W.copy.say_left_unknown : '')",
+   "why": "на этапе отчета, когда все сдано, панель пишет «сколько еще: не с чем сравнивать»"
+  },
+  {
+   "id": "panel6.dash-starts-a-line",
+   "file": "plugins/superstack/data/plain-ru.json",
+   "find": "Сколько ещё — пока",
+   "replace": "Сколько ещё — пока",
+   "why": "тире переносится в начало строки заголовка"
+  },
+  {
+   "id": "readme4.gallery-frame-missing",
+   "file": "README.zh.md",
+   "find": "src=\"assets/dash-done-en-light.jpg\"",
+   "replace": "src=\"assets/panel-en.jpg\"",
+   "why": "в витрине серый значок вместо снимка панели"
+  },
+  {
+   "id": "readme4.old-screenshot-back",
+   "file": "README.md",
+   "find": "## Как выглядит работа\n",
+   "replace": "## Как выглядит работа\n\n<img src=\"assets/panel-ru.jpg\">\n",
+   "why": "рядом с галереей висит старый снимок панели прежней версии"
+  }
+ ]
+}

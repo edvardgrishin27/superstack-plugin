@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "prices.undated-table-accepted",
+   "file": "plugins/superstack/tools/prices.py",
+   "find": "        return d if isinstance(d.get(\"models\"), dict) and d.get(\"date\") else {}",
+   "replace": "        return d if isinstance(d.get(\"models\"), dict) else {}",
+   "why": "таблица цен без даты считается действующей: деньги в отчёте выглядят вечными"
+  },
+  {
+   "id": "prices.unknown-model-is-zero",
+   "file": "plugins/superstack/tools/prices.py",
+   "find": "    if not k:\n        return None\n",
+   "replace": "    if not k:\n        return 0.0\n",
+   "why": "модель без цены считается бесплатной: прогон на неизвестной модели выглядит дешёвым"
+  },
+  {
+   "id": "prices.shortest-name-wins",
+   "file": "plugins/superstack/tools/prices.py",
+   "find": "    return max(найдено, key=len) if найдено else None",
+   "replace": "    return min(найдено, key=len) if найдено else None",
+   "why": "opus-5-5 считается по ценам opus-5: цена завышена на четверть"
+  },
+  {
+   "id": "measure.partial-usd-total",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "            \"cost_usd\": None if без_цены or not все else",
+   "replace": "            \"cost_usd\": None if not все else",
+   "why": "итог в деньгах считается по части журналов и выдаётся за весь прогон"
+  },
+  {
+   "id": "report.roles-hidden",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        \"роли\": _роли(),",
+   "replace": "        \"роли\": [],",
+   "why": "отчёт не называет, кто на какой модели работал: решать о смене модели роли не по чему"
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "mechanisms": [
+  {
+   "id": "BAR.gauntlet",
+   "layer": "планка",
+   "mechanism": "останов считает код, а не модель: оценщик /goal не вызывает инструменты",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def gate_hermetic"
+   }
+  },
+  {
+   "id": "BAR.hermetic-holds-the-tree-while-it-measures",
+   "layer": "планка",
+   "mechanism": "ворота герметичности держат замок дерева на ОБА прогона: второй харнесс отказывается мерить вслух, вместо того чтобы портить измерение молча",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "беда_замка = acquire_lock()"
+   }
+  },
+  {
+   "id": "BAR.hermetic-does-not-blame-home-for-a-race",
+   "layer": "планка",
+   "mechanism": "ворота герметичности не выдают гонку двух харнессов за замок дерева за зависимость набора от HOME: чужой живой держатель — это «не смог измерить», а не «набор зависит от HOME». Ворота, которые краснеют от шума, перестают читать",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def _занято_чужим"
+   }
+  },
+  {
+   "id": "BAR.lock-refusal-is-marked-not-worded",
+   "layer": "планка",
+   "mechanism": "отказ по занятому дереву помечен ПОЛЕМ lock, а не только прозой: вызывающий (в том числе тест) отличает «дерево держит чужой прогон» от «механизм сломан», не разбирая формулировку",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def _пометка_замка"
+   }
+  },
+  {
+   "id": "BAR.project-bar",
+   "layer": "планка",
+   "mechanism": "планка проекта читается из его собственного файла, а не выдумывается моделью на ходу",
+   "evidence": {
+    "file": "plugins/superstack/tools/bar.py",
+    "contains": "def load_bar"
+   }
+  },
+  {
+   "id": "BAR.empty-is-not-taken",
+   "layer": "планка",
+   "mechanism": "планка без единого ворот — «не проверяли», а не «взята»",
+   "evidence": {
+    "file": "plugins/superstack/tools/bar.py",
+    "contains": "if not gates:"
+   }
+  },
+  {
+   "id": "BAR.unrunnable-is-not-pass",
+   "layer": "планка",
+   "mechanism": "объявленные ворота, которые нечем запустить, гасят вердикт вместо того, чтобы молча выпасть",
+   "evidence": {
+    "file": "plugins/superstack/tools/bar.py",
+    "contains": "UNRUNNABLE"
+   }
+  },
+  {
+   "id": "BAR.self-hosted",
+   "layer": "планка",
+   "mechanism": "SUPERSTACK держит собственную готовность тем же файлом планки, что выдаёт чужим проектам",
+   "evidence": {
+    "file": ".superstack/bar.json",
+    "contains": "gauntlet.py"
+   }
+  },
+  {
+   "id": "BAR.plan-drift",
+   "layer": "планка",
+   "mechanism": "расхождение карты механизмов с планом видно воротами, а не только тому, кто помнит",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def gate_reconciled"
+   }
+  },
+  {
+   "id": "BAR.never-reconciled-is-not-pass",
+   "layer": "планка",
+   "mechanism": "карта, ни разу не сверявшаяся с планом, не считается сверенной",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "отметка.get(\"digest\")"
+   }
+  },
+  {
+   "id": "BAR.reconcile-names-who",
+   "layer": "планка",
+   "mechanism": "отметка о сверке называет, кто сверял: «кто-то когда-то» уже один раз прошло за проверку",
+   "evidence": {
+    "file": "tools/plan_stamp.py",
+    "contains": "if not кто:"
+   }
+  },
+  {
+   "id": "BAR.unbuilt-promises-are-visible",
+   "layer": "планка",
+   "mechanism": "механизм, обещанный планом и не построенный, гасит вердикт сверки, а не лежит молча в стороне",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "\"plan-gaps.json\""
+   }
+  },
+  {
+   "id": "BAR.gaps-leave-only-two-ways",
+   "layer": "планка",
+   "mechanism": "запись о непостроенном уходит либо постройкой с уликой, либо отказом В ПЛАНЕ — молча не удаляется",
+   "evidence": {
+    "file": "data/plan-gaps.json",
+    "contains": "Молча удалить запись"
+   }
+  },
+  {
+   "id": "BAR.mutations-on-a-copy",
+   "layer": "планка",
+   "mechanism": "мутации ломают одноразовую копию, а не рабочее дерево: обрыв прогона больше не оставляет сломанный файл у человека",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "shutil.copytree(PLUG, копия"
+   }
+  },
+  {
+   "id": "BAR.skill-weight",
+   "layer": "планка",
+   "mechanism": "вес скилла на загрузке считает прибор: тот же потолок, что мы ставим чужой конституции, стоит и на нашей",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def gate_weight"
+   }
+  },
+  {
+   "id": "BAR.always-read-phase-counts",
+   "layer": "планка",
+   "mechanism": "фаза, читаемая всегда, входит в вес загрузки — вынести текст в файл и читать его каждый раз не считается облегчением",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "ЧИТАЕТСЯ_ВСЕГДА"
+   }
+  },
+  {
+   "id": "BAR.subset-is-not-the-bar",
+   "layer": "планка",
+   "mechanism": "прогон части мутаций не даёт кода возврата ноль: «проверена выборка» отличается от «проверено всё» не только текстом отчёта",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "\"partial\""
+   }
+  },
+  {
+   "id": "BAR.two-numbers-not-one",
+   "layer": "планка",
+   "mechanism": "ворота плана называют два числа: сколько механизмов проверено поломкой и сколько только подстрокой",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "только подстрокой"
+   }
+  },
+  {
+   "id": "BAR.red-suite-names-the-tests",
+   "layer": "планка",
+   "mechanism": "красные ворота «набор» называют имена упавших тестов (до пяти, остальные числом), а не только «упало 1 из 1939»: имена берутся из вывода того же прогона, второй прогон ради них не нужен",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "показаны = names[:_NAMES_SHOWN]"
+   }
+  },
+  {
+   "id": "BAR.mutation-verdict-is-three-way",
+   "layer": "планка",
+   "mechanism": "исход поломки трёхзначен: поймана, выжила и НЕ СОСТОЯЛСЯ ПРОГОН — таймаут и незапустившийся процесс перестают числиться пойманной поломкой",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "исход = \"inconclusive\""
+   }
+  },
+  {
+   "id": "BAR.inconclusive-is-not-a-pass",
+   "layer": "планка",
+   "mechanism": "ворота мутаций при ненулевом числе несостоявшихся прогонов отдают «не смог проверить», а не чистый pass",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "if неясные:"
+   }
+  },
+  {
+   "id": "BAR.mutations-need-a-green-baseline",
+   "layer": "планка",
+   "mechanism": "перед первой поломкой набор обязан быть зелёным: на красном базовом прогоне все исходы бессмысленны и объявляются неизвестными с названной причиной",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def _baseline"
+   }
+  },
+  {
+   "id": "BAR.four-numbers-not-one",
+   "layer": "планка",
+   "mechanism": "ворота мутаций называют четыре числа — зарегистрировано, выполнено, поймано, неизвестно — вместо одного громкого «все пойманы»",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "поймано {поймано}, неизвестно {len(неясные)}"
+   }
+  },
+  {
+   "id": "BAR.mutations-are-split-into-shards",
+   "layer": "планка",
+   "mechanism": "набор поломок режется на доли `--shard i/n` круговой раздачей по отсортированным id: доли не пересекаются, вместе дают весь набор, и состав доли не зависит от порядка записей в файле. Полный прогон в CI не завершался ни разу — четыре ночных запуска подряд сняли по таймауту примерно на середине",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def shard_of(muts: list, index: int, of: int) -> list:"
+   }
+  },
+  {
+   "id": "BAR.a-bad-shard-spec-is-refused",
+   "layer": "планка",
+   "mechanism": "мусор в номере доли — отказ, а не молчаливая единственная доля: `--shard 1-16` иначе даёт «1 из 1», то есть полный прогон под именем доли, который уходит в тот же таймаут и отчитывается как одна из шестнадцати",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "raise ValueError(f\"доля пишется как i/n, а не «{текст}»\")"
+   }
+  },
+  {
+   "id": "BAR.a-shard-is-a-subset-not-the-bar",
+   "layer": "планка",
+   "mechanism": "доля помечает себя выборкой и получает статус `partial`, а не `pass`: проверенная доля доказывает свою долю набора и ничего сверх неё",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "v[\"shard\"] = {\"index\": доля[0], \"of\": доля[1]}"
+   }
+  },
+  {
+   "id": "BAR.a-shard-reports-the-whole-registry",
+   "layer": "планка",
+   "mechanism": "доля отчитывается числом ВСЕГО набора, а не своим: без него сумму выполненных не с чем сравнивать, и пятнадцать долей из шестнадцати складываются в зелёный итог",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "v[\"registry_total\"] = total"
+   }
+  },
+  {
+   "id": "BAR.progress-is-written-before-every-mutation",
+   "layer": "планка",
+   "mechanism": "промежуточный отчёт пишется перед КАЖДОЙ поломкой и несёт имя той, что идёт прямо сейчас: снятое по таймауту задание обязано оставить проверенное и место, на котором встало, а не два часа пустоты",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "_write_progress(снимок(m[\"id\"]))"
+   }
+  },
+  {
+   "id": "BAR.progress-is-swapped-whole-not-appended",
+   "layer": "планка",
+   "mechanism": "промежуточный отчёт кладётся подменой файла целиком: запись поверх оставила бы обрезанный JSON ровно в тот момент, ради которого он и пишется",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "tmp.replace(PROGRESS)"
+   }
+  },
+  {
+   "id": "BAR.merged-green-needs-the-sum-to-match",
+   "layer": "планка",
+   "mechanism": "сведение долей зеленеет только когда сумма выполненных и объявленных вне поставки равна числу зарегистрированных: «все доли зелёные» и «набор проверен» — разные утверждения, и второе тут единственное нужное",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "if выполнено + len(объявлено) != реестр:"
+   }
+  },
+  {
+   "id": "BAR.a-torn-shard-is-not-the-others-passing",
+   "layer": "планка",
+   "mechanism": "оборванная доля роняет сведение и называется вместе с поломкой, на которой встала: незаконченная доля читается как «остальные прошли» только если промолчать о ней",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "if оборванные:"
+   }
+  },
+  {
+   "id": "BAR.a-missing-shard-is-named-not-summed-away",
+   "layer": "планка",
+   "mechanism": "пропавшая доля называется номером, а не растворяется в сумме: отсутствие артефакта — самый тихий способ недосчитать треть набора",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "пропали = [i for i in range(1, из + 1) if i not in номера]"
+   }
+  },
+  {
+   "id": "BAR.unknown-in-a-required-gate-fails-the-build",
+   "layer": "планка",
+   "mechanism": "«не смог проверить» у ворот из списка обязательных — провал сборки, а не предупреждение; у остальных остаётся предупреждение. Четыре ночных прогона честно писали, что схему и сверку проверить не удалось, и заканчивались зелёным, потому что падали только на `fail`",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "(ошибки if g[\"gate\"] in обязательные else оговорки).append("
+   }
+  },
+  {
+   "id": "BAR.an-unclassified-gate-is-not-forgiven",
+   "layer": "планка",
+   "mechanism": "ворота, не названные ни обязательными, ни справочными, роняют политику: иначе новые ворота молча попадают в мягкую корзину, и список устаревает тише, чем портится",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "if не_названы:"
+   }
+  },
+  {
+   "id": "BAR.required-gates-are-a-file-not-a-habit",
+   "layer": "планка",
+   "mechanism": "список обязательных ворот с причиной у каждой записи лежит в файле рядом с картой, а не в голове проверяющего",
+   "evidence": {
+    "file": "data/required-gates.json",
+    "contains": "\"required\": ["
+   }
+  },
+  {
+   "id": "BAR.reconcile-falls-back-to-the-portable-snapshot",
+   "layer": "планка",
+   "mechanism": "сверка карты с планом идёт по переносимому снимку, когда самого плана в этом дереве нет: прежде она упиралась в личный файл в домашнем каталоге автора, отвечала в независимом клоне «не смог» — и этот ответ уезжал в зелёный итог сборки",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "по_снимку = not p.is_file()"
+   }
+  },
+  {
+   "id": "BAR.a-snapshot-edited-apart-from-its-digest-is-refused",
+   "layer": "планка",
+   "mechanism": "снимок плана несёт отпечаток самого себя: правка снимка помимо этого отпечатка обнуляет сверку, иначе воспроизводимость сводится к «в файле написано, что сходится»",
+   "evidence": {
+    "file": "tools/plan_stamp.py",
+    "contains": "if s.get(\"self\") != body_digest(s):"
+   }
+  },
+  {
+   "id": "BAR.the-snapshot-carries-no-plan-text",
+   "layer": "планка",
+   "mechanism": "снимок плана обезличен: отпечатки и числа, ни строки текста и ни одного пути — файл уезжает в публичный репозиторий вместе с картой",
+   "evidence": {
+    "file": "data/plan-snapshot.json",
+    "contains": "\"plan_digest\""
+   }
+  }
+ ]
+}

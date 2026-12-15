@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "fix.product-not-checked",
+   "file": "plugins/superstack/skills/fix/SKILL.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/product_check.py\" . --said \"<его слова дословно>\"\n",
+   "replace": "",
+   "why": "при целой системе /fix снова не смотрит продукт: человеку со сломанным сайтом отвечают «всё в порядке»"
+  },
+  {
+   "id": "product.red-is-ok",
+   "file": "plugins/superstack/tools/product_check.py",
+   "find": "        return {**итог, \"code\": FOUND, \"lines\": строки}",
+   "replace": "        return {**итог, \"code\": OK, \"lines\": строки}",
+   "why": "красная проверка продукта даёт «поломка не найдена»: человека просят показать то, что проверка уже нашла"
+  },
+  {
+   "id": "product.gave-up-ignored",
+   "file": "plugins/superstack/tools/product_check.py",
+   "find": "        строки.append(СТОП if итог[\"gave_up\"] else КРАСНАЯ_ПЕРВОЙ)",
+   "replace": "        строки.append(КРАСНАЯ_ПЕРВОЙ)",
+   "why": "после трёх неудачных заходов починка идёт дальше тем же способом, вместо того чтобы вернуть снимок"
+  },
+  {
+   "id": "product.system-word-in-answer",
+   "file": "plugins/superstack/tools/product_check.py",
+   "find": "            return f\"не проходит проверка «{e.get('label')}»\"",
+   "replace": "            return f\"не проходит звено «{e.get('label')}»\"",
+   "why": "ответ про продукт говорит словами устройства системы: человек не понимает, что сломалось в его сайте"
+  },
+  {
+   "id": "product.launch-not-probed",
+   "file": "plugins/superstack/tools/product_check.py",
+   "find": "    подъём = _пуск(\"launch\", str(root), \"--probe\", \"--json\", root=root)",
+   "replace": "    подъём = subprocess.CompletedProcess([], 0)",
+   "why": "при зелёных проверках продукт не поднимается: «ничего не нашли» звучит над сайтом, который не открывается"
+  }
+ ]
+}

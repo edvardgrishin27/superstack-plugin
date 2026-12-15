@@ -1,0 +1,18 @@
+{
+ "W9.S2": {
+  "mutations": [
+   "w9s2.block-not-translated",
+   "w9s2.crash-fails-open",
+   "w9s2.crash-loops-forever",
+   "w9s2.words-duplicated",
+   "w9s2.second-yes-lost",
+   "w9s2.context-lost"
+  ],
+  "tests": [
+   "tests/test_host_antigravity.py"
+  ],
+  "files": [
+   "plugins/superstack/hooks/agy_bridge.py"
+  ]
+ }
+}

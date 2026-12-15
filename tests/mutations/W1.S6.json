@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "review.repair-without-a-named-cause-is-allowed",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if not reason.strip():",
+   "replace": "    if False:",
+   "why": "починка без названной причины лечит симптом: подгоняет тест, глушит ошибку пустым catch, вписывает значение — и всё это выглядит зелёным"
+  },
+  {
+   "id": "review.repair-without-cause-is-free",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "            if r[\"allowed\"] or r.get(\"refused\"):",
+   "replace": "            if r[\"allowed\"]:",
+   "why": "починка без названной причины снова не стоит ничего: повторы идут без конца и счётчик молчит"
+  },
+  {
+   "id": "review.closed-finding-keeps-the-verdict-red",
+   "file": "plugins/superstack/tools/review.py",
+   "find": " and not f.get(\"closed\")]",
+   "replace": "]",
+   "why": "после первой починенной находки ревью остаётся красным навсегда и человек не может закончить"
+  }
+ ]
+}

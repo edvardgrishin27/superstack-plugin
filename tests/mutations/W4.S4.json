@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "task_return.exit-code-from-caller",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "    v = прогон(root)",
+   "replace": "    v = {\"status\": \"pass\"}",
+   "why": "задача сдаётся, не запустив свой прогон: красное получает «доказано» и уезжает в коммит"
+  },
+  {
+   "id": "task_return.zone-not-checked",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "    if з[\"вне\"]:",
+   "replace": "    if False:",
+   "why": "файл вне зоны задачи не ловится: строитель правит чужое, и это сдаётся как его работа"
+  },
+  {
+   "id": "task_return.commit-all-files",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "        хэш, почему = коммит(root, tid, task.get(\"name\") or tid, з[\"своё\"],",
+   "replace": "        хэш, почему = коммит(root, tid, task.get(\"name\") or tid, list(грязные(root)),",
+   "why": "коммит берёт все изменённые файлы, а не зону: правки человека уезжают в историю под чужим именем"
+  },
+  {
+   "id": "task_return.begin-moves-run-start",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "БАЗА = Path(\".superstack\") / \"turn-base.json\"",
+   "replace": "БАЗА = Path(\".superstack\") / \"state.json\"",
+   "why": "база волны пишется поверх состояния прогона: точка начала прогона теряется, и слепая приёмка видит только хвост работы"
+  },
+  {
+   "id": "task_return.mixed-committed",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "    elif з[\"смешано\"]:",
+   "replace": "    elif False:",
+   "why": "файл, который человек правил до волны, уходит в коммит задачи: откатить задачу значит откатить и его работу"
+  },
+  {
+   "id": "task_return.blocked-hands-over",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "    if статус not in СДАЮТ:",
+   "replace": "    if False:",
+   "why": "BLOCKED и NEEDS_CONTEXT сдают задачу: незаконченное получает «доказано», если тесты случайно зелёные"
+  }
+ ]
+}

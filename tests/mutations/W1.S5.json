@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "progress.state-written-without-a-lock",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    lock = _Lock(path)\n    lock.__enter__()\n    data = load(path, cmd == \"init\"",
+   "replace": "    lock = _Lock(path)\n    data = load(path, cmd == \"init\"",
+   "why": "два помощника одной волны пишут состояние одновременно, и второй затирает правку первого: отметка «проверено» исчезает молча, с кодом возврата 0, и заметить это можно только глазами"
+  },
+  {
+   "id": "state.load-swaps-a-broken-file-for-empty",
+   "file": "plugins/superstack/tools/atomic_store.py",
+   "find": "        raise ФайлПовреждён(path, что, копия) from None",
+   "replace": "        return json.loads(json.dumps(пустое))",
+   "why": "нечитаемый файл снова читается как пустой, и следующая запись молча стирает ход стройки, требования, ревью, разбор рисков или бриф"
+  },
+  {
+   "id": "memory.write-before-check",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    check = split(new)\n",
+   "replace": "    path.write_text(new, encoding=\"utf-8\")\n    check = split(new)\n",
+   "why": "память снова пишется до сверки: несошедшаяся сверка оставляет файл с двумя метками, и он сломан навсегда"
+  },
+  {
+   "id": "memory.marker-in-body-accepted",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    if START in block or END in block:\n        raise ValueError(МАРКЕР_В_ТЕЛЕ)",
+   "replace": "    if False:\n        raise ValueError(МАРКЕР_В_ТЕЛЕ)",
+   "why": "текст со служебной меткой больше не отклоняется простой фразой, и человек не узнаёт, что убрать"
+  },
+  {
+   "id": "memory.init-overwrites",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "        if p.is_file() and START in p.read_text(\"utf-8\", errors=\"replace\"):",
+   "replace": "        if False:",
+   "why": "повторное заведение памяти снова стирает записанные команды запуска, и отчёт не знает, чем открыть продукт"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "watchdog.recovered-agent-forgets-it-was-stuck",
+   "file": "plugins/superstack/tools/watchdog.py",
+   "find": "    if any(h[\"когда_либо_1\"] for h in история.values()):\n        return КОД_ЗАСТРЯЛ",
+   "replace": "    if False:\n        return КОД_ЗАСТРЯЛ",
+   "why": "агент, который застревал и потом выбрался, перестаёт числиться застревавшим — потерянный час не виден в отчёте, и причину не найти"
+  },
+  {
+   "id": "watchdog.state-goes-back-into-the-project",
+   "file": "plugins/superstack/tools/watchdog.py",
+   "find": "    корень = os.environ.get(STATE_ENV) or str(host.данные())\n    return Path(корень) / WATCH_DIR / stall.слаг(проект)",
+   "replace": "    return проект / \".superstack\"",
+   "why": "сторож снова пишет снимок и pid внутрь проекта каждые полторы минуты — под идущим прогоном планки дерево меняется само собой, и набор краснеет там, где прямой прогон сразу следом зелёный"
+  },
+  {
+   "id": "watchdog.state-written-past-the-shared-store",
+   "file": "plugins/superstack/tools/watchdog.py",
+   "find": "    with atomic_store.Lock(путь):\n        atomic_store.записать(путь, текст)",
+   "replace": "    tmp = путь.with_suffix(путь.suffix + \".tmp\")\n    tmp.write_text(текст, encoding=\"utf-8\")\n    tmp.replace(путь)",
+   "why": "сторож снова кладёт своё состояние собственной копией записи: имя временного соседа общее на всех, режим по umask вместо приватного и никакого замка — а он по замыслу живёт РЯДОМ с другими процессами"
+  }
+ ]
+}

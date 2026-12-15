@@ -1,0 +1,18 @@
+{
+ "W9.S4": {
+  "mutations": [
+   "w9s4.release-ignores-antigravity",
+   "w9s4.chain-antigravity-as-claude"
+  ],
+  "tests": [
+   "tests/test_two_packages.py",
+   "tests/test_chain_run.py"
+  ],
+  "files": [
+   "tools/release.py",
+   "tools/chain_run.py",
+   "tools/chain_stages/wave5.py",
+   "tools/chain_stages/wave7.py"
+  ]
+ }
+}

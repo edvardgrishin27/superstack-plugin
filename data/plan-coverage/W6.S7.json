@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W6.changelog-for-humans",
+   "layer": "дистрибуция",
+   "mechanism": "журнал изменений для человека: 3-5 строк без жаргона на версию, без записи не выпускается; после обновления /superstack один раз говорит, что нового",
+   "evidence": {
+    "file": "plugins/superstack/tools/whats_new.py",
+    "contains": "def что_нового("
+   }
+  }
+ ]
+}

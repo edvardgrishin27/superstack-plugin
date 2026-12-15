@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "panel3.no-product-name",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('productname').textContent = W.copy.product_name || '';\n",
+   "replace": "",
+   "why": "панель снова без названия инструмента: человек видит экран хода и не понимает, чей он"
+  }
+ ]
+}

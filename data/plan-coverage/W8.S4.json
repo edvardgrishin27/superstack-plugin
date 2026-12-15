@@ -1,0 +1,22 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S4.codex-helpers",
+   "layer": "хост",
+   "mechanism": "помощники для Codex строятся из тех же agents/*.md в TOML без модели и инструментов; проверка ловит ручную правку и отставание",
+   "evidence": {
+    "file": "plugins/superstack/tools/codex_agents.py",
+    "contains": "РАЗОШЛОСЬ с agents/*.md"
+   }
+  },
+  {
+   "id": "W8.S4.codex-tier-unknown",
+   "layer": "хост",
+   "mechanism": "на Codex выбор тира честно «неизвестно»: помощник наследует модель главного",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "на Codex помощник берет модель главного"
+   }
+  }
+ ]
+}

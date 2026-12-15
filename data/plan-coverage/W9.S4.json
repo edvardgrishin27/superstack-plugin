@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W9.S4.release-and-chain",
+   "layer": "хост",
+   "mechanism": "выпуск собирает пакет Antigravity и сверяет версию; ядро прогнано цепочкой в окружении Antigravity через мост пакета",
+   "evidence": {
+    "file": "tools/chain_run.py",
+    "contains": "    def _мост(self, событие: str, значение: str, вход: dict, cwd: Path) -> list:"
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "W8.S4": {
+  "mutations": [
+   "w8s4.codex-tier-claimed-delivered",
+   "w8s4.stale-helpers-pass-check",
+   "w8s4.role-body-dropped"
+  ],
+  "tests": [
+   "tests/test_codex_agents.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/codex_agents.py",
+   "plugins/superstack/tools/model_route.py",
+   "plugins/superstack/hosts/codex/agents"
+  ]
+ }
+}

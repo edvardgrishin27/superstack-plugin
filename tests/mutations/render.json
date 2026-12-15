@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "render.claim-looks-proven",
+   "file": "plugins/superstack/tools/render_html.py",
+   "find": "    \"claimed\": (\"заявлено\", \"со слов, гейт не запускался\"),",
+   "replace": "    \"claimed\": (\"доказано\", \"гейт вернул 0\"),",
+   "why": "заявленное подписывается как доказанное: единственное различение на панели исчезает, и цвета, чтобы его вернуть, в системе нет"
+  },
+  {
+   "id": "render.unchecked-reads-as-clean",
+   "file": "plugins/superstack/tools/render_html.py",
+   "find": "            inner = \"<p class='unchecked'>никто не проверял</p>\"",
+   "replace": "            inner = \"<p class='clean'>проверено, закрывать нечего</p>\"",
+   "why": "отсутствие проверки печатается как её результат — та же подмена, что и в линте памяти, только на самой заметной поверхности продукта"
+  },
+  {
+   "id": "render.utf8-guard-not-called",
+   "file": "plugins/superstack/tools/render.py",
+   "find": "    _utf8_stdio()\n",
+   "replace": "    _utf8_stdio  # вызов снят\n",
+   "why": "защита вывода объявлена, но не вызвана: под ascii-локалью первый русский символ снова роняет инструмент целиком, а счётчик упоминаний по-прежнему сходится"
+  },
+  {
+   "id": "render.trim-cuts-mid-element",
+   "file": "plugins/superstack/tools/render.py",
+   "find": "    if isinstance(value, list) and value:",
+   "replace": "    if False:",
+   "why": "обрезка снова рвёт элемент посередине: из восьми задетых проектов виден один, а число остальных не названо вовсе"
+  }
+ ]
+}

@@ -49,9 +49,12 @@ def project(root: Path, body: str = GREEN) -> Path:
 
 
 def gate_env(state: Path) -> dict:
-    """Окружение прогона: счётчик попыток — во временном файле теста."""
+    """Окружение прогона: счётчик попыток и след зелёного — во временной
+    папке теста. Зелёный прогон оставляет след для хука закрытия хода; без
+    своего каталога он лёг бы в настоящий ~/.claude человека."""
     return {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
-            "SUPERSTACK_VERIFY_STATE": str(state)}
+            "SUPERSTACK_VERIFY_STATE": str(state),
+            "SUPERSTACK_STATE_DIR": str(Path(state).parent / "hook-state")}
 
 
 def run_gate(root: Path, state: Path) -> subprocess.CompletedProcess:

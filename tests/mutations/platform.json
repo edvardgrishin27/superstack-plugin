@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "platform.unverified-passes-silently",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "    if проверена and not сломано:",
+   "replace": "    if True:",
+   "why": "непроверенная платформа объявляется проверенной: человек получает непонятные ошибки и относит их на свой компьютер"
+  },
+  {
+   "id": "platform.what-breaks-not-named",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "    return [{\"что\": имя, \"почему\": why} for имя, why in ЗАВИСИТ_ОТ_ОБОЛОЧКИ]",
+   "replace": "    return []",
+   "why": "список поломок пустеет: остаётся «возможны проблемы» — сообщение, под которым нельзя принять ни одного решения"
+  },
+  {
+   "id": "platform.shell-presence-ignored",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "    if shutil.which(\"sh\"):\n        return []",
+   "replace": "    if True:\n        return []",
+   "why": "наличие оболочки перестаёт учитываться: Windows с Git Bash и без него объявляются одинаково — враньё половине людей"
+  }
+ ]
+}

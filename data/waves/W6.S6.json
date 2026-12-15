@@ -1,0 +1,19 @@
+{
+ "W6.S6": {
+  "mutations": [
+   "release.tag-on-red",
+   "release.tag-without-waiting",
+   "release.pending-is-green",
+   "release.no-checks-is-green",
+   "release.push-without-owner"
+  ],
+  "tests": [
+   "tests/test_release.py"
+  ],
+  "files": [
+   "tools/release.py",
+   "tests/test_release.py",
+   "tests/fixtures/release/"
+  ]
+ }
+}

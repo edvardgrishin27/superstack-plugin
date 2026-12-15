@@ -1,0 +1,123 @@
+{
+ "mutations": [
+  {
+   "id": "probe.floor-moved",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "MODEL_ROUTING_FLOOR = (2, 1, 170)",
+   "replace": "MODEL_ROUTING_FLOOR = (99, 9, 999)",
+   "why": "порог маршрутизации сдвинут: правило врёт на любой машине, а его никто не закрепил"
+  },
+  {
+   "id": "probe.version-off-by-one",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    return got >= floor",
+   "replace": "    return got > floor",
+   "why": "ровно пороговая версия объявляется недостаточной"
+  },
+  {
+   "id": "probe.mask-placeholder-blind",
+   "file": "plugins/superstack/tools/probe/probe_secrets.py",
+   "find": "    body = re.sub(r\"^(?:sk-ant-|sk-|ghp_|github_pat_|xox[baprs]-|AKIA)\", \"\", v)\n    return bool(_MASK_RUN.search(body))",
+   "replace": "    return False",
+   "why": "маска из повторяющегося символа снова читается как живой ключ: канонический образец из документации даёт critical/BLOCK и вытесняет настоящий токен из отчёта"
+  },
+  {
+   "id": "probe.config-dir-ignored",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    raw = (os.environ.get(\"CLAUDE_CONFIG_DIR\") or \"\").strip()",
+   "replace": "    raw = \"\"",
+   "why": "переменная профиля снова не читается: на машине с отдельным каталогом настроек осмотр докладывает про ЧУЖОЙ профиль и называет его настройками человека"
+  },
+  {
+   "id": "probe.config-dir-not-named",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    put(\"cc.config_dir\", str(CLAUDE), \"collect.probe_claude\",",
+   "replace": "    put(\"cc.config_dir\", str(HOME / \".claude\"), \"collect.probe_claude\",",
+   "why": "доклад называет домашний каталог вместо прочитанного: человек не может понять, о каком профиле речь, а неверное имя убедительнее отсутствующего"
+  },
+  {
+   "id": "probe.global-config-off-profile",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    рядом = CLAUDE.parent / \".claude.json\"",
+   "replace": "    рядом = HOME / \".claude.json\"",
+   "why": "общий конфиг снова берётся у домашнего профиля: MCP-серверы и состояние проектов приезжают из соседнего каталога, а доклад выдаёт их за настройки активного"
+  },
+  {
+   "id": "probe.mcp-project-scopes-blind",
+   "file": "plugins/superstack/tools/probe/probe_install.py",
+   "find": "        (\"local\", общий, _mcp_local),\n        (\"project\", проект / \".mcp.json\", _mcp_top),",
+   "replace": "        (\"local\", общий, _mcp_top),",
+   "why": "области проекта снова невидимы: сервер, добавленный для этого проекта, и .mcp.json команды не попадают в список, а MCP-сервер — это произвольное исполнение кода"
+  },
+  {
+   "id": "probe.mcp-unread-scope-passes-as-empty",
+   "file": "plugins/superstack/tools/probe/probe_install.py",
+   "find": "            unreadable.append({\"scope\": метка, \"path\": str(путь),\n                               \"reason\": \"файл области не разобран как объект\"})",
+   "replace": "            covered.append(метка)",
+   "why": "неразобранная область снова числится прочитанной и пустой: «серверов нет» становится неотличимо от «не смотрел», а именно эту подмену продукт ищет у других"
+  },
+  {
+   "id": "probe.scope-order-weakest-first",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "SCOPES_STRONGEST_FIRST = (\n    \"managed\", \"managed-linux\", \"project-local\", \"project\", \"user-local\", \"user\",\n)",
+   "replace": "SCOPES_STRONGEST_FIRST = (\n    \"user\", \"user-local\", \"project\", \"project-local\", \"managed-linux\", \"managed\",\n)",
+   "why": "направление приоритета перевёрнуто: управляемая политика становится самой слабой областью, и запрет администратора перекрывается пользовательским разрешением — ровно тот доклад «плагин включён» там, где он запрещён"
+  },
+  {
+   "id": "probe.plugin-decision-last-wins",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "            принято = решения.get(name)",
+   "replace": "            принято = None",
+   "why": "возвращён исходный дефект `enabled.update(ep)`: решает не первая (самая приоритетная) область, а последняя (самая слабая), и перекрытых решений не остаётся вовсе"
+  },
+  {
+   "id": "probe.plugin-decider-anonymous",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "\"decided_by\": label, \"overridden\": []}",
+   "replace": "\"decided_by\": \"?\", \"overridden\": []}",
+   "why": "из доклада убрано имя области, принявшей решение: администратор видит «включён», но не видит «кем», и проверить утверждение ему нечем"
+  },
+  {
+   "id": "probe.managed-mode-overwritten",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "        if mode is not None and режим is None:",
+   "replace": "        if mode is not None:",
+   "why": "одиночное значение перестаёт закрепляться за самой приоритетной областью: режим прав из управляемой политики затирается пользовательским, и доклад называет режим, которого у хоста нет"
+  },
+  {
+   "id": "probe.unreadable-scope-silent",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "        except Exception as e:\n            unreadable.append({\"scope\": label, \"path\": str(path), \"reason\": str(e)})\n            continue",
+   "replace": "        except Exception as e:\n            del e\n            continue",
+   "why": "непрочитанная область настроек пропадает молча: «не прочитал управляемую политику» становится неотличимо от «управляемой политики нет», и неполное измерение подаётся как полное"
+  },
+  {
+   "id": "probe.denied-scope-is-absent",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    except PermissionError:\n        return ЗАКРЫТО",
+   "replace": "    except PermissionError:\n        return НЕТ",
+   "why": "отказ в доступе к области снова выдаётся за её отсутствие: закрытый администратором каталог управляемой политики читается как «политики нет», и молчание опять склоняется в пользу разрешения"
+  },
+  {
+   "id": "probe.secret-scan-swallows-denied",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "        if состояние == ЗАКРЫТО:\n            SECRET_SCAN_UNREADABLE.append(\n                {\"file\": label, \"path\": str(path), \"why\": НЕ_ПУСТИЛИ})\n            continue",
+   "replace": "        if состояние == ЗАКРЫТО:\n            continue",
+   "why": "закрытая правами цель снова выпадает из обхода МОЛЧА: доклад говорит «секретов не найдено» про файл, который ни разу не открывали"
+  },
+  {
+   "id": "probe.scan-files-counts-denied-as-seen",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "put(\"sec.scan_files\", [м for м, с in состояния if с == ЕСТЬ],",
+   "replace": "put(\"sec.scan_files\", [м for м, с in состояния if с != НЕТ],",
+   "why": "закрытая правами область снова числится просмотренной: «не пустили» подано как «смотрели, и там чисто»"
+  },
+  {
+   "id": "probe.scan-denied-reported-empty",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "put(\"sec.scan_denied\", [м for м, с in состояния if с == ЗАКРЫТО],",
+   "replace": "put(\"sec.scan_denied\", [],",
+   "why": "третье состояние исчезает из фактов: «не пустили» снова неотличимо от «нечего смотреть»"
+  }
+ ]
+}

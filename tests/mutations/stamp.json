@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "stamp.anonymous-allowed",
+   "file": "tools/plan_stamp.py",
+   "find": "    if not кто:",
+   "replace": "    if False:",
+   "why": "отметку можно поставить без имени сверявшего — «кто-то когда-то сверял» не является утверждением"
+  },
+  {
+   "id": "stamp.absolute-home-path",
+   "file": "tools/plan_stamp.py",
+   "find": "        \"plan\": str(p).replace(str(Path.home()), \"~\"),",
+   "replace": "        \"plan\": str(p),",
+   "why": "отметка о сверке снова тащит абсолютный домашний путь в файл, который уезжает в публичный репозиторий"
+  },
+  {
+   "id": "stamp.snapshot-edited-apart-from-its-digest-passes",
+   "file": "tools/plan_stamp.py",
+   "find": "    if s.get(\"self\") != body_digest(s):",
+   "replace": "    if False:",
+   "why": "снимок плана перестаёт защищать сам себя: отпечаток можно переписать вручную, и сверка в клоне сводится к «в файле написано, что сходится»"
+  },
+  {
+   "id": "stamp.snapshot-not-written-with-the-stamp",
+   "file": "tools/plan_stamp.py",
+   "find": "    write_snapshot(p, путь_карты.parent / SNAPSHOT_NAME)",
+   "replace": "    pass",
+   "why": "отметка о сверке перестаёт класть снимок рядом с картой: в независимом клоне сверять снова нечем, и ворота отвечают «не смог»"
+  }
+ ]
+}

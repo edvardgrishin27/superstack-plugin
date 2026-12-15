@@ -26,6 +26,10 @@
 
   python3 diff_coverage.py <корень> [--base <ветка>] [--threshold N] [--json]
 
+  Без --base база — точка начала прогона (`run_start` в .superstack/state.json,
+  её пишет `checkpoint.py <папка> start`). Не последнее сохранение: каждый таск
+  возвращается коммитом, и разница с ним к проверке пуста. Точки нет — код 2.
+
   код 0 — порог взят либо покрывать нечего, 1 — ниже порога,
   2 — измерить нечем, 3 — ошибка вызова
 """
@@ -45,6 +49,13 @@ from pathlib import Path
 #: Где обычно лежит отчёт. Порядок — по распространённости, а не по вкусу.
 ОТЧЁТЫ = ("coverage.xml", "coverage/coverage.xml", "coverage.json",
           "coverage/lcov.info", "lcov.info", "coverage/coverage-final.json")
+
+#: Дерево без единого файла — точка начала папки, где ещё не было коммитов.
+ПУСТОЕ_ДЕРЕВО = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+#: Рабочий каталог прогона. Это не код продукта, и его записи не делают
+#: «изменённых строк» больше нуля.
+_РАБОЧИЙ = re.compile(r"(?:^|/)\.superstack/")
 
 #: Файлы, покрытие которых не спрашивают: тесты проверяют код, а не себя.
 НЕ_СЧИТАЕМ = ("test_", "_test.", "/tests/", "/test/", ".spec.", ".test.",
@@ -199,11 +210,37 @@ def uncovered_changed(правки: dict, отчёт: dict) -> tuple:
     return непокрытые, всего
 
 
+def коммиты_после(root: Path, base: str) -> "int | None":
+    """Сколько коммитов легло после базы. None — git не ответил."""
+    есть_head, _ = _sh(["git", "rev-parse", "--verify", "-q", "HEAD"], root)
+    if есть_head is None:
+        return 0                       # коммитов нет вовсе
+    диапазон = ["HEAD"] if base == ПУСТОЕ_ДЕРЕВО else [f"{base}..HEAD"]
+    вывод, _ = _sh(["git", "rev-list", "--count", *диапазон], root)
+    if вывод is None or not вывод.strip().isdigit():
+        return None
+    return int(вывод.strip())
+
+
 def run(root: Path, base: str, порог: int, отчёт_путь: "Path | None") -> dict:
     правки, отказ = changed_lines(root, base)
     if правки is None:
         return {"status": "unknown", "detail": отказ}
+    правки = {f: n for f, n in правки.items() if not _РАБОЧИЙ.search(f)}
     if not правки:
+        коммитов_прогона = коммиты_после(root, base)
+        if коммитов_прогона is None:
+            return {"status": "unknown",
+                    "detail": "не измерено: не вышло сосчитать коммиты после "
+                              f"базы {base[:9]}"}
+        if коммитов_прогона:
+            # Работа была, а изменённых строк ноль — значит, меряли не от
+            # того места. «Покрыто» здесь было бы словом над пустотой.
+            return {"status": "unknown",
+                    "detail": f"не измерено: после базы {base[:9]} легло "
+                              f"коммитов {коммитов_прогона}, а изменённых строк "
+                              f"ноль — база выбрана не от начала работы",
+                    "next": "мерить от точки начала прогона: без --base"}
         return {"status": "pass", "detail": "изменённых строк нет"}
 
     if отчёт_путь is None:
@@ -242,6 +279,13 @@ def run(root: Path, base: str, порог: int, отчёт_путь: "Path | Non
             "detail": f"покрытие правки {процент}% при пороге {порог}%"}
 
 
+def точка_начала(root: Path) -> tuple:
+    """(точка, причина) из состояния прогона — тем же чтением, что у приёмки."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import state_fields
+    return state_fields.точка_начала(root / ".superstack" / "state.json")
+
+
 def human(v: dict) -> str:
     голова = {"pass": "ПРАВКА ПОКРЫТА", "fail": "ПРАВКА НЕ ПОКРЫТА",
               "unknown": "ИЗМЕРИТЬ НЕ СМОГ"}
@@ -253,12 +297,9 @@ def human(v: dict) -> str:
     return "\n".join(строки)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:
@@ -292,7 +333,20 @@ def main() -> int:
             print(f"НЕ УДАЛОСЬ: {СПЕКА} не разобран: {e}", file=sys.stderr)
             return 3
 
-    base = argv[argv.index("--base") + 1] if "--base" in argv else "HEAD"
+    if "--base" in argv:
+        base = argv[argv.index("--base") + 1]
+    else:
+        точка, почему = точка_начала(root)
+        if точка is None:
+            v = {"status": "unknown",
+                 "detail": "не знаю, откуда считать: точка начала прогона не "
+                           "записана" + (f" ({почему})" if почему else ""),
+                 "next": "записать её при заведении: checkpoint.py <папка> start"}
+            if "--json" not in argv:
+                print(human(v), file=sys.stderr)
+            print(json.dumps(v, ensure_ascii=False, indent=1))
+            return 2
+        base = точка["sha"]
     порог = int(argv[argv.index("--threshold") + 1]) if "--threshold" in argv \
         else int(спека.get("threshold", ПОРОГ))
     отчёт = None

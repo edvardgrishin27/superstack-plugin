@@ -1,0 +1,102 @@
+{
+ "mutations": [
+  {
+   "id": "memlint.index-ceiling-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "        if index.size > limit_bytes:",
+   "replace": "        if False:",
+   "why": "снят потолок загрузки индекса: MEMORY.md на 36 КБ объявляется целым, хвост списка молча не грузится и об этом никто не узнаёт — ровно тот отказ, ради которого линт написан"
+  },
+  {
+   "id": "memlint.line-ceiling-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "        if index.lines > limit_lines:",
+   "replace": "        if False:",
+   "why": "снят потолок по строкам: короткие строки влезают в байты и всё равно рубятся по числу строк — второй, независимый способ потерять хвост индекса"
+  },
+  {
+   "id": "memlint.broken-link-blind",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            elif key not in names:",
+   "replace": "            elif False:",
+   "why": "линт перестаёт видеть ссылки в никуда: [[тема]] на удалённый файл читается как «знание есть», хотя за ссылкой пусто"
+  },
+  {
+   "id": "memlint.fence-not-stripped",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "    return WIKILINK.findall(FENCE.sub(\" \", text))",
+   "replace": "    return WIKILINK.findall(text)",
+   "why": "блоки кода перестают вырезаться: описание формата памяти обвиняет само себя в битых ссылках, настоящие битые ссылки тонут в шуме и вывод приучаются не читать"
+  },
+  {
+   "id": "memlint.provenance-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            if not f.fields.get(key):",
+   "replace": "            if False:",
+   "why": "снята проверка обязательных полей шапки, включая source: запись без источника проходит как измеренная, перепроверить её потом нечем"
+  },
+  {
+   "id": "memlint.empty-is-clean",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            \"lint\": \"memory\", \"dir\": str(root), \"status\": \"unknown\",",
+   "replace": "            \"lint\": \"memory\", \"dir\": str(root), \"status\": \"clean\",",
+   "why": "пустой каталог объявляется чистым: удалить память становится выгоднее, чем вести её — тот же стимул, из-за которого в проектах пропадают тесты"
+  },
+  {
+   "id": "memlint.unread-is-clean",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "        status = \"unknown\"",
+   "replace": "        status = \"clean\"",
+   "why": "«не смог прочитать» засчитывается за «чисто»: нечитаемая часть памяти выглядит как порядок, хотя её никто не осматривал"
+  },
+  {
+   "id": "memlint.unchecked-swallowed",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            unchecked.append({\"file\": rel, \"why\": \"не декодируется как UTF-8\"})",
+   "replace": "            pass",
+   "why": "непрочитанный файл исчезает из вердикта вместо того, чтобы гасить доверие: непроверенное обязано быть названо, а не пропасть"
+  },
+  {
+   "id": "memlint.stale-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "                if when < today - timedelta(days=stale_days):",
+   "replace": "                if False:",
+   "why": "снята проверка устаревания: запись семилетней давности влияет на решения наравне со вчерашней"
+  },
+  {
+   "id": "memlint.clock-not-parameter",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "    today_s = opts[\"today\"] or date.today().isoformat()",
+   "replace": "    today_s = date.today().isoformat()",
+   "why": "часы перестают быть параметром: тот же каталог даёт разный вердикт завтра и на соседней машине, а набор начинает краснеть сам по себе"
+  },
+  {
+   "id": "memlint.dupe-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "        if len(members) > 1:",
+   "replace": "        if False:",
+   "why": "дубли по смыслу заголовка перестают находиться: две расходящиеся записи об одном дают разный ответ в зависимости от того, какая попалась первой"
+  },
+  {
+   "id": "memlint.orphan-off",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            if inbound[d.rel] == 0 and outbound == 0:",
+   "replace": "            if False:",
+   "why": "мёртвые записи перестают называться: они не участвуют в работе, но завышают субъективную оценку «памяти много»"
+  },
+  {
+   "id": "memlint.missing-index-silent",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "            \"index-missing\", \"high\", index_name,",
+   "replace": "            \"index-ok\", \"low\", index_name,",
+   "why": "отсутствие индекса перестаёт быть находкой нужного вида: память есть, но не собрана ни в один загружаемый список"
+  },
+  {
+   "id": "memlint.dir-defaults-silently",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "    if len(positional) != 1:",
+   "replace": "    if False:",
+   "why": "снята обязательность каталога в вызове: инструмент начинает молча решать, какую память смотреть, и его вердикт невозможно ни повторить, ни проверить"
+  }
+ ]
+}

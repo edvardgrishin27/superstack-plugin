@@ -1,0 +1,139 @@
+{
+ "mechanisms": [
+  {
+   "id": "W3.launch-one-tool-kills-the-group",
+   "layer": "L5 гарантии",
+   "mechanism": "один инструмент поднимает продукт человека, ждёт ответа адреса, открывает его и гасит всю группу процессов",
+   "evidence": {
+    "file": "plugins/superstack/tools/launch.py",
+    "contains": "def поднятый(root: Path, timeout: float = TIMEOUT):"
+   }
+  },
+  {
+   "id": "W3.memory-commands-verified-by-a-live-run",
+   "layer": "L5 гарантии",
+   "mechanism": "команда в памяти проекта считается проверенной только по журналу живого запуска, который пишет инструмент",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "def непроверенные_команды(root: Path, ours: str) -> list:"
+   }
+  },
+  {
+   "id": "W3.shots-every-screen-two-widths",
+   "layer": "L5 гарантии",
+   "mechanism": "снимок каждого объявленного экрана на 375 и 1440 точках привязан к отпечатку исходников; без браузера, интерфейса или экранов — код 2, а не «снято»",
+   "evidence": {
+    "file": "plugins/superstack/tools/shots.py",
+    "contains": "def отпечаток(root: Path) -> str:"
+   }
+  },
+  {
+   "id": "W3.cdp-lite-stdlib-client",
+   "layer": "L4 исполнение",
+   "mechanism": "клиент протокола отладки браузера на стандартной библиотеке: рукопожатие и кадры websocket написаны руками, без пакетов",
+   "evidence": {
+    "file": "plugins/superstack/tools/cdp_lite.py",
+    "contains": "def ключ_принятия(ключ: str) -> str:"
+   }
+  },
+  {
+   "id": "W3.report-shows-shots",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "отчёт показывает человеку снимки путями к картинкам и отдельной строкой называет «посмотреть нечем»",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "def как_выглядит("
+   }
+  },
+  {
+   "id": "W3.probe-rendered-page-verdict",
+   "layer": "L5 гарантии",
+   "mechanism": "замер отрисованной страницы на 375 и 1440: белый экран, ошибки при загрузке, заглушки в отрисованном тексте, прокрутка вбок на телефоне дают код 1",
+   "evidence": {
+    "file": "plugins/superstack/tools/page_probe.py",
+    "contains": "def вердикт(замеры: list) -> list:"
+   }
+  },
+  {
+   "id": "W3.design-block-in-every-handoff",
+   "layer": "L3 проектирование",
+   "mechanism": "блок утверждённого дизайна (роли цвета, шрифты, шкала, доски, ориентир, свод ремесла) вкладывается в промпт таска и в промпт одной правки",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "def design_block(design_dir: \"Path | None\") -> str:"
+   }
+  },
+  {
+   "id": "W3.design-intent-recorded-and-required",
+   "layer": "L3 проектирование",
+   "mechanism": "ориентир человека и выбранное направление записаны инструментом в каталог дизайна, гейт без них не зелёный",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_intent.py",
+    "contains": "def записать(каталог: Path, ориентир: str, направление: str, слова: str = \"\") -> int:"
+   }
+  },
+  {
+   "id": "W3.design-recolor-one-path",
+   "layer": "L3 проектирование",
+   "mechanism": "смена цвета роли меняет доски, токены и отметку «продиктован» вместе и откатывается при красном гейте",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_recolor.py",
+    "contains": "def перекрасить(каталог: Path, роль: str, цвет: str) -> dict:"
+   }
+  },
+  {
+   "id": "W3.alpha-blended-before-contrast",
+   "layer": "L5 гарантии",
+   "mechanism": "полупрозрачный цвет смешивается с подложкой перед расчётом контраста; прозрачная подложка даёт «не вычислен»",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_color.py",
+    "contains": "def смешать(верх: str, низ: str) -> \"str | None\":"
+   }
+  },
+  {
+   "id": "W3.optional-roles-closed-list-and-accent-text",
+   "layer": "L5 гарантии",
+   "mechanism": "закрытый список необязательных ролей цвета, цвет каждой сверяется с досками, контраст текста на акценте и на поверхности считается",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "def пары_контраста(токены: dict) -> list:"
+   }
+  },
+  {
+   "id": "W3.font-var-resolved-mono-allowed",
+   "layer": "L5 гарантии",
+   "mechanism": "var() в font-family раскрывается до объявленного значения, одно моноширинное семейство разрешено сверх пары",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "def шрифты(текст: str) -> dict:"
+   }
+  },
+  {
+   "id": "W3.ui-flag-required-at-g2",
+   "layer": "L5 гарантии",
+   "mechanism": "признак интерфейса объявлен инструментом в состоянии, и гейт G2 без него красный",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "if tasks is not None and not isinstance(tasks.get(\"has_ui\"), bool):"
+   }
+  },
+  {
+   "id": "W3.design-gate-only-for-interface-tasks",
+   "layer": "L3 проектирование",
+   "mechanism": "гейт дизайна стоит только у тасков, чья зона трогает интерфейс; «проверять нечем» пропускает лишь записанный режим «картинками», и отчёт его называет",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "def трогает_интерфейс(task: dict) -> bool:"
+   }
+  },
+  {
+   "id": "W3.design-phase-from-boards",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "этапы дизайна и «Посмотрели» выводятся из досок, токенов, отметки и оглавления снимков; панель и «где я» берут один вычисленный этап",
+   "evidence": {
+    "file": "plugins/superstack/tools/derive_phase.py",
+    "contains": "def этап(run: Path) -> dict:"
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "chain.blind-record-field-split",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "\"answer_file\": где, \"answer_sha\": mf.sha(файл_ответа),",
+   "replace": "\"answer_file\": где, \"answer_digest\": mf.sha(файл_ответа),",
+   "why": "запись вердикта пишет отпечаток ответа под другим именем, чем читает G4: приёмка краснеет у каждого прогона, а проверки по одному инструменту зелёные"
+  },
+  {
+   "id": "chain.result-file-name-split",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "    atomic_store.записать_json(run / derive_phase.ИТОГ, итог, indent=1)",
+   "replace": "    atomic_store.записать_json(run / \"close-result.json\", итог, indent=1)",
+   "why": "сдача пишет итог под другим именем, чем читают отчёт, «что там» и уведомление: слово «готово» недостижимо, хотя сдача отвечает кодом 0"
+  }
+ ]
+}

@@ -106,6 +106,9 @@ import stall  # noqa: E402
 # РЯДОМ с другими процессами, и «пишет только он» тут допущение, а не
 # свойство: цена ошибки в нём — молча потерянная чужая правка.
 import atomic_store  # noqa: E402
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 #: Как часто опрашивать журналы. Компромисс, а не круглое число: разбор
 #: журнала волны стоит миллисекунды (несколько файлов на тысячи строк), так
@@ -169,7 +172,7 @@ def _состояние(проект: Path) -> Path:
     правит наблюдаемое дерево, ломает измерения того, за кем следит. Подпапка
     по имени проекта нужна, чтобы два проекта не делили один pid-файл.
     """
-    корень = os.environ.get(STATE_ENV) or str(Path.home() / ".claude" / "superstack")
+    корень = os.environ.get(STATE_ENV) or str(host.данные())
     return Path(корень) / WATCH_DIR / stall.слаг(проект)
 
 
@@ -259,12 +262,18 @@ def _текущие(проект: Path) -> dict:
     return {f.name: f for f in stall.подагенты(проект)}
 
 
-def _срез(проект: Path, зоны: list, вне_волны: set) -> dict:
+def _срез(проект: Path, зоны: list, вне_волны: set, пары: "dict | None" = None) -> dict:
     """Один опрос: вердикт по каждому журналу, которого не было ДО запуска
-    сторожа. Форма результата — та же, что у `stall.проверить_все`."""
+    сторожа. Форма результата — та же, что у `stall.проверить_все`.
+
+    С парами «задача → зона» журнал судится по зоне СВОЕЙ задачи: запись в
+    зону соседа по волне — тоже выход за границы. Объединение зон этого не
+    видело: чужая зона входила в общую."""
     волна = sorted((f for имя, f in _текущие(проект).items()
                     if имя not in вне_волны), key=lambda p: p.name)
-    агенты = [stall.вердикт_журнала(f, зоны) for f in волна]
+    агенты = [stall.вердикт_журнала(
+        f, (пары or {}).get(stall.задача_журнала(f) or "", зоны) if пары else зоны)
+        for f in волна]
     return {"код": stall.агрегировать(агенты), "агенты": агенты}
 
 
@@ -333,7 +342,7 @@ def _записать_снимок(путь: Path, проект: Path, инте�
     _атомарная_запись(путь, json.dumps(данные, ensure_ascii=False, indent=1))
 
 
-def _cmd_serve(проект: Path, интервал: int, зоны: list) -> int:
+def _cmd_serve(проект: Path, интервал: int, зоны: list, пары: "dict | None" = None) -> int:
     сс = _состояние(проект)
     сс.mkdir(parents=True, exist_ok=True)
     pid_путь, стоп_путь = сс / PID_FILE, сс / STOP_FILE
@@ -361,7 +370,7 @@ def _cmd_serve(проект: Path, интервал: int, зоны: list) -> int
     история: dict = {}
     try:
         while not стоп_путь.is_file():
-            срез = _срез(проект, зоны, вне_волны)
+            срез = _срез(проект, зоны, вне_волны, пары)
             история = _обновить_историю(история, срез["агенты"], лог_путь)
             _записать_снимок(снимок_путь, проект, интервал, встал, срез, история)
             time.sleep(интервал)
@@ -475,11 +484,15 @@ def _cmd_stop(проект: Path) -> int:
 
 def main(argv: list) -> int:
     зоны, интервал, простые, режим = [], ИНТЕРВАЛ_ПО_УМОЛЧАНИЮ, [], None
+    пары: dict = {}
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--zone" and i + 1 < len(argv):
             зоны.append(argv[i + 1]); i += 2; continue
+        if a == "--task" and i + 1 < len(argv) and "=" in argv[i + 1]:
+            tid, зона = argv[i + 1].split("=", 1)
+            пары.setdefault(tid, []).append(зона); зоны.append(зона); i += 2; continue
         if a == "--interval" and i + 1 < len(argv):
             try:
                 интервал = int(argv[i + 1])
@@ -496,13 +509,14 @@ def main(argv: list) -> int:
 
     if len(простые) != 1 or режим is None:
         print("вызов: watchdog.py <каталог проекта> "
-              "(--serve [--interval сек] [--zone путь]... | --check | --stop)",
+              "(--serve [--interval сек] [--zone путь]... [--task id=зона]... "
+              "| --check | --stop)",
               file=sys.stderr)
         return КОД_ВЫЗОВ
 
     проект = Path(простые[0]).resolve()
     if режим == "--serve":
-        return _cmd_serve(проект, интервал, зоны)
+        return _cmd_serve(проект, интервал, зоны, пары)
     if режим == "--check":
         return _cmd_check(проект)
     return _cmd_stop(проект)

@@ -1,0 +1,14 @@
+{
+ "PANEL3": {
+  "mutations": [
+   "panel3.no-product-name"
+  ],
+  "tests": [
+   "tests/test_live_panel.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

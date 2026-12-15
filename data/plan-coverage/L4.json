@@ -1,0 +1,310 @@
+{
+ "mechanisms": [
+  {
+   "id": "L4.acceptance-criterion",
+   "layer": "L4 исполнение",
+   "mechanism": "критерий приёмки формулируется ДО работы, а не после",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/2-спека.md",
+    "contains": "как проверить\n(конкретная команда с ожидаемым результатом)"
+   }
+  },
+  {
+   "id": "L4.attempt-limit",
+   "layer": "L4 исполнение",
+   "mechanism": "лимит попыток с явной сдачей: цикл ревью-фикс за ночь сжигает подписку",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_attempts.py",
+    "contains": "MAX_ATTEMPTS"
+   }
+  },
+  {
+   "id": "L4.waves",
+   "layer": "L4 исполнение",
+   "mechanism": "волны считаются из зависимостей, а не прикидываются",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "def compute_waves"
+   }
+  },
+  {
+   "id": "L4.zones",
+   "layer": "L4 исполнение",
+   "mechanism": "пересечение зон внутри волны — вложенность считается пересечением",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "def zones_overlap"
+   }
+  },
+  {
+   "id": "L4.serial-flight",
+   "layer": "L4 исполнение",
+   "mechanism": "последовательный полёт волны ловится по отметкам старта",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "def serial_flight"
+   }
+  },
+  {
+   "id": "L4.tier-ceiling",
+   "layer": "L4 исполнение",
+   "mechanism": "ярус и потолок нарезки: мелкая нарезка покупает расход, не надёжность",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "def tier_check"
+   }
+  },
+  {
+   "id": "L4.handoff",
+   "layer": "L4 исполнение",
+   "mechanism": "промпт исполнителю собирает код: обязательное вложено, неполный таск не уходит",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "TESTING_CONTRACT"
+   }
+  },
+  {
+   "id": "L4.builder-agent",
+   "layer": "L4 исполнение",
+   "mechanism": "код пишет отдельный агент на Sonnet в свежем контексте, один таск — один контекст",
+   "evidence": {
+    "file": "plugins/superstack/agents/builder.md",
+    "contains": "model: sonnet"
+   }
+  },
+  {
+   "id": "L4.adr-reaches-the-executor",
+   "layer": "L4 исполнение",
+   "mechanism": "решение вкладывается в промпт того, кто пишет в его зоне — смотреть обязан",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "def governing_adrs"
+   }
+  },
+  {
+   "id": "L4.plan-feeds-the-crew",
+   "layer": "L4 исполнение",
+   "mechanism": "состояние стройки несёт блокеры, зоны и отметки старта — расчёт волн читает их оттуда",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "entry[\"blockedBy\"]"
+   }
+  },
+  {
+   "id": "L4.plan-feeds-the-handoff",
+   "layer": "L4 исполнение",
+   "mechanism": "таск несёт критерии, цель и цитаты — передача собирается из них и не теряет их при перезаписи",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "(\"goal\", goal), (\"acceptance\", acceptance)"
+   }
+  },
+  {
+   "id": "L4.only-named-sections",
+   "layer": "L4 исполнение",
+   "mechanism": "исполнителю уходят только названные разделы спеки, не спека целиком",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "def extract_sections"
+   }
+  },
+  {
+   "id": "L4.return-contract-checked",
+   "layer": "L4 исполнение",
+   "mechanism": "контракт возврата разбирается кодом; «DONE» при красных тестах — противоречие",
+   "evidence": {
+    "file": "plugins/superstack/tools/contract.py",
+    "contains": "def check"
+   }
+  },
+  {
+   "id": "L4.contract-required",
+   "layer": "L4 исполнение",
+   "mechanism": "ответ без блока контракта не считается законченным таском",
+   "evidence": {
+    "file": "plugins/superstack/tools/contract.py",
+    "contains": "\"STATUS\" not in f"
+   }
+  },
+  {
+   "id": "L4.conditional-phases-load-on-demand",
+   "layer": "L4 исполнение",
+   "mechanism": "условные фазы вынесены из сборочного скилла и читаются только при своём условии; заглушка обязана нести условие и веление прочесть",
+   "evidence": {
+    "file": "tests/test_wiring.py",
+    "contains": "test_every_phase_file_is_named_with_an_order_to_read_it"
+   }
+  },
+  {
+   "id": "L4.check-before-code",
+   "layer": "L4 исполнение",
+   "mechanism": "проверка заводится раньше кода: список работает заданием, а не отчётом задним числом",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/4-работа.md",
+    "contains": "Сначала в список проверяемого, потом код"
+   }
+  },
+  {
+   "id": "L4.external-quota",
+   "layer": "L4 исполнение",
+   "mechanism": "обращения к внешнему справочнику считаются и упираются в потолок: расход растёт тихо, ни одна попытка не выглядит лишней",
+   "evidence": {
+    "file": "plugins/superstack/tools/quota.py",
+    "contains": "def verdict"
+   }
+  },
+  {
+   "id": "L4.undeclared-is-not-unlimited",
+   "layer": "L4 исполнение",
+   "mechanism": "потолок не объявлен — «считать нечего», а не разрешение тратить",
+   "evidence": {
+    "file": "plugins/superstack/tools/quota.py",
+    "contains": "def limits"
+   }
+  },
+  {
+   "id": "L4.ceiling-stops-not-warns",
+   "layer": "L4 исполнение",
+   "mechanism": "достигнутый потолок останавливает цикл: предупреждение, которое можно проигнорировать, игнорируют",
+   "evidence": {
+    "file": "plugins/superstack/tools/quota.py",
+    "contains": "исчерпаны"
+   }
+  },
+  {
+   "id": "L4.commit-plan",
+   "layer": "L4 исполнение",
+   "mechanism": "история собирается по объявленной заранее нарезке: «как получилось» — документ, который никто не планировал",
+   "evidence": {
+    "file": "plugins/superstack/tools/commit_plan.py",
+    "contains": "def drift"
+   }
+  },
+  {
+   "id": "L4.mixed-commit-is-named",
+   "layer": "L4 исполнение",
+   "mechanism": "коммит, смешавший два объявленных куска, называется: откатить один из них больше нельзя",
+   "evidence": {
+    "file": "plugins/superstack/tools/commit_plan.py",
+    "contains": "mixed-commit"
+   }
+  },
+  {
+   "id": "L4.slice-needs-a-reason",
+   "layer": "L4 исполнение",
+   "mechanism": "кусок нарезки объявляется вместе с причиной: без неё через месяц он читается как случайность",
+   "evidence": {
+    "file": "plugins/superstack/tools/commit_plan.py",
+    "contains": "без причины"
+   }
+  },
+  {
+   "id": "L4.vanished-builder-names-restart",
+   "layer": "L4 исполнение",
+   "mechanism": "отказ про пропавшего исполнителя называет спасительный шаг — перезапустить задачу, а не только сообщает о беде",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "запусти эту задачу заново"
+   }
+  },
+  {
+   "id": "L4.attempt-key-is-project-and-failure",
+   "layer": "L4 исполнение",
+   "mechanism": "серия попыток считается по паре (проект, признак поломки): сменилась поломка — счёт начинается заново, а не наследует чужую серию",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_attempts.py",
+    "contains": "if series.get(\"sig\") != signature:"
+   }
+  },
+  {
+   "id": "L4.attempt-dedup-by-tree-fingerprint",
+   "layer": "L4 исполнение",
+   "mechanism": "повтор на неизменившемся дереве не тратит попытку: один и тот же красный прогон спрашивают трое — фаза, планка и гейт закрытия хода",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_attempts.py",
+    "contains": "def _tree_fingerprint(project: Path)"
+   }
+  },
+  {
+   "id": "L4.fingerprint-ignores-own-cache",
+   "layer": "L4 исполнение",
+   "mechanism": "отпечаток дерева пропускает кэши, которые проверка создаёт сама: иначе первый же прогон менял бы отпечаток и дедуп не срабатывал бы никогда",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_attempts.py",
+    "contains": "_FINGERPRINT_SKIP = {"
+   }
+  },
+  {
+   "id": "L4.single-edit-prompt",
+   "layer": "L4 исполнение",
+   "mechanism": "промпт на ОДНУ правку готового продукта собирает код без манифеста и спеки: просьба дословно, зона, признак готовности, команда тестов, границы и контракт возврата; неполный не собирается",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff_single.py",
+    "contains": "def build_single("
+   }
+  },
+  {
+   "id": "L4.model-by-task",
+   "layer": "L4 исполнение",
+   "mechanism": "тир модели выбирается под ЗАДАЧУ кодом по названным признакам, а не под роль и не суждением модели",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "def решить("
+   }
+  },
+  {
+   "id": "L4.model-adr-zone",
+   "layer": "L4 исполнение",
+   "mechanism": "задача, чью зону накрывает архитектурное решение, уходит на дорогой тир: ошибка здесь отменяет решение, а не строчку",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "handoff.governing_adrs("
+   }
+  },
+  {
+   "id": "L4.model-retry",
+   "layer": "L4 исполнение",
+   "mechanism": "повтор задачи поднимает тир: номер захода берётся у лестницы ремонта этой задачи (review-<id>.json), а не у счётчика проекта",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "def заход(проект: Path, задача: str = \"\") -> tuple:"
+   }
+  },
+  {
+   "id": "L4.model-data-zone",
+   "layer": "L4 исполнение",
+   "mechanism": "зона, где теряются данные человека, уходит на дорогой тир: у кода откат — git, у данных его нет ни у кого",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "data_rollback.touches_data("
+   }
+  },
+  {
+   "id": "L4.model-mechanical",
+   "layer": "L4 исполнение",
+   "mechanism": "механическая правка — один файл без требований — уходит на дешёвый тир, а не на тот же, что переписывание схемы данных",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "def механическая("
+   }
+  },
+  {
+   "id": "L4.model-reason-recorded",
+   "layer": "L4 исполнение",
+   "mechanism": "выбор тира и его причина ложатся в ход стройки: без записи нельзя проверить, окупился ли дорогой тир",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "def вписать("
+   }
+  },
+  {
+   "id": "L4.model-delivery",
+   "layer": "L4 исполнение",
+   "mechanism": "ниже порога версии хоста и при запрете хоста выбор до исполнителя не доезжает — отказ вслух, а не тихая подмена дорогой задачи дешёвой",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "def доставка("
+   }
+  }
+ ]
+}

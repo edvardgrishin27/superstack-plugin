@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "mutations.merge-ignores-declared-out",
+   "file": "tools/gauntlet.py",
+   "find": "    объявлено = sorted({i for d in доли for i in (d.get(\"вне_дерева\") or [])})",
+   "replace": "    объявлено = []",
+   "why": "сведение долей перестаёт читать объявленные пропуски: публичная сборка снова красная на каждом прогоне, а значок на первой странице врёт"
+  },
+  {
+   "id": "mutations.merge-counts-undeclared-as-declared",
+   "file": "tools/gauntlet.py",
+   "find": "    if выполнено + len(объявлено) != реестр:",
+   "replace": "    if False:",
+   "why": "сведение засчитывает недосчёт без объявления: часть поломок не проверена, а сборка зелёная"
+  }
+ ]
+}

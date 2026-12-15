@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "constitution.ceiling-never-fires",
+   "file": "plugins/superstack/rules/core.rules.json",
+   "find": "\"when\": \"cc.constitution_lines > 200\"",
+   "replace": "\"when\": \"cc.constitution_lines > 100000\"",
+   "why": "потолок конституции поднят до недостижимого — правило остаётся в файле и не срабатывает никогда, что хуже его отсутствия"
+  },
+  {
+   "id": "constitution.project-file-ignored",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "    for файл in (CLAUDE / \"CLAUDE.md\", Path.cwd() / \"CLAUDE.md\"):",
+   "replace": "    for файл in (CLAUDE / \"CLAUDE.md\",):",
+   "why": "проектная конституция перестаёт замеряться: платит человек за обе сразу, а видит только личную"
+  }
+ ]
+}

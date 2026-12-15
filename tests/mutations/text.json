@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "text.number-not-substituted",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "    out = text.replace(\"{n}\", str(n) if n is not None else \"?\")",
+   "replace": "    out = text",
+   "why": "число не подставляется в заголовок: человек читает «Штук {n}» — находку, которую нечем проверить и не с чем сопоставить"
+  },
+  {
+   "id": "text.severity-order-inverted",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "    findings.sort(key=lambda f: (SEVERITY_ORDER.get(f[\"severity\"], 9), f[\"id\"]))",
+   "replace": "    findings.sort(key=lambda f: (-SEVERITY_ORDER.get(f[\"severity\"], 9), f[\"id\"]))",
+   "why": "порядок находок перевёрнут: критическое уезжает под лёгкое, и человек читает сверху то, что подождёт — ровно тот случай, которого 165 зелёных тестов не видели"
+  },
+  {
+   "id": "text.verdict-printed-as-code",
+   "file": "plugins/superstack/tools/render.py",
+   "find": "\"ASK\": \"спрошу тебя\", \"BLOCK\": \"остановлюсь до твоего решения\",",
+   "replace": "\"ASK\": \"ASK\", \"BLOCK\": \"BLOCK\",",
+   "why": "вердикт печатается кодом: человеку в лицо уходит ASK вместо «спрошу тебя»"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "toggles.unknown-name-silent",
+   "file": "plugins/superstack/tools/expert_toggles.py",
+   "find": "    чужие = [и for и in включено if и not in известные]",
+   "replace": "    чужие = []",
+   "why": "опечатка в имени выключателя молчит: включённым числится механизм, которого нет, а настоящий остаётся выключенным"
+  },
+  {
+   "id": "toggles.price-dropped",
+   "file": "plugins/superstack/tools/expert_toggles.py",
+   "find": "        \"on\": [{\"id\": и, \"helps\": известные[и][\"helps\"],\n                \"hurts\": известные[и][\"hurts\"]} for и in on],",
+   "replace": "        \"on\": [{\"id\": и} for и in on],",
+   "why": "включённый механизм перестаёт называть цену — выбор без цены это не выбор, а согласие вслепую"
+  }
+ ]
+}

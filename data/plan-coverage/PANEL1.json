@@ -1,0 +1,49 @@
+{
+ "mechanisms": [
+  {
+   "id": "PANEL1.live-address",
+   "layer": "панель",
+   "mechanism": "--open открывает живой адрес панели, когда на порту отвечает эта панель, иначе файл",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def open_target(run_dir: Path, port: int) -> str:"
+   }
+  },
+  {
+   "id": "PANEL1.built-in-browser",
+   "layer": "панель",
+   "mechanism": "в десктопе панель открывается во встроенном браузере Claude, системный браузер только без него",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "Открывай панель **во встроенном браузере Claude**"
+   }
+  },
+  {
+   "id": "PANEL1.bench-quiet",
+   "layer": "замер",
+   "mechanism": "замер не открывает окон и гасит сервер панели только из папки своего прогона",
+   "evidence": {
+    "file": "tools/bench.py",
+    "contains": "def погасить_панель(проект: Path) -> list:"
+   }
+  },
+  {
+   "id": "PANEL1.detach",
+   "layer": "панель",
+   "mechanism": "сервер панели уводит себя в фон сам: вызов возвращается сразу при любом способе запуска",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def отвязаться() -> bool:"
+   }
+  },
+  {
+   "id": "PANEL1.open-questions",
+   "layer": "панель",
+   "mechanism": "открытые вопросы разбора передают ход человеку на панели и в /what",
+   "evidence": {
+    "file": "plugins/superstack/tools/derive_phase.py",
+    "contains": "def без_ответа(run: Path) -> int:"
+   }
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "artifact_graph.no-cycle-check",
+   "file": "plugins/superstack/tools/artifact_graph.py",
+   "find": "    for cycle in find_cycles([d.rel for d in docs], edges):",
+   "replace": "    for cycle in []:  # мутация: find_cycles([d.rel for d in docs], edges)",
+   "why": "отключён поиск циклов — план, транзитивно зависящий сам от себя (A -> B -> A), проходит гейт как чистый граф"
+  },
+  {
+   "id": "artifact_graph.no-dangling-check",
+   "file": "plugins/superstack/tools/artifact_graph.py",
+   "find": "            if target is None:",
+   "replace": "            if False:  # мутация: target is None",
+   "why": "снята проверка резолюции links — ссылка на несуществующий документ читается как связь, которая есть, хотя цели нет"
+  },
+  {
+   "id": "artifact_graph.no-spec-test-check",
+   "file": "plugins/superstack/tools/artifact_graph.py",
+   "find": "        if d.doc_type not in SPEC_TYPES:",
+   "replace": "        if True:  # мутация: d.doc_type not in SPEC_TYPES",
+   "why": "правило «спека без теста» отключено целиком — спека без единого файла в tests (или с несуществующим путём) проходит гейт как проверенная"
+  }
+ ]
+}

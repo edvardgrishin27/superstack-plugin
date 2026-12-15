@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "basekit.unknown-counted-as-missing",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "            unknown.append({**_kit_row(item), \"why_unknown\": str(e)})",
+   "replace": "            missing.append(_kit_row(item))",
+   "why": "«проба не отработала» засчитывается за «этого нет»: набор предлагает поставить то, что, возможно, уже стоит, и теряет доверие с первого пункта"
+  },
+  {
+   "id": "basekit.incomplete-is-complete",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "        \"complete\": not missing and not unknown,",
+   "replace": "        \"complete\": not missing,",
+   "why": "непроверенное засчитывается за полный набор: «всё на месте» печатается там, где часть пунктов никто не смотрел"
+  },
+  {
+   "id": "basekit.consent-downgraded-to-auto",
+   "file": "plugins/superstack/tools/base_kit.py",
+   "find": "        \"why\": \"единственный гейт, срабатывающий РАНЬШЕ проверки прав: \"\n               \"его не обходит даже режим, разрешающий всё\",\n        \"class\": \"GATE\",",
+   "replace": "        \"why\": \"единственный гейт, срабатывающий РАНЬШЕ проверки прав: \"\n               \"его не обходит даже режим, разрешающий всё\",\n        \"class\": \"AUTO\",",
+   "why": "пункт, трогающий чужую машину, понижен до автоприменения: установщик ставит без спроса — тот же захват, что и хук, запускающий проверку без согласия"
+  },
+  {
+   "id": "basekit.tool-installs-software-itself",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if item[\"touches\"] == \"machine\":\n        return {\"changed\": False, \"human_only\": True,",
+   "replace": "    if False:\n        return {\"changed\": False, \"human_only\": True,",
+   "why": "граница снята: установщик берётся ставить чужой софт на машину сам — тот же захват, что и хук, запускающий проверку без спроса"
+  },
+  {
+   "id": "basekit.overwrites-existing-choice",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "        if before is not None:\n            return {\"changed\": False, \"why\": f\"уже задано: {key}\"}",
+   "replace": "        if False:\n            return {\"changed\": False, \"why\": f\"уже задано: {key}\"}",
+   "why": "существующая настройка человека затирается: «поставлю как лучше» означает потерю чужого решения без единого сообщения"
+  },
+  {
+   "id": "basekit.dry-run-writes",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "        if not dry:\n            data[key] = value",
+   "replace": "        if True:\n            data[key] = value",
+   "why": "сухой прогон пишет на диск: человек смотрит план, а изменения уже применены — согласие спрашивают после факта"
+  },
+  {
+   "id": "basekit.settings-written-without-a-lock",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    with atomic_store.Lock(path):\n        data = json.loads(path.read_text(encoding=\"utf-8-sig\")) if path.is_file() else {}\n        before = data.get(key)",
+   "replace": "    if True:\n        data = json.loads(path.read_text(encoding=\"utf-8-sig\")) if path.is_file() else {}\n        before = data.get(key)",
+   "why": "правка настроек снова идёт без замка на цикл «прочитал, изменил, записал»: Stop-хук и планка ходят одновременно, оба читают старое состояние и пишут файл целиком — записавший вторым затирает чужую настройку, и оба выходят нулём"
+  }
+ ]
+}

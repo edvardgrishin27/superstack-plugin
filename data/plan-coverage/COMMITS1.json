@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "COMMITS1.proof-needs-its-commit",
+   "layer": "доказательство",
+   "mechanism": "коммит задачи несет пометки задачи, требований и прогона; «доказано», чей коммит ушел из истории HEAD (не найден ни по хэшу, ни по пометке), панель и отчет показывают «со слов» и называют причину",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_commits.py",
+    "contains": "def пропавшие(root: Path, tasks: list, прогон: str = \"\") -> list:"
+   }
+  }
+ ]
+}

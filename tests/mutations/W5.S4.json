@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "interview.round-without-answer",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "        if not (по_id[id_].get(\"recommend\") or \"\").strip():\n            return {\"status\": \"fail\", \"detail\": f\"у {id_} нет готового ответа",
+   "replace": "        if False:\n            return {\"status\": \"fail\", \"detail\": f\"у {id_} нет готового ответа",
+   "why": "раунд уходит с вопросом без готового ответа: выбор, который человек не умеет сделать, снова перекладывается на него"
+  },
+  {
+   "id": "interview.round-without-cap",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    if len(ids) > МАКС_ВОПРОСОВ:",
+   "replace": "    if len(ids) > 99:",
+   "why": "в раунде снова десять вопросов: человек отвечает на последний, забыв первый, и интервью становится анкетой"
+  },
+  {
+   "id": "interview.ok-closes-nothing",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "        у[\"answer\"] = у.get(\"recommend\", \"\")",
+   "replace": "        у[\"answer\"] = у.get(\"answer\", \"\")",
+   "why": "«ок» человека пропадает: раунд закрыт, а узлы открыты, и те же вопросы приходят снова"
+  },
+  {
+   "id": "interview.ok-without-his-word",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "        if not said.has(root, слова, after=\"round\"):",
+   "replace": "        if not слова:",
+   "why": "«ок» принимается словом модели: все готовые ответы раунда записываются как решения человека, которых он не видел"
+  },
+  {
+   "id": "interview.rounds-unbounded",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    if было >= МАКС_РАУНДОВ and not почему.strip():",
+   "replace": "    if False:",
+   "why": "раундов снова сколько угодно: до первой строки кода человек отвечает десять раз"
+  },
+  {
+   "id": "said.hook-in-any-project",
+   "file": "plugins/superstack/hooks/said-record.py",
+   "find": "                return q if позвали_здесь(q) else None",
+   "replace": "                return q",
+   "why": "слова человека пишутся в журнал из любого его проекта на машине, где лежит папка .superstack, хотя систему там не звали"
+  },
+  {
+   "id": "resume.hook-in-any-project",
+   "file": "plugins/superstack/hooks/resume-brief.py",
+   "find": "        if not позвали_здесь(корень):\n            return 0\n        import resume",
+   "replace": "        import resume",
+   "why": "продолжение сеанса в чужом проекте сбрасывает задачи «в работе» и подкладывает срез, хотя систему там не звали"
+  }
+ ]
+}

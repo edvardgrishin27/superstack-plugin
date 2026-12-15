@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "registry.duplicate-id-allowed",
+   "file": "tools/registry.py",
+   "find": "                if id_ in откуда:\n                    raise Сбой(f\"id «{id_}» в двух файлах",
+   "replace": "                if False:\n                    raise Сбой(f\"id «{id_}» в двух файлах",
+   "why": "одна поломка в двух файлах: вторая запись молча считается отдельной, и реестр врёт о числе проверенных поломок"
+  },
+  {
+   "id": "registry.unread-file-skipped",
+   "file": "tools/registry.py",
+   "find": "        if f.is_dir() or f.suffix != \".json\":\n            raise Сбой(",
+   "replace": "        if f.is_dir() or f.suffix != \".json\":\n            continue\n            raise Сбой(",
+   "why": "файл шага с опечаткой в расширении молча не читается: его поломки и механизмы исчезают из планки"
+  },
+  {
+   "id": "registry.git-check-off",
+   "file": "tools/registry.py",
+   "find": "        if мимо:\n",
+   "replace": "        if False:\n",
+   "why": "файл, который git знает, а чтение не увидело, проходит молча: реестр прочитан наполовину"
+  },
+  {
+   "id": "registry.step-twice-allowed",
+   "file": "tools/registry.py",
+   "find": "                if k in откуда:\n",
+   "replace": "                if False:\n",
+   "why": "шаг волны в двух файлах: второй молча заменяет первый, и приёмка волны гоняет не те поломки"
+  },
+  {
+   "id": "gauntlet.broken-registry-is-unknown",
+   "file": "tools/gauntlet.py",
+   "find": "        return {\"status\": \"fail\", \"detail\": f\"реестр поломок: {e}\"}",
+   "replace": "        return {\"status\": \"unknown\", \"detail\": f\"реестр поломок: {e}\"}",
+   "why": "противоречивый реестр даёт «не измерено» вместо красного: планка молчит о реестре, который сама не может прочитать"
+  }
+ ]
+}

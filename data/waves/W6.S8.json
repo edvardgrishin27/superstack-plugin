@@ -1,0 +1,15 @@
+{
+ "W6.S8": {
+  "mutations": [
+   "chain.map-path-split"
+  ],
+  "tests": [
+   "tests/test_chain_run.py"
+  ],
+  "files": [
+   "tools/chain_stages/wave6.py",
+   "tools/chain_run.py",
+   "tests/test_chain_run.py"
+  ]
+ }
+}

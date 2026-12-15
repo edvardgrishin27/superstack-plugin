@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "spec.accept-always-verifiable",
+   "file": "plugins/superstack/tools/spec_lint.py",
+   "find": "    return {\"ok\": False, \"kind\": None, \"sample\": None,\n            \"missing\": \"результат\" if act else (\"действие\" if res else \"оба\")}",
+   "replace": "    return {\"ok\": True, \"kind\": \"action\", \"sample\": None}",
+   "why": "обезврежен главный механизм: любой раздел «Как проверить» объявляется проверяемым. Возвращает ровно тот отказ, ради которого линт написан — «работает» и «должно работать» проходят как критерий приёмки, и спор переносится на приёмку, где его уже нечем решить"
+  },
+  {
+   "id": "spec.empty-section-blind",
+   "file": "plugins/superstack/tools/spec_lint.py",
+   "find": "    flat = normalize(body)\n    return flat in (\"\", \"tbd\", \"todo\", \"-\", \"...\", \"позже\", \"потом\")",
+   "replace": "    return False",
+   "why": "снята проверка пустого раздела: заголовок без содержания снова считается заполненным разделом, то есть раздел исчезает молча — именно так спека и гниёт"
+  },
+  {
+   "id": "spec.unchecked-as-clean",
+   "file": "plugins/superstack/tools/spec_lint.py",
+   "find": "        return EXIT[\"unchecked\"]",
+   "replace": "        return EXIT[\"clean\"]",
+   "why": "нечитаемая спека отдаётся как чистая: «не смог проверить» перестаёт отличаться от «замечаний нет», и непроверенное подаётся как результат"
+  },
+  {
+   "id": "spec.heading-becomes-substring",
+   "file": "plugins/superstack/tools/spec_lint.py",
+   "find": "        hit = next((s for s in found if s[\"norm\"].startswith(want)), None)",
+   "replace": "        hit = next((s for s in found if want in normalize(text)), None)",
+   "why": "сопоставление раздела вырождается из «есть заголовок» в «фраза встречается где-то в тексте»: линт превращается в поиск подстроки в прозе, и спеку можно «починить», написав нужные слова в любом абзаце"
+  }
+ ]
+}

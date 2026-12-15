@@ -1,0 +1,23 @@
+{
+ "PANEL6": {
+  "mutations": [
+   "panel6.end-asks-how-long",
+   "panel6.dash-starts-a-line",
+   "readme4.gallery-frame-missing",
+   "readme4.old-screenshot-back"
+  ],
+  "tests": [
+   "tests/test_live_panel.py",
+   "tests/test_readme_languages.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json",
+   "README.md",
+   "README.en.md",
+   "README.zh.md",
+   "README.es.md",
+   "assets"
+  ]
+ }
+}

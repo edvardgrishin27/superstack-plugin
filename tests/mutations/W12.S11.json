@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w12b.neighbor-new-session",
+   "file": "tools/bench.py",
+   "find": "        if сеанс and сосед.get(\"resume\"):\n            cmd += [\"--resume\", сеанс]",
+   "replace": "        if False:\n            cmd += [\"--resume\", сеанс]",
+   "why": "каждая реплика новичка начинает у соседа новый разговор: замер нечестный"
+  },
+  {
+   "id": "w12b.neighbor-skill-global",
+   "file": "tools/bench.py",
+   "find": "        if сосед.get(\"skill_dir\") and Path(сосед[\"skill_dir\"]).is_dir():",
+   "replace": "        if False:",
+   "why": "скилл соседа не попадает в папку прогона: сосед мерится без своего скилла"
+  },
+  {
+   "id": "w12b.no-design-metric",
+   "file": "tools/bench.py",
+   "find": "            \"opened\": запуск, \"off_design\": тема, \"craft\": дизайн,",
+   "replace": "            \"opened\": запуск, \"off_design\": тема,",
+   "why": "в замере нет нарушений дизайна: сравнивать дизайн нечем"
+  }
+ ]
+}

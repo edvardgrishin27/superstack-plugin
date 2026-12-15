@@ -1,0 +1,31 @@
+{
+ "W6.S1": {
+  "mutations": [
+   "registry.duplicate-id-allowed",
+   "registry.unread-file-skipped",
+   "registry.git-check-off",
+   "registry.step-twice-allowed",
+   "gauntlet.broken-registry-is-unknown"
+  ],
+  "tests": [
+   "tests/test_registry.py",
+   "tests/test_accept_wave.py",
+   "tests/test_gauntlet.py"
+  ]
+ },
+ "W6.S2": {
+  "mutations": [
+   "map.precheck-skipped",
+   "map.survivor-on-part-counts",
+   "map.anchor-ignored",
+   "map.missing-test-ignored",
+   "map.no-map-ignored",
+   "map.fingerprint-includes-map"
+  ],
+  "tests": [
+   "tests/test_mutation_map.py",
+   "tests/test_gauntlet.py",
+   "tests/test_mutations_use_a_copy.py"
+  ]
+ }
+}

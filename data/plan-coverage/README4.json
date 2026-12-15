@@ -1,0 +1,31 @@
+{
+ "mechanisms": [
+  {
+   "id": "README4.four-languages",
+   "layer": "витрина",
+   "mechanism": "витрина на четырех языках, каждая ведет в три другие первой строкой, все четыре переносятся и обновляются выкладкой",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "ВИТРИНЫ = (\"README.md\", \"README.en.md\", \"README.zh.md\", \"README.es.md\")"
+   }
+  },
+  {
+   "id": "README4.en-gate-row",
+   "layer": "витрина",
+   "mechanism": "строка таблицы ворот в английской витрине переписывается выкладкой вместе с остальными числами мутаций",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "(r\"(\\| \\*\\*mutations\\*\\* \\| )\\d+( registered mutations)\","
+   }
+  },
+  {
+   "id": "README4.compare-spec-kit",
+   "layer": "витрина",
+   "mechanism": "сравнение с четырьмя известными наборами во всех языках, данные сверены с их кодом 5 декабря 2026",
+   "evidence": {
+    "file": "README.md",
+    "contains": "| Что сравниваем | SUPERSTACK | Superpowers | Skills Matt Pocock | Spec Kit |"
+   }
+  }
+ ]
+}

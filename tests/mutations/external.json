@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "external.zero-additions-passes",
+   "file": "plugins/superstack/tools/external_check.py",
+   "find": "    elif добавлено <= 0:\n",
+   "replace": "    elif False:\n",
+   "why": "PR без единой добавленной строки засчитывается за доказательство работы — он открывается так же легко, как и с ними"
+  },
+  {
+   "id": "external.silence-is-consent",
+   "file": "plugins/superstack/tools/external_check.py",
+   "find": "    if ответ is None:\n",
+   "replace": "    if False:\n",
+   "why": "молчание чужой стороны толкуется в свою пользу: недоступная сеть превращается в подтверждение"
+  },
+  {
+   "id": "external.state-ignored",
+   "file": "plugins/superstack/tools/external_check.py",
+   "find": "    if состояние != \"open\":\n",
+   "replace": "    if False:\n",
+   "why": "закрытый или отклонённый PR подтверждает работу наравне с открытым"
+  }
+ ]
+}

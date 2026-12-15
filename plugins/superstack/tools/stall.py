@@ -338,6 +338,48 @@ def холостые_ходы(f: Path) -> int:
     return сколько
 
 
+_ТАСК = re.compile(r"^# Таск (\S+)", re.M)
+
+
+def _записи(f: Path, предел: int = 0):
+    try:
+        with f.open(encoding="utf-8", errors="replace") as fh:
+            for i, строка in enumerate(fh):
+                if предел and i >= предел:
+                    return
+                try:
+                    o = json.loads(строка)
+                except ValueError:
+                    continue
+                if isinstance(o, dict):
+                    yield o
+    except OSError:
+        return
+
+
+def задача_журнала(f: Path) -> "str | None":
+    """Чей это журнал: id из первого сообщения строителю «# Таск NN»."""
+    for o in _записи(f, ГОЛОВА):
+        содержимое = (o.get("message") or {}).get("content")
+        текст = содержимое if isinstance(содержимое, str) else "\n".join(
+            б.get("text", "") for б in содержимое or [] if isinstance(б, dict))
+        m = _ТАСК.search(текст or "")
+        if m:
+            return m.group(1)
+    return None
+
+
+def старт_журнала(f: Path) -> "str | None":
+    """Когда строитель начал на самом деле: время первой записи журнала."""
+    return next((str(o["timestamp"]) for o in _записи(f) if o.get("timestamp")), None)
+
+
+def модель_журнала(f: Path) -> "str | None":
+    """Какой моделью шёл строитель: поле `model` первого его ответа."""
+    return next((str((o.get("message") or {})["model"]) for o in _записи(f)
+                 if (o.get("message") or {}).get("model")), None)
+
+
 def шаги(f: Path) -> list:
     """Шаги прогона: вызов инструмента и то, чем он кончился.
 

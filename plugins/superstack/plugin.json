@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "superstack",
+  "version": "0.16.0",
+  "description": "Ведет от фразы до проверенной версии. План ждет твоего «да», ход закрывается, только когда проверки проекта прошли, слепая приемка сверяет результат с исходной просьбой, снимки дают откат одной фразой.",
+  "author": {
+    "name": "Edvard Grishin"
+  },
+  "license": "MIT"
+}

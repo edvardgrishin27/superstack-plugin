@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "deny.partial-reads-as-complete",
+   "file": "plugins/superstack/tools/deny_list.py",
+   "find": "    return [c for c in команды if c[\"pattern\"] not in есть]",
+   "replace": "    return []",
+   "why": "недостающие запреты перестают называться: «часть запретов стоит» выдаётся за «запреты стоят», и человек считает машину защищённой"
+  },
+  {
+   "id": "deny.writes-without-consent",
+   "file": "plugins/superstack/tools/deny_list.py",
+   "find": "    if not разрешено:\n",
+   "replace": "    if False:\n",
+   "why": "инструмент правит настройки человека без явного согласия — тот же захват, от которого он защищает"
+  },
+  {
+   "id": "deny.unreadable-settings-pass",
+   "file": "plugins/superstack/tools/deny_list.py",
+   "find": "        return None, f\"настройки не разобраны ({e}) — дописывать вслепую нельзя\"",
+   "replace": "        return {}, \"\"",
+   "why": "битые настройки читаются как пустые: «прочитать не смог» превращается в «запретов не хватает», а потом в тихую дозапись вслепую"
+  },
+  {
+   "id": "deny.list-can-shrink-silently",
+   "file": "plugins/superstack/data/destructive-commands.json",
+   "find": "\"rule\": \"Запись отсюда не удаляется ради удобства прогона.",
+   "replace": "\"rule\": \"Записи можно удалять по вкусу.",
+   "why": "правило против молчаливого усыхания списка вымывается — первое, что сделает оптимизирующий агент с мешающим запретом"
+  }
+ ]
+}

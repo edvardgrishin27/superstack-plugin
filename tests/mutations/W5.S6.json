@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "chain.said-journal-path-split",
+   "file": "plugins/superstack/hooks/said-record.py",
+   "find": "        said.record({**событие, \"cwd\": str(корень)})",
+   "replace": "        said.record(событие)",
+   "why": "хук пишет журнал по папке, откуда сказано, а сверка ищет по папке прогона: слова человека из подпапки не находятся, и каждый отказ «таких слов нет» ложный"
+  },
+  {
+   "id": "chain.resume-matcher-split",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "\"matcher\": \"compact\"",
+   "replace": "\"matcher\": \"compaction\"",
+   "why": "хост не зовёт хук продолжения после сжатия: модель продолжает вслепую, хотя тест хука зелёный"
+  }
+ ]
+}

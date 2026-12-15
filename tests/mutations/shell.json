@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "shell.blocks-never-parsed",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "            if p.returncode == 0:",
+   "replace": "            if True:",
+   "why": "итог разбора оболочки игнорируется: опечатка в команде внутри скилла снова молчит до первого живого запуска у человека"
+  }
+ ]
+}

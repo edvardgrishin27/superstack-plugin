@@ -1,0 +1,284 @@
+{
+ "mechanisms": [
+  {
+   "id": "SAFE.kill-switch-everywhere",
+   "layer": "дисциплина",
+   "mechanism": "аварийный выключатель первой строкой КАЖДОГО хука, а не одного",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "if os.environ.get(\"SUPERSTACK_DISABLE\") == \"1\":"
+   }
+  },
+  {
+   "id": "SAFE.destructive-list",
+   "layer": "L5 гарантии",
+   "mechanism": "перечень деструктивных команд лежит в ОДНОМ месте: межрепозиторная константа, а не список в каждом слое",
+   "evidence": {
+    "file": "plugins/superstack/data/destructive-commands.json",
+    "contains": "superstack.destructive.v1"
+   }
+  },
+  {
+   "id": "SAFE.destructive-gated",
+   "layer": "L5 гарантии",
+   "mechanism": "перечень доходит до слоя исполнения: недостающие правила запрета в настройках названы поимённо",
+   "evidence": {
+    "file": "plugins/superstack/tools/deny_list.py",
+    "contains": "def missing"
+   }
+  },
+  {
+   "id": "SAFE.deny-write-needs-consent",
+   "layer": "L5 гарантии",
+   "mechanism": "запись запретов в чужие настройки — только по явному флагу: инструмент, правящий машину молча, это тот же захват",
+   "evidence": {
+    "file": "plugins/superstack/tools/deny_list.py",
+    "contains": "if not разрешено"
+   }
+  },
+  {
+   "id": "SAFE.data-has-no-git",
+   "layer": "L5 гарантии",
+   "mechanism": "правка данных не считается готовой без объявленного пути отката: у кода откат это git, у данных git нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/data_rollback.py",
+    "contains": "def touches_data"
+   }
+  },
+  {
+   "id": "SAFE.rollback-is-a-command",
+   "layer": "L5 гарантии",
+   "mechanism": "путь отката — это пара команд снимка и восстановления, а не намерение сделать бэкап",
+   "evidence": {
+    "file": "plugins/superstack/tools/data_rollback.py",
+    "contains": "def restore_path"
+   }
+  },
+  {
+   "id": "SAFE.irreversible-said-aloud",
+   "layer": "L5 гарантии",
+   "mechanism": "необратимую правку данных можно провести, только назвав её необратимой и с причиной",
+   "evidence": {
+    "file": "plugins/superstack/tools/data_rollback.py",
+    "contains": "IRREVERSIBLE"
+   }
+  },
+  {
+   "id": "SAFE.undo-confirms-only-on-success",
+   "layer": "L5 гарантии",
+   "mechanism": "«откатил» печатается только после того, как код возврата подтвердил успех, — подтверждение не опережает результат",
+   "evidence": {
+    "file": "plugins/superstack/tools/oops.py",
+    "contains": "if rc == 0:"
+   }
+  },
+  {
+   "id": "SAFE.undo-nothing-restored-is-not-zero",
+   "layer": "L5 гарантии",
+   "mechanism": "откат, не вернувший ни одного файла, отдаёт собственный код, а не ноль: слой выше читает именно код, и на нуле напечатал бы «откатил» там, где не вернулось ничего",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "UNDO_NOTHING_RESTORED = 5"
+   }
+  },
+  {
+   "id": "SAFE.undo-nothing-restored-said-to-the-human",
+   "layer": "L5 гарантии",
+   "mechanism": "на этом коде человеку говорится «НЕ откатил» с причиной и следующим шагом, а не технический отказ с чужим номером",
+   "evidence": {
+    "file": "plugins/superstack/tools/oops.py",
+    "contains": "elif rc == apply.UNDO_NOTHING_RESTORED:"
+   }
+  },
+  {
+   "id": "SAFE.undo-skips-known-failure",
+   "layer": "L5 гарантии",
+   "mechanism": "если предпросмотр уже сказал «нечего вернуть», незащищённый откат не зовётся вовсе — инструмент без защиты не спрашивают о том, что уже известно",
+   "evidence": {
+    "file": "plugins/superstack/tools/oops.py",
+    "contains": "if not preview[\"found\"]:"
+   }
+  },
+  {
+   "id": "SAFE.undo-parse-crash-caught",
+   "layer": "L5 гарантии",
+   "mechanism": "падение отката на манифесте неожиданной формы ловится поимённым списком исключений и становится человеческой строкой, а не traceback",
+   "evidence": {
+    "file": "plugins/superstack/tools/oops.py",
+    "contains": "except _UNDO_PARSE_ERRORS as e:"
+   }
+  },
+  {
+   "id": "SAFE.manifest-form-is-checked",
+   "layer": "L5 гарантии",
+   "mechanism": "валидный JSON — ещё не запись отката: список, число или null отклоняются человеческой строкой, а не падением по AttributeError",
+   "evidence": {
+    "file": "plugins/superstack/tools/oops.py",
+    "contains": "if not isinstance(manifest, dict):"
+   }
+  },
+  {
+   "id": "SAFE.undo-restores-own-fields",
+   "layer": "L5 гарантии",
+   "mechanism": "откат возвращает ПОЛЯ, записанные плагином, а не файл целиком: правка человека, сделанная после применения, переживает откат",
+   "evidence": {
+    "file": "plugins/superstack/tools/undo_fields.py",
+    "contains": "def _undo_journal"
+   }
+  },
+  {
+   "id": "SAFE.undo-yields-to-a-later-edit",
+   "layer": "L5 гарантии",
+   "mechanism": "поле возвращается, только если в нём всё ещё лежит записанное плагином: разошлось — чужое значение остаётся, и человеку названо, какое поле не откатили и почему",
+   "evidence": {
+    "file": "plugins/superstack/tools/undo_fields.py",
+    "contains": "def _restore_one_field"
+   }
+  },
+  {
+   "id": "SAFE.absence-is-a-state",
+   "layer": "установщик",
+   "mechanism": "отсутствие файла записывается в копию ДО первой записи: без этого созданный плагином файл нечем было убрать при откате",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def _record_before_state"
+   }
+  },
+  {
+   "id": "SAFE.created-file-is-dropped-only-if-clean",
+   "layer": "L5 гарантии",
+   "mechanism": "файл, которого до применения не было, убирается только когда в нём не осталось чужого; осталось — файл остаётся, и это названо",
+   "evidence": {
+    "file": "plugins/superstack/tools/undo_fields.py",
+    "contains": "def _drop_created_file"
+   }
+  },
+  {
+   "id": "SAFE.backup-dir-is-exclusive",
+   "layer": "установщик",
+   "mechanism": "каталог копии создаётся эксклюзивно: два применения в одну секунду получают РАЗНЫЕ копии, а не пишут в один каталог поверх исходного состояния",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def new_backup_dir"
+   }
+  },
+  {
+   "id": "SAFE.manifest-names-are-untrusted",
+   "layer": "L5 гарантии",
+   "mechanism": "имя файла из манифеста проверяется списком разрешённых и разбором пути: свой же JSON, написанный вчера, — внешние данные, и откат по нему не выходит за каталог настроек",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def safe_target"
+   }
+  },
+  {
+   "id": "SAFE.journal-holds-no-secret",
+   "layer": "установщик",
+   "mechanism": "журнал полей вырезает секреты так же, как копия файла: иначе значение «было» удвоило бы утечку в manifest.json рядом с очищенной копией",
+   "evidence": {
+    "file": "plugins/superstack/tools/settings_copy.py",
+    "contains": "def _redact_journal"
+   }
+  },
+  {
+   "id": "SAFE.secret-not-restored-per-field",
+   "layer": "L5 гарантии",
+   "mechanism": "вырезанный секрет не восстанавливается НА УРОВНЕ ПОЛЯ: соседние поля того же файла при этом возвращаются, а живое значение не затирается меткой",
+   "evidence": {
+    "file": "plugins/superstack/tools/undo_fields.py",
+    "contains": "def _секрет_вырезан"
+   }
+  },
+  {
+   "id": "SAFE.unknown-copy-format-refuses",
+   "layer": "L5 гарантии",
+   "mechanism": "копия, записанная неизвестным форматом, не разбирается по догадке: откат отказывается и называет причину — молчаливая порча копии хуже отказа",
+   "evidence": {
+    "file": "plugins/superstack/tools/undo_fields.py",
+    "contains": "def _формат_копии"
+   }
+  },
+  {
+   "id": "SAFE.store-unique-temp",
+   "layer": "L5 гарантии",
+   "mechanism": "временный сосед целевого файла уникален для каждой записи: общее имя «.tmp» отбирали друг у друга два процесса, один падал «нет такого файла», и одна из двух записей пропадала — обе при этом завершались успешно",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "tempfile.mkstemp(dir=str(path.parent),"
+   }
+  },
+  {
+   "id": "SAFE.store-keeps-the-file-mode",
+   "layer": "L5 гарантии",
+   "mechanism": "запись не расширяет прав: существовавший файл сохраняет свой режим, а новый файл настроек создаётся приватным, а не по umask — замена файла режима не наследует, и 0600 превращался в 0644",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "return stat.S_IMODE(path.stat().st_mode)"
+   }
+  },
+  {
+   "id": "SAFE.store-lock-wait-is-bounded",
+   "layer": "L5 гарантии",
+   "mechanism": "у ожидания замка есть предел, и его превышение называется вслух: безусловное ожидание вешало запись навсегда — без ошибки, без вывода и без признака поломки",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "if time.monotonic() >= срок:"
+   }
+  },
+  {
+   "id": "SAFE.settings-write-is-one-module",
+   "layer": "установщик",
+   "mechanism": "настройки человека пишутся общим модулем записи, а не своей копией в каждом инструменте: одинаковая ошибка, размноженная по файлам, чинится по одному файлу и возвращается в остальных",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "import atomic_store"
+   }
+  },
+  {
+   "id": "SAFE.one-way-to-write-in-the-package",
+   "layer": "L5 гарантии",
+   "mechanism": "в поставляемом пакете нет ВТОРОГО способа записи: временный сосед нигде не собирается вручную, файл кладётся на место только общим модулем — и проверяется это по ФОРМЕ кода (имя вида «.tmp», подмена файла, свой временный файл), а не по перечню имён инструментов: перечень отвечает только про то, что вспомнили, и следующего пропустит молча",
+   "evidence": {
+    "file": "tests/test_single_writer.py",
+    "contains": "def нарушения(файл: Path) -> list:"
+   },
+   "note": "Механизм ОДИН на весь пакет, а не по одному на инструмент: размноженная копипастом запись чинится по одному файлу и возвращается в остальных — ровно это и случилось, восемь копий пережили починку четырёх."
+  },
+  {
+   "id": "SAFE.one-decoding-for-config",
+   "layer": "L5 гарантии",
+   "mechanism": "сборщик фактов и копирование настроек читают файл ОДНИМ чтением: сборщик брал utf-8 и на JSON с BOM возвращал None — список секретов выходил ПУСТЫМ, а копирование читало utf-8-sig, видело то же содержимое целиком и вырезать в нём было «нечего», потому что находок «нет»; разошедшиеся кодировки — это два разных мнения о том, что лежит в файле, и решение принималось по более слепому из них",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "CONFIG_ENCODING = \"utf-8-sig\""
+   }
+  },
+  {
+   "id": "SAFE.backup-scans-what-it-saves",
+   "layer": "L5 гарантии",
+   "mechanism": "копия очищается по СВЕЖЕМУ обходу того содержимого, которое сейчас ляжет в копию, а не по списку находок, собранному раньше и, возможно, другим чтением: пустой список означает «сканер ничего не увидел», а не «в файле ничего нет», и вывод из неудачи чужого разбора не имеет права решать, что вырезать",
+   "evidence": {
+    "file": "plugins/superstack/tools/settings_copy.py",
+    "contains": "for h in _свежие_находки(данные)"
+   }
+  },
+  {
+   "id": "SAFE.copy-text-is-checked-before-saving",
+   "layer": "L5 гарантии",
+   "mechanism": "перед сохранением проверяется САМ ТЕКСТ копии, а не только разобранная структура: обход по структуре не заглядывает в ИМЕНА полей, и секрет, оказавшийся в имени, уехал бы в копию открытым; текст готовится в памяти, каталог копии создаётся только после проверки, поэтому отказ не оставляет ни половины копии, ни пустого каталога, а причина называется без самого значения",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "остатки = _остатки_в_тексте(текст)"
+   }
+  },
+  {
+   "id": "SAFE.unparsed-is-not-copied-raw",
+   "layer": "L5 гарантии",
+   "mechanism": "файл настроек, который не разобрался или вовсе не сложился в текст (UTF-16 из редактора Windows), НЕ копируется сырым: неудача разбора ничего не сообщает о содержимом, поэтому оно получает отдельное состояние «не проверено» — копия не снимается вовсе, ничего не меняется, а человеку названы файл, причина и то, что в непроверенном могут лежать незакрытые значения; прежде такой файл уезжал в копию как есть и молча, а нечитаемый ронял инструмент трейсбеком",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "raise SystemExit(_отказ_непроверенное(непроверенные))"
+   }
+  }
+ ]
+}

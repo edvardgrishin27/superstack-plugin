@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "w11s1.finished-run-still-working",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "        if (итог_в_силе(run) or {}).get(\"verdict\") == \"ready\":",
+   "replace": "        if False:",
+   "why": "законченный прогон висит на панели как «работаю я · давно не менялось»"
+  },
+  {
+   "id": "w11s1.snapshot-keeps-forgotten-phase",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "        state = with_facts(_с_этапом(state, run_dir), run_dir)",
+   "replace": "        state = with_facts(state, run_dir)",
+   "why": "панель без сервера (DeepSeek Harness) показывает «Пишем код» на законченном прогоне"
+  },
+  {
+   "id": "w11s1.rebuild-keeps-forgotten-phase",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "            _page(), with_facts(_с_этапом(read_state(run_dir), run_dir), run_dir)))",
+   "replace": "            _page(), with_facts(read_state(run_dir), run_dir)))",
+   "why": "пересобранная страница берет забытый этап вместо вычисленного"
+  },
+  {
+   "id": "w11s1.done-still-ticking",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('since').textContent = ph.since && !кончено ?",
+   "replace": "  $('since').textContent = ph.since ?",
+   "why": "на законченном прогоне «идёт уже 16 ч»"
+  },
+  {
+   "id": "w11s1.done-headline-missing",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('say').textContent = готово && W.copy.say_done ? W.copy.say_done",
+   "replace": "  $('say').textContent = false ? W.copy.say_done",
+   "why": "законченный прогон озаглавлен «Сейчас: Отчёт.», а не «Готово.»"
+  },
+  {
+   "id": "w11s1.eta-dash-when-done",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    bigSmall('etav', '0', W.copy.unit_min);\n",
+   "replace": "",
+   "why": "все части сданы, а «сколько ещё ждать» — прочерк"
+  },
+  {
+   "id": "w11s1.work-time-runs-forever",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    ? new Date(s.updated) : Date.now();",
+   "replace": "    ? Date.now() : Date.now();",
+   "why": "часовой прогон через сутки показывает «в работе 24 ч»"
+  },
+  {
+   "id": "w11s1.narrow-ledger-double-rows",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  .vr .r { border-left: 0; padding: .3rem 0 1rem; margin-top: 0; border-top: 0;",
+   "replace": "  .vr .r { border-left: 0; padding-left: 0; margin-top: .6rem; border-top: 1px solid var(--border-subtle);",
+   "why": "в узкой панели каждое требование читается двумя строками с чертой и пустотой"
+  },
+  {
+   "id": "w11s1.wide-column-left",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  .main { padding-left: max(3rem, calc((100% - 65rem) / 2));",
+   "replace": "  .main { padding-left: 3rem;",
+   "why": "в широком браузере треть экрана справа пустая"
+  },
+  {
+   "id": "w11s1.same-phase-keeps-record",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    if было in место and место[было] > место.get(got[\"name\"], -1):",
+   "replace": "    if было in место and место[было] >= место.get(got[\"name\"], -1):",
+   "why": "на том же этапе снимок берет записанного держателя: законченный прогон «работаю я»"
+  }
+ ]
+}

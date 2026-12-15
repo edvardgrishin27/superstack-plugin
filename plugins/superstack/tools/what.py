@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import derive_phase  # noqa: E402
 import lang as языки  # noqa: E402
 import plain_ru  # noqa: E402
+import report  # noqa: E402
 from spec_lint import lint_text  # noqa: E402
 import verify  # noqa: E402
 
@@ -160,11 +161,11 @@ def derived_phase(project: Path) -> dict | None:
     run = project / RUN
     if not run.is_dir():
         return None
-    got = derive_phase.derive(run)
+    got = derive_phase.этап(run)
     if not got.get("facts"):
         return None
     return {"name": got["name"], "owner": got.get("owner") or "",
-            "detail": got.get("why") or "", "derived": True}
+            "detail": got.get("detail") or got.get("why") or "", "derived": True}
 
 
 def find_specs(project: Path) -> list[Path]:
@@ -203,6 +204,49 @@ def evaluate(project: Path) -> dict:
     return итог
 
 
+def _закрыто(project: Path, я: str) -> dict | None:
+    """Ответ по действующему итогу сдачи; None — итога нет или он устарел.
+
+    Записанный этап после сдачи остаётся «Отчёт» навсегда: он пишется на входе
+    последней фазы. Слово «готово» берётся из итога, а не из этого этапа.
+    """
+    run = project / RUN
+    итог = derive_phase.итог_в_силе(run)
+    if итог is None:
+        return None
+    доказательство = {"result": str(run / derive_phase.ИТОГ),
+                      "verdict": итог.get("verdict")}
+    причины = итог.get("reasons") or []
+    вердикт = итог.get("verdict")
+    if вердикт == "ready" and not причины:
+        пуск = report.launch(project, я)
+        if пуск.get("address"):
+            открыть = языки.t("what_closed_open_addr", я, address=пуск["address"])
+        elif пуск.get("command"):
+            открыть = языки.t("what_closed_open_cmd", я, command=пуск["command"])
+        else:
+            открыть = языки.t("what_closed_open_missing", я,
+                              missing=пуск.get("missing"), next=пуск.get("next"))
+        try:
+            state = json.loads((run / "state.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            state = {}
+        ждёт = report.ждёт(report.gather_manifest_rows(run), state.get("debt"), я)
+        if ждёт:
+            открыть += "; " + языки.t("what_closed_waits", я, item=ждёт[0])
+        return {"reason": "closed", "line": языки.t("what_closed_ready_line", я),
+                "next": открыть, "evidence": доказательство}
+    if вердикт == "unknown":
+        return {"reason": "closed-unknown", "line": report.первая_строка(итог, я),
+                "next": языки.t("what_closed_unknown_next", я),
+                "evidence": доказательство}
+    return {"reason": ("closed-accepted" if вердикт == "accepted"
+                       else "closed-not-all"),
+            "line": report.первая_строка(итог, я),
+            "next": языки.t("what_closed_more_next", я),
+            "evidence": доказательство}
+
+
 def _состояние(project: Path) -> dict:
     """Приоритет источников состояния: печатается РОВНО ОДНО, самое важное."""
     # Язык человека — запись прогона, а не догадка по его последней фразе:
@@ -224,13 +268,18 @@ def _состояние(project: Path) -> dict:
             "evidence": {"pause_flag": str(STATE / "PAUSE")},
         }
 
-    phase = run_phase(project)
-    откуда = {"state": str(project / RUN / "state.json")}
+    закрыто = _закрыто(project, я)
+    if закрыто is not None:
+        return закрыто
+
+    # Сперва следы, тем же прибором и тем же правилом, что у панели
+    # (`derive_phase.этап`): экран и ответ на «где я» не расходятся. Записанный
+    # этап остаётся ответом, только когда следов нет вовсе.
+    phase = derived_phase(project)
+    откуда = {"run": str(project / RUN), "по следам": True}
     if phase is None:
-        # Записанного этапа нет — спрашиваем следы. Один и тот же вопрос,
-        # один и тот же прибор, что у панели.
-        phase = derived_phase(project)
-        откуда = {"run": str(project / RUN), "по следам": True}
+        phase = run_phase(project)
+        откуда = {"state": str(project / RUN / "state.json")}
     if phase is not None:
         name = " ".join(str(phase["name"]).split())
         owner = str(phase.get("owner") or "")

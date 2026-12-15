@@ -1,0 +1,67 @@
+{
+ "mutations": [
+  {
+   "id": "hooks.gate-silent-on-second-stop",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if повторный and not сборка:\n        return сказать_один_раз(слово(\"gate_released_no_check\", корень), вход)",
+   "replace": "    if повторный and not сборка:\n        return 0",
+   "why": "ход закрывается без новой проверки молча: человек принимает отпуск за пройденную проверку"
+  },
+  {
+   "id": "hooks.gate-silent-on-failure",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "            сказать_один_раз(\n                \"SUPERSTACK: проверка не смогла запуститься, ход закрыт без неё.\",\n                _ВХОД)",
+   "replace": "            pass",
+   "why": "хук упал и промолчал: ход закрыт без проверки, а человек уверен, что она прошла"
+  },
+  {
+   "id": "hook.stop-active-releases-in-build",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if повторный and not сборка:",
+   "replace": "    if повторный:",
+   "why": "повторная остановка снова отпускает ход сама по себе: во время сборки модель закрывает ход со второго захода, ничего не починив"
+  },
+  {
+   "id": "hook.ceiling-no-record",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "        записано = записать_непочиненное(корень, что, попытка)",
+   "replace": "        записано = True",
+   "why": "на потолке попыток ход отпускается без записи «не починилось»: красное исчезает вместе с ходом, отчёт о нём молчит, а человек слышит «записал»"
+  },
+  {
+   "id": "hook.holds-on-unchanged-tree",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if сборка and снимок is not None and держание.get(\"fp\") == снимок:",
+   "replace": "    if False:",
+   "why": "держит при неизменном дереве: каждый круг гоняет полный набор на том же состоянии, ловушка до предела хоста"
+  },
+  {
+   "id": "hook.holds-after-result",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if этап == ИТОГ:\n        return сказать_один_раз(",
+   "replace": "    if False:\n        return сказать_один_раз(",
+   "why": "держит после сдачи: прогон сдан, а красное снова не даёт закрыть ход"
+  },
+  {
+   "id": "verify.green-fingerprint-not-written",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        remember_green(project, след)",
+   "replace": "        pass",
+   "why": "прямой зелёный прогон не оставляет отпечатка: хук на закрытии хода гоняет длинный набор второй раз и упирается в свой бюджет"
+  },
+  {
+   "id": "hook.budget-above-timeout",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "БЮДЖЕТ = 150",
+   "replace": "БЮДЖЕТ = 160",
+   "why": "бюджет хука ближе 30 секунд к пределу задания: хост убивает хук раньше, чем тот успевает сказать «не уложилась»"
+  },
+  {
+   "id": "hook.no-test-code-2-silent-in-build",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if код == 2 and сборка:\n        return держать_без_ответа(",
+   "replace": "    if False:\n        return держать_без_ответа(",
+   "why": "во время сборки «тестов нет» ход не держит: модель закрывает ход без единой проверки, не назвав непроверенного"
+  }
+ ]
+}

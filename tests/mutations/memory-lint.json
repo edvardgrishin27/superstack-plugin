@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "memory-lint.raw-checksum-mismatch-ignored",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "if computed != checksum:",
+   "replace": "if False and computed != checksum:",
+   "why": "проверка чек-суммы источника в raw/ отключена: правку тела после захвата больше некому заметить, «источник» становится обычной изменяемой заметкой"
+  },
+  {
+   "id": "memory-lint.wiki-missing-source-link-ignored",
+   "file": "plugins/superstack/tools/memory_lint.py",
+   "find": "if not linked_to_raw:",
+   "replace": "if False and not linked_to_raw:",
+   "why": "проверка ссылки wiki/-заметки на raw/-источник отключена: запись формально «с провенансом» (поле source заполнено), а на деле её нечем перепроверить, и линт больше не видит разницы"
+  }
+ ]
+}

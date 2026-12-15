@@ -1,0 +1,21 @@
+{
+ "W7.S2": {
+  "mutations": [
+   "prices.undated-table-accepted",
+   "prices.unknown-model-is-zero",
+   "prices.shortest-name-wins",
+   "measure.partial-usd-total",
+   "report.roles-hidden"
+  ],
+  "tests": [
+   "tests/test_prices.py"
+  ],
+  "files": [
+   "plugins/superstack/data/prices.json",
+   "plugins/superstack/tools/prices.py",
+   "plugins/superstack/tools/measure_run.py",
+   "plugins/superstack/tools/report.py",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

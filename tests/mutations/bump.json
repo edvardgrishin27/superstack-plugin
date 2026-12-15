@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "bump.marketplace-entry-left-behind",
+   "file": "tools/bump.py",
+   "find": "    for entry in m.get(\"plugins\", []):\n        if entry.get(\"version\") != version:\n            entry[\"version\"] = version",
+   "replace": "    for entry in m.get(\"plugins\", []):\n        if False:\n            entry[\"version\"] = version",
+   "why": "версия в записи маркетплейса остаётся прежней — движок сравнивает именно её и решает, что обновлять нечего: выкладка уходит и не доезжает ни до кого"
+  },
+  {
+   "id": "bump.split-set-quietly-aligned",
+   "file": "tools/bump.py",
+   "find": "    return (vals.pop() if len(vals) == 1 else None), seen",
+   "replace": "    return (sorted(vals)[0] if vals else None), seen",
+   "why": "разошедшиеся версии пакетов молча выравниваются — признак того, что набор собран не обычным путём, стирается вместе с расхождением"
+  },
+  {
+   "id": "bump.version-compared-as-string",
+   "file": "tools/bump.py",
+   "find": "    return tuple(int(x) for x in a.split(\".\")) > tuple(int(x) for x in b.split(\".\"))",
+   "replace": "    return a > b",
+   "why": "версии сравниваются строками — 0.10.0 не признаётся новее 0.9.0, подъём отвергается, и починка не доезжает до людей"
+  }
+ ]
+}

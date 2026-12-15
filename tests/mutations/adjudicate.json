@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "adjudicate.no-sort",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "    findings.sort(key=lambda f: (SEVERITY_ORDER.get(f[\"severity\"], 9), f[\"id\"]))",
+   "replace": "    pass",
+   "why": "критичное перестаёт идти первым: человек читает сверху и до тяжёлого не доходит"
+  },
+  {
+   "id": "adjudicate.utf8-guard-not-called",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "    _utf8_stdio()\n",
+   "replace": "    _utf8_stdio  # вызов снят\n",
+   "why": "то же для вычислителя правил: человек получает трейсбек вместо вердикта, включая вердикт «всё хорошо»"
+  }
+ ]
+}

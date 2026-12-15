@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "PANEL5.questions-in-feed",
+   "layer": "панель",
+   "mechanism": "вопросы человеку в ленте: раунд, «ок» и отдельный ответ пишутся в журнал интервью со временем от кода, панель берет их оттуда",
+   "evidence": {
+    "file": "plugins/superstack/tools/panel_facts.py",
+    "contains": "def вопросы(run_dir: Path) -> list:"
+   }
+  }
+ ]
+}

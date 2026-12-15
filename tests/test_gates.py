@@ -23,6 +23,7 @@ import unittest
 from pathlib import Path
 
 from paths import at
+import blind_kit as kit
 
 GATES = at("tools", "gates.py")
 _g = importlib.util.spec_from_file_location("superstack_gates", GATES)
@@ -33,7 +34,13 @@ mf = gt.mf
 BRIEF = "принимает заявки на ремонт техники и складывает их в Google-таблицу\n"
 
 
-def manifest(dirp: Path, statuses=("in-spec", "in-spec"), **extra) -> dict:
+def manifest(dirp: Path, statuses=("in-spec", "in-spec"), seal: bool = True,
+             **extra) -> dict:
+    """Манифест на две строки. Приёмка, заданная словарём, проходит через
+    настоящий разбор ответа судьи (`seal`): ворота G4 ручную запись больше
+    не принимают, а проверять здесь хотят сверку, а не происхождение."""
+    if seal and "blind" in extra:
+        extra["blind"] = kit.заверить(dirp, extra["blind"])
     (dirp / "brief.md").write_text(BRIEF, encoding="utf-8")
     d = json.loads(json.dumps(mf.EMPTY))
     d["brief"] = "brief.md"
@@ -267,6 +274,106 @@ class TestG4TheManifestMayNotOutliveTheTruth(Base):
         self.assertEqual(gt.gate_g4(d)["status"], gt.FAIL)
 
 
+class TestG4TrustsOnlyTheJudgesAnswer(Base):
+    """Запись приёмки в манифест делает инструмент из ответа судьи.
+
+    Раньше поле `blind` вписывала модель, которая строила, ручной правкой
+    JSON. Ворота сравнивали манифест с этой записью и не могли отличить
+    вердикт судьи от того, что автор хотел бы в нём прочитать.
+    """
+
+    ДВЕ = [("R01", "explicit", "принимает заявки на ремонт техники", "done"),
+           ("R02", "explicit", "складывает их в Google-таблицу", "done")]
+
+    def _прогон(self, ответ: str) -> Path:
+        kit.манифест(self.dir, self.ДВЕ)
+        kit.список(self.dir)
+        kit.записать_ответ(self.dir, ответ)
+        return self.dir / ".superstack" / "manifest.json"
+
+    def test_judge_said_no_and_the_gate_is_red(self):
+        """а) Судья сказал «№2 — нет» про строку R02 — ворота красные."""
+        self._прогон("не то\n\n№1 — реализовано\nдоказательство: видел форму\n"
+                     "№2 — нет\nдоказательство: таблицы нет\n")
+        код, v, err = kit.записать_вердикт(self.dir)
+        self.assertEqual(код, 0, err)
+        код, v, err = kit.ворота_g4(self.dir)
+        self.assertEqual(код, 1, err)
+        g4 = kit.g4_из(v)
+        self.assertEqual(g4["status"], gt.FAIL, g4)
+        self.assertEqual([x["id"] for x in g4["drift"]], ["R02"], g4)
+
+    def test_hand_written_blind_is_not_accepted(self):
+        """а) Автор вписал «реализовано» руками в JSON — «не проверено»."""
+        путь = self._прогон("не то\n\n№1 — реализовано\nдоказательство: да\n"
+                            "№2 — нет\nдоказательство: нет таблицы\n")
+        d = json.loads(путь.read_text("utf-8"))
+        d["blind"] = {"checked": [{"id": "R01", "verdict": gt.BUILT, "where": "x"},
+                                  {"id": "R02", "verdict": gt.BUILT, "where": "x"}]}
+        путь.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        код, v, err = kit.ворота_g4(self.dir)
+        self.assertEqual(код, 2, err)
+        g4 = kit.g4_из(v)
+        self.assertEqual(g4["status"], gt.UNKNOWN, g4)
+        self.assertIn("не прошла через разбор ответа судьи", g4["detail"])
+
+    def test_verdict_edited_after_the_record_is_caught(self):
+        """Отпечаток цел, а «нет» в записи переправлено на «реализовано»."""
+        путь = self._прогон("не то\n\n№1 — реализовано\nдоказательство: да\n"
+                            "№2 — нет\nдоказательство: нет таблицы\n")
+        self.assertEqual(kit.записать_вердикт(self.dir)[0], 0)
+        d = json.loads(путь.read_text("utf-8"))
+        for c in d["blind"]["checked"]:
+            c["verdict"] = gt.BUILT
+        путь.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        код, v, err = kit.ворота_g4(self.dir)
+        self.assertEqual(код, 2, err)
+        self.assertIn("не прошла через разбор ответа судьи",
+                      kit.g4_из(v)["detail"])
+
+    def test_answer_file_changed_after_the_record_is_caught(self):
+        self._прогон("то самое\n\n№1 — реализовано\nдоказательство: да\n"
+                     "№2 — нет\nдоказательство: нет таблицы\n")
+        self.assertEqual(kit.записать_вердикт(self.dir)[0], 0)
+        kit.записать_ответ(self.dir, "то самое\n\n№1 — реализовано\n"
+                                     "№2 — реализовано\n")
+        код, v, err = kit.ворота_g4(self.dir)
+        self.assertEqual(код, 2, err)
+        self.assertEqual(kit.g4_из(v)["status"], gt.UNKNOWN)
+
+    def test_rows_without_the_humans_words_need_no_verdict(self):
+        """д) Подразумеваемое, добавка и находка сборки судье не показаны:
+        вердикта по ним ворота не требуют, но называют их словами."""
+        kit.манифест(self.dir, self.ДВЕ + [
+            ("R03i", "implied", "нужна форма заявки", "done"),
+            ("A01", "addition", "уведомление мастеру", "done"),
+            ("D01", "discovered", "таблица требует ключа доступа", "done")])
+        kit.список(self.dir)
+        kit.записать_ответ(self.dir, "то самое\n\n№1 — реализовано\n"
+                                     "доказательство: да\n№2 — реализовано\n"
+                                     "доказательство: да\n")
+        self.assertEqual(kit.записать_вердикт(self.dir)[0], 0)
+        код, v, err = kit.ворота_g4(self.dir)
+        g4 = kit.g4_из(v)
+        self.assertEqual(g4["status"], gt.PASS, g4)
+        self.assertIn("не судились вслепую", g4["detail"])
+        for rid in ("R03i", "A01", "D01"):
+            self.assertIn(rid, g4["detail"])
+
+    def test_answer_rows_still_need_a_verdict(self):
+        """Молчание по строке со словами человека из интервью — расхождение."""
+        d = manifest(self.dir, ("done", "done"), blind={"checked": [
+            {"id": "R01", "verdict": gt.BUILT},
+            {"id": "R02", "verdict": gt.BUILT}]})
+        d["requirements"].append(
+            {"id": "G01", "kind": mf.ANSWER, "quote": "статус по SMS",
+             "status": "done", "basis": "", "parent": "", "where": "",
+             "said": ""})
+        r = gt.gate_g4(d)
+        self.assertEqual(r["status"], gt.FAIL, r)
+        self.assertEqual([x["id"] for x in r["drift"]], ["G01"])
+
+
 class TestPartialRunIsNeverAPass(Base):
     """То же правило, что у планки: одни ворота не покупают «взято»."""
 
@@ -293,8 +400,9 @@ class TestExitCodes(Base):
 
     def test_all_green_exits_zero(self):
         t = self.dir / "p.json"
-        t.write_text(json.dumps(tasks({"id": "01", "name": "всё", "status": "waiting",
-                                       "requirements": ["R01", "R02"]})),
+        t.write_text(json.dumps(dict(tasks({"id": "01", "name": "всё", "status": "waiting",
+                                            "requirements": ["R01", "R02"]}),
+                                     has_ui=False)),
                      encoding="utf-8")
         d = manifest(self.dir, ("done", "done"),
                      coverage={"found": 0, "fixed": 0, "deferred": 0},
@@ -302,6 +410,18 @@ class TestExitCodes(Base):
                                         {"id": "R02", "verdict": gt.BUILT}]})
         p = self._run(d, "--tasks", str(t), "--json")
         self.assertEqual(p.returncode, 0, (p.stdout + p.stderr)[-500:])
+
+    def test_g2_requires_the_declared_ui_flag(self):
+        """Волна 3: есть ли интерфейс, решается на G2 и записывается полем."""
+        t = self.dir / "p.json"
+        t.write_text(json.dumps(tasks({"id": "01", "name": "всё", "status": "waiting",
+                                       "requirements": ["R01", "R02"]})),
+                     encoding="utf-8")
+        d = manifest(self.dir, ("done", "done"),
+                     coverage={"found": 0, "fixed": 0, "deferred": 0})
+        p = self._run(d, "--gate", "G2", "--tasks", str(t), "--json")
+        self.assertEqual(p.returncode, 1, (p.stdout + p.stderr)[-500:])
+        self.assertIn("has_ui", p.stdout)
 
     def test_red_gate_exits_one(self):
         self.assertEqual(self._run(manifest(self.dir, ("open", "open")),

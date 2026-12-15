@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "marketplace.dangling-source-passes",
+   "file": "tools/gauntlet.py",
+   "find": "        if d is None or not d.is_dir():\n            bad.append(f\"{name}: source `{src}` не существует — запись в пустоту\")",
+   "replace": "        if False:\n            bad.append(f\"{name}: source `{src}` не существует — запись в пустоту\")",
+   "why": "запись, указывающая в пустоту, снова проходит — ровно то состояние, в котором продукт прожил несколько заходов неустанавливаемым при зелёных воротах"
+  },
+  {
+   "id": "marketplace.unlisted-package-passes",
+   "file": "tools/gauntlet.py",
+   "find": "    for n in sorted(set(pkgs) - seen):",
+   "replace": "    for n in sorted(set()):",
+   "why": "обратное направление выключено: семь настоящих пакетов могут не быть объявлены ни одной записью, и никто не заметит — это и случилось при разделении на семь"
+  },
+  {
+   "id": "marketplace.version-drift-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        if e.get(\"version\") != p.get(\"version\"):",
+   "replace": "        if False:",
+   "why": "версия записи расходится с версией пакета: semver удовлетворяется не тем кодом, а имя каталога установки берётся из записи — человек ставит «совместимое» и получает другое"
+  },
+  {
+   "id": "marketplace.name-mismatch-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        if p.get(\"name\") != name:",
+   "replace": "        if False:",
+   "why": "ключ установки указывает на пакет, представляющийся другим именем — установка идёт не туда, и ошибки при этом нет"
+  },
+  {
+   "id": "marketplace.orphan-dir-invisible",
+   "file": "tools/gauntlet.py",
+   "find": "        if not pj.is_file():\n            orphans.append(d.name)\n            continue",
+   "replace": "        if not pj.is_file():\n            continue",
+   "why": "каталог без манифеста выпадает из обеих разностей сразу, и проверка зеленеет на пустоте — «не нашёл» подменяется на «чисто»"
+  },
+  {
+   "id": "marketplace.shadowed-component-invisible",
+   "file": "tools/gauntlet.py",
+   "find": "            if missed and not any(str(x).rstrip(\"/\").endswith(sub) for x in declared):",
+   "replace": "            if False:",
+   "why": "файл, лежащий в каталоге и не названный в объявлении, снова не грузится молча — так уже потерялся агент слепой приёмки: построен, протестирован, мёртв"
+  },
+  {
+   "id": "marketplace.only-root-validated",
+   "file": "tools/gauntlet.py",
+   "find": "    broken = []\n    for d in sorted((PLUG / \"plugins\").glob(\"*\")):",
+   "replace": "    broken = []\n    for d in sorted([]):",
+   "why": "поштучная валидация пакетов выключена — сегодняшняя дыра: шесть манифестов из семи невалидны для движка, а ворота зелёные, потому что смотрят один файл из восьми"
+  },
+  {
+   "id": "marketplace.crosscheck-needs-cli",
+   "file": "tools/gauntlet.py",
+   "find": "    cross = marketplace_crosscheck()\n    if cross[\"status\"] == \"fail\":\n        return cross\n    if not shutil.which(\"claude\"):",
+   "replace": "    if not shutil.which(\"claude\"):\n        return {\"status\": \"unknown\", \"detail\": \"нечем проверить\"}\n    cross = marketplace_crosscheck()\n    if cross[\"status\"] == \"fail\":\n        return cross\n    if False:",
+   "why": "на машине без claude сильная половина ворот исчезает молча: сверка «объявлено = существует» не требует подпроцессов и обязана работать всегда"
+  }
+ ]
+}

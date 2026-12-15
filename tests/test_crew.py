@@ -134,16 +134,18 @@ class TestZonesAreTerritoryNotFileLists(unittest.TestCase):
 class TestTierComesFromTheProduct(unittest.TestCase):
 
     def test_known_bands(self):
-        for n, tier in ((0, "T0"), (2, "T1"), (3, "T1"), (4, "T2"),
+        for n, tier in ((1, "T0"), (2, "T1"), (3, "T1"), (4, "T2"),
                         (8, "T2"), (9, "T3"), (16, "T3")):
             with self.subTest(n=n):
                 self.assertEqual(cr.tier_of(n), tier)
 
-    def test_one_task_is_between_bands(self):
-        """Один таск дороже, чем ноль или два: граница отдельного контекста
-        стоит дороже работы внутри него."""
-        self.assertIsNone(cr.tier_of(1))
-        self.assertEqual(cr.tier_check([{"id": "01"}])["status"], "fail")
+    def test_one_task_is_t0(self):
+        """Волна 4: лендинг строится одной задачей. Ноль задач — план не
+        нарезан: передать строителю нечего, а ведущему код писать нельзя."""
+        self.assertEqual(cr.tier_of(1), "T0")
+        self.assertNotEqual(cr.tier_check([{"id": "01"}])["status"], "fail")
+        self.assertEqual(cr.tier_check([{"id": "01"}], "T0").get("tier", "T0"), "T0")
+        self.assertIsNone(cr.tier_of(0))
 
     def test_above_the_ceiling_is_refused(self):
         r = cr.tier_check([{"id": f"{i:02d}"} for i in range(17)])

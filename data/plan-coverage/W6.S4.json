@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W6.accept-step",
+   "layer": "качество",
+   "mechanism": "приёмка шага одной строкой: набор, поломки шага по карте, быстрая планка; код 0/1/2/3",
+   "evidence": {
+    "file": "tools/accept_step.py",
+    "contains": "def accept(шаг"
+   }
+  }
+ ]
+}

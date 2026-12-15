@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "learn.route-always-memory",
+   "file": "plugins/superstack/tools/learn.py",
+   "find": "if paths:\n        return \"rule\"\n    if kind == \"procedure\" and confirmations >= SKILL_CONFIRMATIONS:\n        return \"skill\"\n    return \"memory\"",
+   "replace": "return \"memory\"",
+   "why": "маршрутизация знания отключена: конвенция для конкретных файлов (--paths) и процедура, повторённая трижды, оседают в общем журнале находок наравне с обычным фактом — триаж перестаёт что-либо решать"
+  },
+  {
+   "id": "learn.merge-by-similarity-disabled",
+   "file": "plugins/superstack/tools/learn.py",
+   "find": "similar = find_similar_entry(entries, a.title)",
+   "replace": "similar = None  # слияние по схожести заголовка отключено",
+   "why": "слияние по схожести заголовка отключено: перефразированный повтор той же находки (падеж, регистр, точка) получает другой id и плодит вторую запись вместо того, чтобы поднять confirmations существующей"
+  },
+  {
+   "id": "learn.merge-loses-evidence",
+   "file": "plugins/superstack/tools/learn.py",
+   "find": "    if similar is not None and not _same_evidence(similar, a):\n        similar = None",
+   "replace": "    if False:\n        similar = None",
+   "why": "слияние по одному заголовку выбрасывает чужие проверку и тупик, накручивая счётчик подтверждений НА ПОТЕРЕ ДАННЫХ — отказ, который здесь уже случался"
+  },
+  {
+   "id": "learn.confirmation-counted-without-the-lock",
+   "file": "plugins/superstack/tools/learn.py",
+   "find": "        with atomic_store.Lock(path):\n            old = json.loads(path.read_text(encoding=\"utf-8\"))",
+   "replace": "        if True:\n            old = json.loads(path.read_text(encoding=\"utf-8\"))",
+   "why": "снят замок с цикла «прочитал счётчик, прибавил, записал»: два подагента с одной находкой читают одно число и пишут одно и то же «плюс один» — одно подтверждение исчезает молча, а счётчик подтверждений решает маршрут находки"
+  }
+ ]
+}

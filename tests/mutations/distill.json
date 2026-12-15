@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "distill.document-passes-as-skill",
+   "file": "plugins/superstack/tools/distill.py",
+   "find": "            if союзы >= СОЮЗОВ or len(описание) > 400:",
+   "replace": "            if False:",
+   "why": "документ, положенный целиком, проходит за нарезанный скилл — он будет подтягиваться либо всегда, либо никогда"
+  },
+  {
+   "id": "distill.provenance-optional",
+   "file": "plugins/superstack/tools/distill.py",
+   "find": "        if not ИСТОЧНИК.search(текст):\n",
+   "replace": "        if False:\n",
+   "why": "происхождение перестаёт требоваться: через полгода переписанное из чужой статьи неотличимо от выстраданного на своих прогонах"
+  }
+ ]
+}

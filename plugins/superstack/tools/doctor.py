@@ -568,27 +568,9 @@ def render(report: dict) -> str:
     return "\n".join(out)
 
 
-def halt_if_paused() -> None:
-    """Тормоз соблюдается, а не только попадает в отчёт.
-
-    Раньше флаг паузы читался лишь как факт для отчёта: человек жал стоп,
-    система записывала «paused: true» и продолжала работать. Теперь каждый
-    инструмент проверяет флаг ПЕРВЫМ действием и выходит с кодом 10.
-    """
-    import os
-    from pathlib import Path as _P
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = _P.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        try:
-            since = flag.read_text(encoding="utf-8").strip()
-        except Exception:
-            since = "?"
-        print(f"ОСТАНОВЛЕНО: система на паузе с {since}\n"
-              f"  флаг: {flag}\n"
-              f"  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=__import__("sys").stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 

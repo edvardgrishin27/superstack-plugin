@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "grade.unverified-passes-as-clean",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "    if unverified:\n        return \"unknown\"",
+   "replace": "    if False:\n        return \"unknown\"",
+   "why": "непроверенное перестаёт гасить доверие: один разобранный путь маскирует три неразобранных, и прогон докладывает зелёное о том, чего не видел"
+  }
+ ]
+}

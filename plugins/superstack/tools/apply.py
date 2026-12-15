@@ -137,18 +137,14 @@ NEEDS_CONSENT = {"GATE"}
 HUMAN_ONLY = {"ASK", "BLOCK"}
 
 
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused as _тормоз  # noqa: E402
+
+
 def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = STATE / "PAUSE"
-    if flag.exists():
-        try:
-            since = flag.read_text(encoding="utf-8").strip()
-        except Exception:
-            since = "?"
-        print(f"ОСТАНОВЛЕНО: система на паузе с {since}\n"
-              f"  флаг: {flag}\n  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=sys.stderr)
-        raise SystemExit(10)
+    """Тормоз из host.py, флаг — в каталоге состояния этого модуля."""
+    _тормоз(STATE / "PAUSE")
 
 
 def now() -> str:

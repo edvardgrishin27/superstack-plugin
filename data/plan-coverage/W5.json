@@ -1,0 +1,94 @@
+{
+ "mechanisms": [
+  {
+   "id": "W5.fix-goes-to-the-product",
+   "layer": "L5 гарантии",
+   "mechanism": "при целой системе /fix идёт к продукту человека: его проверки, подъём, поломка простыми словами, «починил» только после зелёной проверки",
+   "evidence": {
+    "file": "plugins/superstack/tools/product_check.py",
+    "contains": "def проверить(root: Path, said: str = \"\") -> dict:"
+   }
+  },
+  {
+   "id": "W5.fix-skill-calls-product-check",
+   "layer": "L5 гарантии",
+   "mechanism": "навык /fix зовёт разбор продукта, снимок «до починки» и одну правку строителя",
+   "evidence": {
+    "file": "plugins/superstack/skills/fix/SKILL.md",
+    "contains": "product_check.py"
+   }
+  },
+  {
+   "id": "W5.resume-brief-after-compact",
+   "layer": "L2 память",
+   "mechanism": "после сжатия и при продолжении сеанса в контекст подкладывается срез: этап, волна, файл этапа; на продолжении задачи без строителя возвращаются в очередь",
+   "evidence": {
+    "file": "plugins/superstack/hooks/hooks.json",
+    "contains": "\"matcher\": \"compact\""
+   }
+  },
+  {
+   "id": "W5.resume-uses-what",
+   "layer": "L2 память",
+   "mechanism": "срез продолжения называет этап тем же прибором, что панель и «где я», второго расчёта нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/resume.py",
+    "contains": "ответ = what._состояние(root)"
+   }
+  },
+  {
+   "id": "W5.continue-one-address",
+   "layer": "L2 память",
+   "mechanism": "слово «продолжи» ведёт ровно в один навык, голое продолжение не спрашивает «продолжить или сначала»",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "resume.py\" brief . --reset"
+   }
+  },
+  {
+   "id": "W5.said-journal-by-hook",
+   "layer": "L5 гарантии",
+   "mechanism": "слова человека пишет хук (сообщение в чате и ответ на вопрос), а не модель; журнал лежит вне папки проекта, ключи вычищены до записи",
+   "evidence": {
+    "file": "plugins/superstack/hooks/hooks.json",
+    "contains": "said-record.py"
+   }
+  },
+  {
+   "id": "W5.plan-consent-by-code",
+   "layer": "L5 гарантии",
+   "mechanism": "«да» на план записывается по словам человека после показа плана; передача задачи без этой записи отказывает на любой ступени",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "said.согласие(корень)"
+   }
+  },
+  {
+   "id": "W5.quotes-checked-against-journal",
+   "layer": "L5 гарантии",
+   "mechanism": "снять требование, принять ответ интервью и принять красный прогон можно только цитатой, которая есть в журнале реплик",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "said.has(root, принять)"
+   }
+  },
+  {
+   "id": "W5.interview-round-has-answers",
+   "layer": "интерфейс",
+   "mechanism": "раунд интервью без готового ответа или длиннее четырёх вопросов отклоняется кодом; одно «ок» из журнала реплик закрывает весь раунд",
+   "evidence": {
+    "file": "plugins/superstack/tools/interview.py",
+    "contains": "def раунд("
+   }
+  },
+  {
+   "id": "W5.fewer-questions",
+   "layer": "интерфейс",
+   "mechanism": "режим не спрашивается, канал уведомлений спрашивается вместе с планом: до первой строки кода 7 обращений вместо 9-10",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/1-понять.md",
+    "contains": "Режим не спрашивается"
+   }
+  }
+ ]
+}

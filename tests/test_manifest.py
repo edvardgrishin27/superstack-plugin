@@ -336,5 +336,58 @@ class TestMarkdownIsForTheHuman(Base):
         self.assertIn("только человек", md)
 
 
+class TestBlindIsWrittenByTheTool(unittest.TestCase):
+    """Поле `blind` пишет разбор ответа судьи, а не правка файла руками.
+
+    Команды записи `blind` в самом манифесте нет и не появилось: заготовка
+    оставляет поле пустым, а пишет его `blind_answer.py record` под тем же
+    замком, что и остальные команды манифеста.
+    """
+
+    СТРОКИ = [("R01", "explicit", "принимает заявки на ремонт техники", "done"),
+              ("G01", "answer", "статус клиенту по SMS", "done")]
+
+    def setUp(self):
+        import blind_kit
+        self.kit = blind_kit
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.path = blind_kit.манифест(self.root, self.СТРОКИ)
+        blind_kit.список(self.root)
+
+    def test_manifest_has_no_command_that_writes_blind(self):
+        p = subprocess.run([sys.executable, str(MANIFEST), "blind", str(self.path)],
+                           capture_output=True, text=True, timeout=60,
+                           env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
+        self.assertEqual(p.returncode, 3)
+        self.assertIsNone(mf.load(self.path)["blind"])
+
+    def test_record_keeps_the_rest_of_the_manifest(self):
+        до = mf.load(self.path)
+        self.kit.записать_ответ(self.root, "то самое\n\n№1 — реализовано\n"
+                                           "доказательство: да\n№2 — нет\n"
+                                           "доказательство: SMS не уходит\n")
+        код, v, err = self.kit.записать_вердикт(self.root)
+        self.assertEqual(код, 0, err)
+        после = mf.load(self.path)
+        self.assertEqual(после["requirements"], до["requirements"])
+        self.assertEqual(после["brief_sha"], до["brief_sha"])
+        self.assertEqual({c["id"]: c["verdict"] for c in после["blind"]["checked"]},
+                         {"R01": "реализовано", "G01": "нет"})
+
+    def test_a_key_from_another_brief_is_refused(self):
+        """Ключ собран под другой бриф — номера могут значить другое."""
+        ключ = self.root / ".superstack" / "blind-key.json"
+        k = json.loads(ключ.read_text("utf-8"))
+        k["brief_sha"] = "0" * 16
+        ключ.write_text(json.dumps(k), encoding="utf-8")
+        self.kit.записать_ответ(self.root, "то самое\n\n№1 — реализовано\n"
+                                           "№2 — реализовано\n")
+        код, v, err = self.kit.записать_вердикт(self.root)
+        self.assertEqual(код, 2, err)
+        self.assertIsNone(mf.load(self.path)["blind"])
+
+
 if __name__ == "__main__":
     unittest.main()

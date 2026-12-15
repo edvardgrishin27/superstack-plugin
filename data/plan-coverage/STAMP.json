@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "STAMP.the-snapshot-is-refreshed-with-the-stamp",
+   "layer": "планка",
+   "mechanism": "отметка о сверке обновляет снимок тем же вызовом и кладёт его РЯДОМ С КАРТОЙ: снимок, который надо не забыть пересобрать руками, расходится с отметкой на первой же правке плана",
+   "evidence": {
+    "file": "tools/plan_stamp.py",
+    "contains": "write_snapshot(p, путь_карты.parent / SNAPSHOT_NAME)"
+   }
+  }
+ ]
+}

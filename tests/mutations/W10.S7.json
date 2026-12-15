@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "w10s7.claude-not-credited",
+   "file": "tools/sync_public.py",
+   "find": "               f\"{nums['mechanisms']} механизмов\\n\\n{СОАВТОР}\")",
+   "replace": "               f\"{nums['mechanisms']} механизмов\")",
+   "why": "коммит выкладки без соавтора: Claude, который писал код, не виден в участниках"
+  }
+ ]
+}

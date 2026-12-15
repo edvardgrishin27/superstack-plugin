@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "mem.one-bad-store-erases-all",
+   "file": "plugins/superstack/tools/probe/probe_growth.py",
+   "find": "            except OSError:\n                # Одна нечитаемая память",
+   "replace": "            except OSError:\n                raise  # Одна нечитаемая память",
+   "why": "одна нечитаемая память снова уносит все остальные: «не нашёл проблем с памятью» становится неотличимо от «не смотрел»"
+  },
+  {
+   "id": "mem.topics-go-negative",
+   "file": "plugins/superstack/tools/probe/probe_growth.py",
+   "find": "\"topic_files\": max(0, len(файлы) - 1),",
+   "replace": "\"topic_files\": len(файлы) - 1,",
+   "why": "пустая память снова печатает «тем: -1» — число, которого не бывает, поданное человеку с уверенным видом"
+  }
+ ]
+}

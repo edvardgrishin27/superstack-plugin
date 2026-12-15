@@ -1,0 +1,186 @@
+{
+ "mutations": [
+  {
+   "id": "design.direction-phase-removed",
+   "file": "plugins/superstack/skills/go/SKILL.md",
+   "find": "Нужна — прочти файл целиком и веди фазу по нему, а не по памяти:\n`$CLAUDE_PLUGIN_ROOT/skills/go/phases/direction.md`",
+   "replace": "Веди фазу как считаешь нужным.",
+   "why": "из скилла уходит веление прочесть вынесенную фазу — файл остаётся на диске и не читается никогда: направление выбирается на глаз, и возвращается «дизайн вообще не в тех цветах»"
+  },
+  {
+   "id": "design.taste-never-becomes-numbers",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "| цветовых токенов | четыре обязательных (фон, текст, приглушённый, акцент) плюс закрытый список: ошибка, успех, предупреждение, поверхность, рамка, текст_на_акценте |",
+   "replace": "| цвета | подобрать со вкусом |",
+   "why": "вкус перестаёт переводиться в проверяемые величины — гейт не может проверить внешний вид, и спор о нём возвращается к мнениям"
+  },
+  {
+   "id": "design.brief-shows-when-incomplete",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "        if gaps:\n            print(\"ПРОМПТ НЕПОЛОН",
+   "replace": "        if False:\n            print(\"ПРОМПТ НЕПОЛОН",
+   "why": "неполный промпт уходит человеку — он тратит заход во внешний инструмент и возвращается с палитрой без ролей или одиноким экраном, а понять это можно только вернувшись"
+  },
+  {
+   "id": "design.brief-drops-what-to-bring-back",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "1. **Имя у каждого компонента.**",
+   "replace": "1. Что-нибудь на твой вкус.",
+   "why": "из промпта пропадает требование называть компоненты — дальше на них нельзя сослаться по имени в задаче, и вместо готового компонента каждый раз берётся произвольный"
+  },
+  {
+   "id": "design.skill-builds-without-the-design",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "**Чего в ней делать нельзя:** отдавать таск на интерфейс, пока дизайн не",
+   "replace": "**Заметка:** таск на интерфейс можно отдавать когда угодно, пока дизайн не",
+   "why": "таск на интерфейс снова уходит без принесённого дизайна — строитель выбирает палитру сам, и человек видит её впервые уже работающей"
+  },
+  {
+   "id": "design.prompt-shown-without-checking-docs",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "        if stale:\n            print(f\"ПРОМПТ НЕ ПРОВЕРЕН: {stale}\", file=sys.stderr)",
+   "replace": "        if False:\n            print(f\"ПРОМПТ НЕ ПРОВЕРЕН: {stale}\", file=sys.stderr)",
+   "why": "промпт уходит человеку без сверки с документацией дизайн-инструмента — собранный по памяти модели, он выглядит точно так же, как собранный по документации, и человек узнаёт разницу только вернувшись с бесполезным результатом"
+  },
+  {
+   "id": "design.stale-check-passes-as-fresh",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "    if age > DOCS_FRESH_DAYS:",
+   "replace": "    if False:",
+   "why": "сверка годовой давности считается свежей — инструмент исследовательский и меняется месяцами, а промпт по прошлогоднему представлению неотличим от верного"
+  },
+  {
+   "id": "design.check-without-sources-passes",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "    if not (data.get(\"docs\") or {}).get(\"sources\"):",
+   "replace": "    if False:",
+   "why": "«сверялся» без единой ссылки принимается за проверку — это то же «агент сказал», только про документацию"
+  },
+  {
+   "id": "design.default-stage-is-both",
+   "file": "plugins/superstack/tools/design_brief.py",
+   "find": "        stage = _flag(argv, \"--stage\", \"system\")",
+   "replace": "        stage = _flag(argv, \"--stage\", \"both\")",
+   "why": "по умолчанию печатаются оба этапа разом — человек несёт во внешний инструмент второй вместе с первым и получает экраны раньше системы, то есть систему под уже нарисованный экран"
+  },
+  {
+   "id": "design.invented-colour-passes",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "            if нормальный(значение) not in в_дизайне:",
+   "replace": "            if False:",
+   "why": "цвет, которого в дизайне нет, снова проезжает в спеку — палитру опять выбирает строитель, и человек видит её впервые уже работающей"
+  },
+  {
+   "id": "design.nothing-to-check-passes-as-green",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        return {\"код\": 2, \"отказы\": [], \"наблюдения\": [],",
+   "replace": "        return {\"код\": 0, \"отказы\": [], \"наблюдения\": [],",
+   "why": "пустой каталог становится пройденной проверкой: дизайна нет вовсе, а гейт зелёный — ровно то враньё, ради которого код 2 и заведён"
+  },
+  {
+   "id": "design.unparsed-colour-is-black",
+   "file": "plugins/superstack/tools/design_color.py",
+   "find": "        if len(h) not in (6, 8):\n            return None\n        try:\n            r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))",
+   "replace": "        if len(h) not in (6, 8):\n            return 0.0\n        try:\n            r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))",
+   "why": "непонятый цвет считается чёрным — к светлому фону это контраст 21:1, и худший из возможных случаев проезжает с лучшим возможным результатом"
+  },
+  {
+   "id": "design.contrast-threshold-ignored",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        elif если < порог:",
+   "replace": "        elif False:",
+   "why": "порог контраста перестаёт быть порогом: текст, нечитаемый на своём фоне, уходит в код как утверждённый дизайн"
+  },
+  {
+   "id": "design.families-uncounted",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if счёт_семейств(ш) > СЕМЕЙСТВ:",
+   "replace": "    if False:",
+   "why": "счётный критерий из таблицы приёмки перестаёт считаться — «не больше двух семейств» остаётся текстом, который никто не проверяет"
+  },
+  {
+   "id": "design.unchecked-not-named",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    print(\"  НЕ ПРОВЕРЕНО здесь:\")",
+   "replace": "    print(\"  проверено:\")",
+   "why": "зелёный начинает читаться как «дизайн проверен целиком» — состояния и движение никто не проверял, но вопрос закрыт"
+  },
+  {
+   "id": "design.handoff-ignores-declared-design",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if заявлен and design_dir is None:",
+   "replace": "    if False:",
+   "why": "объявленный дизайн можно снова обойти, просто не передав флаг — «забыли» и «дизайна нет» опять становятся неразличимы"
+  },
+  {
+   "id": "design.handoff-treats-empty-as-pass",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    итог = design_pull.проверить(Path(каталог))\n    if итог[\"код\"] == 0:\n        return (0, \"\")\n    if итог[\"код\"] == 2:\n        return (2, итог[\"почему\"])",
+   "replace": "    итог = design_pull.проверить(Path(каталог))\n    if итог[\"код\"] == 0:\n        return (0, \"\")\n    if итог[\"код\"] == 2:\n        return (0, \"\")",
+   "why": "«проверять нечем» превращается в «проверено» на этаж выше самого инструмента: таск уходит строителю при пустом каталоге дизайна"
+  },
+  {
+   "id": "design.canvas-step-removed-from-phase",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "**3. ДИЗАЙН ДЕЛАЕТСЯ ЗДЕСЬ, НА ХОЛСТЕ",
+   "replace": "**3. Дизайн как-нибудь появится",
+   "why": "из фазы уходит сам шаг рисования на холсте — дизайн снова становится тем, что кто-нибудь принесёт когда-нибудь, а код при этом уже пишется"
+  },
+  {
+   "id": "design.gate-not-called-by-the-phase",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/design_pull.py\" .superstack/design --check",
+   "replace": "посмотри на дизайн и реши, годится ли",
+   "why": "гейт подтягивания перестаёт вызываться из фазы: инструмент остаётся на диске, а решение снова принимает взгляд агента"
+  },
+  {
+   "id": "design.provenance-optional",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if отм is None:",
+   "replace": "    if False:",
+   "why": "доски без записанного происхождения снова проезжают — агент рисует черновик, сам его проверяет, и «дизайн подтянут» становится правдой про файлы и ложью про человека"
+  },
+  {
+   "id": "design.any-word-is-provenance",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    elif отм.get(\"откуда\") not in ОТКУДА:",
+   "replace": "    elif False:",
+   "why": "происхождением считается любое слово в поле — «черновик» проезжает наравне с «прочитано после правок человека», и различать становится нечем"
+  },
+  {
+   "id": "design.stamp-never-goes-stale",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        поздние = правились_после(каталог)\n        if поздние:",
+   "replace": "        поздние = правились_после(каталог)\n        if False:",
+   "why": "правка доски после одобрения перестаёт замечаться: отметка продолжает подтверждать то, чего человек не видел"
+  },
+  {
+   "id": "design.record-without-a-canvas",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if not холст.strip():",
+   "replace": "    if False:",
+   "why": "отметка «человек утвердил» ставится без ссылки на холст — проверить её нельзя даже вручную, и она означает ровно ничего"
+  },
+  {
+   "id": "design.dictated-provenance-key-renamed",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    \"продиктован\": \"холст не давал редактировать — правки продиктованы \"",
+   "replace": "    \"продиктован_\": \"холст не давал редактировать — правки продиктованы \"",
+   "why": "третье происхождение исчезает под своим именем — случай «не смог отредактировать» снова нечем отметить честно, кроме подмены под «принял как есть»"
+  },
+  {
+   "id": "design.silent-guess-on-cannot-edit",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "Спроси ОДНИМ вопросом: «Всё устраивает как\nесть, или пробовал поменять и не вышло?»",
+   "replace": "Прими это как согласие.",
+   "why": "вопрос, различающий «устраивает» и «не смог», пропадает — фаза снова решает за человека и засчитывает несостоявшуюся правку утверждением"
+  },
+  {
+   "id": "design.save-reminder-dropped",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "Скажи прямо: «Когда закончишь — нажми \"Сохранить\"».",
+   "replace": "Скажи прямо, что работа на холсте закончена.",
+   "why": "человеку перестают говорить нажать «Сохранить» — правки остаются на экране, а агент прочитает холст таким, каким он был до них, и не заметит разницы"
+  }
+ ]
+}

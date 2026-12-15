@@ -1,0 +1,17 @@
+{
+ "W7.S3": {
+  "mutations": [
+   "bench.cost-from-our-guess",
+   "bench.red-run-is-working",
+   "bench.open-requirements-counted"
+  ],
+  "tests": [
+   "tests/test_bench_cost.py",
+   "tests/test_bench.py"
+  ],
+  "files": [
+   "tools/bench.py",
+   "tests/test_bench_cost.py"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "W12.S4": {
+  "mutations": [
+   "w12s4.unmeasured-counted-clean",
+   "w12s4.no-shots-is-clean",
+   "w12s4.page-findings-dropped",
+   "w12s4.probe-not-run",
+   "w12s4.cls-counts-user-input"
+  ],
+  "tests": [
+   "tests/test_craft_check.py",
+   "tests/test_shots.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/tools/shots.py",
+   "plugins/superstack/data/panel-page.html"
+  ]
+ }
+}

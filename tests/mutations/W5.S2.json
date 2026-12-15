@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "resume.running-not-reset",
+   "file": "plugins/superstack/tools/resume.py",
+   "find": "        for t in прерваны:\n            data = progress.set_task(",
+   "replace": "        for t in []:\n            data = progress.set_task(",
+   "why": "задача без строителя висит «в работе» после перерыва: панель врёт, а возврат волны ждёт того, кто не вернётся"
+  },
+  {
+   "id": "resume.compact-resets-running",
+   "file": "plugins/superstack/hooks/resume-brief.py",
+   "find": "        итог = resume.brief(корень, reset=(повод == \"resume\"))",
+   "replace": "        итог = resume.brief(корень, reset=True)",
+   "why": "сжатие посреди волны возвращает в очередь задачи, над которыми строители ещё работают: панель, сторож и возврат волны видят ложь"
+  },
+  {
+   "id": "resume.hook-without-what",
+   "file": "plugins/superstack/tools/resume.py",
+   "find": "    ответ = what._состояние(root)",
+   "replace": "    ответ = {}",
+   "why": "срез после сжатия не называет этап: модель продолжает вслепую и спрашивает человека, где она"
+  },
+  {
+   "id": "precompact.copy-returns",
+   "file": "plugins/superstack/hooks/precompact.py",
+   "find": "    путь_журнала = поле.get(\"transcript_path\", \"\") or \"-\"",
+   "replace": "    путь_журнала = поле.get(\"transcript_path\", \"\") or \"-\"\n    if Path(путь_журнала).is_file():\n        _общая_запись().скопировать(Path(путь_журнала), каталог / f\"{сессия}.jsonl\")",
+   "why": "разговор снова копируется перед сжатием: на диске копятся сотни мегабайт личного без единого читателя"
+  },
+  {
+   "id": "stop.continue-word-returns",
+   "file": "plugins/superstack/skills/stop/SKILL.md",
+   "find": "«включи», «верни проверки», «сними паузу».",
+   "replace": "«включи», «верни проверки», «сними паузу», «продолжаем».",
+   "why": "«продолжаем» снова снимает паузу вместо продолжения стройки: у одного слова два адреса"
+  }
+ ]
+}

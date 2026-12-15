@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "budget.ceiling-off-by-one",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "    if cost > s.budget:",
+   "replace": "    if cost > s.budget + 1:",
+   "why": "граница бюджета сдвинута на единицу: описание ровно на знак сверх потолка объявляется влезающим, а платформа его обрежет молча"
+  }
+ ]
+}

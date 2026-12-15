@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "release.tag-on-red",
+   "file": "tools/release.py",
+   "find": "        if сост == \"red\":\n            raise Стоп(1,",
+   "replace": "        if False:\n            raise Стоп(1,",
+   "why": "красная удалённая сборка не останавливает выпуск сразу: повтор истории 0.13.0 зависит от того, успеет ли кончиться срок"
+  },
+  {
+   "id": "release.tag-without-waiting",
+   "file": "tools/release.py",
+   "find": "    ждать(адрес(public), sha, минут)\n",
+   "replace": "",
+   "why": "тег ставится, не дождавшись удалённой сборки: ровно так вышла 0.13.0 с красной сборкой"
+  },
+  {
+   "id": "release.pending-is-green",
+   "file": "tools/release.py",
+   "find": "    if идут:\n",
+   "replace": "    if False:\n",
+   "why": "незаконченная сборка читается зелёной: тег встаёт до её конца"
+  },
+  {
+   "id": "release.no-checks-is-green",
+   "file": "tools/release.py",
+   "find": "        return \"none\", \"на коммите ещё нет ни одной проверки\"",
+   "replace": "        return \"green\", \"на коммите ещё нет ни одной проверки\"",
+   "why": "коммит без единой проверки выпускается как проверенный"
+  },
+  {
+   "id": "release.push-without-owner",
+   "file": "tools/release.py",
+   "find": "        if команда == \"plan\" or not (_опция(argv, \"--owner\") or \"\").strip():",
+   "replace": "        if команда == \"plan\":",
+   "why": "выкладка в публичное хранилище идёт без слова владельца: публичное действие решает не он"
+  }
+ ]
+}

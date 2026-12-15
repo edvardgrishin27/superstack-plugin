@@ -26,9 +26,25 @@
 которой прогоны сравнивают между собой: выход вчетверо дороже записи кэша,
 чтение кэша почти даром.
 
+Помощники (волна 7). Основная работа идёт в помощниках, а их журналы лежат
+глубже: `<сессия>/subagents/agent-<id>.jsonl` (документация хоста о
+помощниках). Раньше замер читал только корень и не видел больше половины
+расхода. Теперь читаются оба уровня. Роль помощника — из `agentType` его
+подписи (`agent-<id>.meta.json`, рядом с журналом), модель — из подписи или из
+поля `model` сообщения. Подписи нет — роль «помощник», а не догадка по тексту.
+Итог разложен по ролям и по моделям.
+
+Окно прогона — от точки начала в состоянии (`run_start`, его пишет
+`state_fields.py`), а не «последний журнал»: многодневный прогон иначе
+считался частично. `--last N` оставлен для ручного вызова.
+
+Сколько журналов прочитано из скольких — печатается всегда. Прочитано меньше,
+чем найдено, — код 1: замер, тихо пропустивший журнал, называет меньшую цену.
+
   python3 measure_run.py <каталог проекта> [--json] [--last N]
 
-  код 0 — измерено, 2 — журналов нет (не смог измерить), 3 — ошибка вызова
+  код 0 — измерено, 1 — прочитаны не все журналы окна, 2 — журналов нет (не
+  смог измерить), 3 — ошибка вызова
 """
 from __future__ import annotations
 
@@ -53,8 +69,9 @@ IDLE_GAP_SEC = 300
 CONTEXT_CEILING = 120_000
 
 
-def logs_dir(project: Path) -> Path:
-    """Каталог журналов Claude Code для этого проекта.
+def logs_dir(project: Path) -> "Path | None":
+    """Каталог журналов Claude Code для этого проекта. None — хост журналов
+    сессий не описывает (Codex, W8.S6): измерять нечем, и это «не измерено».
 
     Путь превращается в имя заменой разделителей на дефис — так делает сам
     Claude Code; ничего умнее здесь придумывать нельзя, иначе измеритель будет
@@ -67,7 +84,9 @@ def logs_dir(project: Path) -> Path:
     # измеритель честно докладывал «журналов нет» на живом проекте — то есть
     # молча превращался в ноль.
     slug = re.sub(r"[^a-zA-Z0-9]", "-", str(project.resolve()))
-    return Path.home() / ".claude" / "projects" / slug
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import host
+    return host.журналы(slug)
 
 
 def _iso(v) -> "datetime | None":
@@ -79,8 +98,18 @@ def _iso(v) -> "datetime | None":
         return None
 
 
-def measure_file(path: Path) -> dict:
-    """Один журнал сессии."""
+def подпись(path: Path) -> dict:
+    """Роль и модель помощника из `agent-<id>.meta.json`. Нет — пусто."""
+    meta = path.with_name(path.name[:-len(".jsonl")] + ".meta.json")
+    try:
+        d = json.loads(meta.read_text("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def measure_file(path: Path, since: "datetime | None" = None) -> dict:
+    """Один журнал сессии. С `since` — только записи с этой минуты."""
     out = cache_w = cache_r = inp = 0
     sizes, stamps = [], []
     tool_calls = 0
@@ -93,6 +122,9 @@ def measure_file(path: Path) -> dict:
     # верят и по ним меняют пороги.
     seen_msgs, seen_tools = set(), set()
     helpers_over = []
+    модель = None
+    инструкции = []
+    служебные = 0
 
     with path.open(encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -103,8 +135,12 @@ def measure_file(path: Path) -> dict:
             msg = d.get("message") or {}
             u = msg.get("usage")
             when = _iso(d.get("timestamp"))
+            if since and when and when.tzinfo and since.tzinfo and when < since:
+                continue
             if when:
                 stamps.append(when)
+            if not модель and msg.get("model"):
+                модель = str(msg["model"])
             content = msg.get("content")
             if isinstance(content, list):
                 for b in content:
@@ -114,6 +150,12 @@ def measure_file(path: Path) -> dict:
                     if key not in seen_tools:
                         seen_tools.add(key)
                         tool_calls += 1
+                        путь = str((b.get("input") or {}).get("file_path") or "")
+                        if b.get("name") == "Read" and "/skills/" in путь and путь.endswith(".md"):
+                            инструкции.append(путь)
+                        команда = str((b.get("input") or {}).get("command") or "")
+                        if b.get("name") == "Bash" and "CLAUDE_PLUGIN_ROOT/tools/" in команда:
+                            служебные += 1
             mid = msg.get("id")
             if not u or (mid and mid in seen_msgs):
                 continue
@@ -145,6 +187,9 @@ def measure_file(path: Path) -> dict:
 
     return {
         "file": path.name,
+        "model": модель,
+        "instructions_read": инструкции,
+        "service_commands": служебные,
         "answers": len(sizes),
         "tokens": {"out": out, "cache_write": cache_w, "cache_read": cache_r,
                    "in": inp},
@@ -161,34 +206,135 @@ def measure_file(path: Path) -> dict:
     }
 
 
-def measure(project: Path, last: int = 0) -> dict:
+def точка_начала(project: Path) -> "datetime | None":
+    """`run_start` из состояния прогона. Нет — окна нет, читаются все журналы."""
+    try:
+        d = json.loads((project / ".superstack" / "state.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    t = _iso(d.get("run_start")) if isinstance(d, dict) else None
+    return t if t and t.tzinfo else None
+
+
+def задач_в_прогоне(project: Path) -> int:
+    try:
+        d = json.loads((project / ".superstack" / "state.json").read_text("utf-8"))
+        return sum(len(w) for w in (d.get("waves") or {}).values() if isinstance(w, list))
+    except (OSError, ValueError, AttributeError):
+        return 0
+
+
+def _свод(items: list, ключ) -> dict:
+    out: dict = {}
+    for s in items:
+        k = ключ(s) or "не названа"
+        z = out.setdefault(k, {"journals": 0, "cost": 0, "answers": 0, "out": 0})
+        z["journals"] += 1
+        z["cost"] += s["cost"]
+        z["answers"] += s["answers"]
+        z["out"] += s["tokens"]["out"]
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]["cost"]))
+
+
+def measure(project: Path, last: int = 0, since: "datetime | None" = None) -> dict:
     d = logs_dir(project)
+    if d is None:
+        return {"status": "unknown", "dir": None, "sessions": [], "helpers": [],
+                "detail": "этот хост журналов сессий не описывает (Codex): расход "
+                          "не измерен. Это не «ноль расхода», а отсутствие данных"}
     files = sorted(d.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if not files:
-        return {"status": "unknown", "dir": str(d), "sessions": [],
-                "detail": "журналов сессий нет — измерять нечего. Это не «ноль "
-                          "расхода», а отсутствие данных, и путать их нельзя"}
     if last:
         files = files[:last]
+        помощники = [h for f in files for h in sorted((d / f.stem / "subagents").glob("agent-*.jsonl"))]
+    else:
+        помощники = sorted(d.glob("*/subagents/agent-*.jsonl"))
+        since = since or точка_начала(project)
+    if not files and not помощники:
+        return {"status": "unknown", "dir": str(d), "sessions": [], "helpers": [],
+                "detail": "журналов сессий нет — измерять нечего. Это не «ноль "
+                          "расхода», а отсутствие данных, и путать их нельзя"}
 
-    sessions = [measure_file(f) for f in files]
-    tot = {k: sum(s["tokens"][k] for s in sessions) for k in COST}
+    def в_окне(f: Path) -> bool:
+        if not since:
+            return True
+        try:
+            return datetime.fromtimestamp(f.stat().st_mtime, since.tzinfo) >= since
+        except OSError:
+            return True
+
+    кандидаты = [(f, False) for f in files if в_окне(f)] + [(h, True) for h in помощники if в_окне(h)]
+    sessions, helpers, не_прочитаны = [], [], []
+    for f, помощник in кандидаты:
+        try:
+            m = measure_file(f, since)
+        except (OSError, UnicodeError) as e:
+            не_прочитаны.append(f"{f.name}: {e}")
+            continue
+        if помощник:
+            п = подпись(f)
+            m["role"] = str(п.get("agentType") or "помощник")
+            m["model"] = str(п.get("model") or m.get("model") or "") or None
+            helpers.append(m)
+        else:
+            m["role"] = "ведущий"
+            sessions.append(m)
+    все = sessions + helpers
+    # Деньги — только по датированной таблице цен и только для модели, которая
+    # в ней названа. Хоть один журнал без цены — итога в деньгах нет: часть
+    # суммы, выданная за всю, хуже условных единиц.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import prices
+    таблица = prices.загрузить()
+    for s in все:
+        s["cost_usd"] = prices.цена(s["tokens"], s.get("model"), таблица) if таблица else None
+    без_цены = [s["file"] for s in все if s["cost_usd"] is None]
+    tot = {k: sum(s["tokens"][k] for s in все) for k in COST}
+    прочитано, найдено = len(все), len(кандидаты)
+    # Сколько инструкций прочитано за прогон: каждое чтение скилла или фазы,
+    # байтами файла, как он лежит сейчас. Вес фаз меряется расходом, а не
+    # только их длиной на диске.
+    чтения = [p for s in все for p in s.get("instructions_read") or []]
+    байт = 0
+    for p_ in чтения:
+        try:
+            байт += Path(p_).stat().st_size
+        except OSError:
+            pass
     return {
-        "status": "pass",
+        "status": "pass" if прочитано == найдено else "fail",
         "dir": str(d),
+        "since": since.isoformat(timespec="seconds") if since else None,
         "sessions": sessions,
+        "helpers": helpers,
+        "read": прочитано, "found": найдено, "unread": не_прочитаны,
+        "instructions": {"reads": len(чтения), "bytes": байт},
+        # Служебные команды ведущего на одну задачу: вызовы инструментов
+        # плагина из главной сессии, делённые на задачи прогона.
+        "lead": {"service_commands": sum(s.get("service_commands", 0) for s in sessions),
+                 "tasks": задач_в_прогоне(project),
+                 "per_task": round(sum(s.get("service_commands", 0) for s in sessions)
+                                   / задач_в_прогоне(project), 1)
+                 if задач_в_прогоне(project) else None},
+        "by_role": _свод(все, lambda s: s.get("role")),
+        "by_model": _свод(все, lambda s: s.get("model")),
         "total": {
             "tokens": tot,
-            "cost": sum(s["cost"] for s in sessions),
-            "answers": sum(s["answers"] for s in sessions),
-            "tool_calls": sum(s["tool_calls"] for s in sessions),
-            "active_sec": sum(s["active_sec"] for s in sessions),
+            "cost": sum(s["cost"] for s in все),
+            "answers": sum(s["answers"] for s in все),
+            "tool_calls": sum(s["tool_calls"] for s in все),
+            "active_sec": sum(s["active_sec"] for s in sessions) or
+                          sum(s["active_sec"] for s in helpers),
             "idle_sec": sum(s["idle_sec"] for s in sessions),
             "helpers_over_ceiling": sum(s["context"]["helpers_over_ceiling"]
-                                        for s in sessions),
-            "context_max": max((s["context"]["max"] for s in sessions), default=0),
+                                        for s in все),
+            "context_max": max((s["context"]["max"] for s in все), default=0),
+            "cost_usd": None if без_цены or not все else
+                        round(sum(s["cost_usd"] for s in все), 2),
         },
-        "detail": f"измерено сессий: {len(sessions)}",
+        "prices": {"date": таблица.get("date"), "check": таблица.get("check"),
+                   "unpriced": без_цены} if таблица else None,
+        "detail": f"журналов прочитано {прочитано} из {найдено}: ведущий {len(sessions)}, "
+                  f"помощников {len(helpers)}",
     }
 
 
@@ -203,7 +349,7 @@ def _k(n: int) -> str:
 
 def human(v: dict) -> str:
     """Отчёт человеческими словами: что израсходовано и что это значит."""
-    if v["status"] != "pass":
+    if v["status"] == "unknown":
         return v["detail"]
     t = v["total"]
     tok = t["tokens"]
@@ -222,18 +368,37 @@ def human(v: dict) -> str:
         f"Работа шла {_hours(t['active_sec'])}, ждали друг друга "
         f"{_hours(t['idle_sec'])}",
     ]
+    прочитано = v.get("read", len(v.get("sessions") or []))
+    найдено = v.get("found", прочитано)
+    lines.insert(0, f"Журналов прочитано {прочитано} из {найдено}"
+                    + (" — НЕ ВСЕ: цена ниже настоящей" if прочитано < найдено else ""))
+    ведущий = v.get("lead") or {}
+    if ведущий.get("per_task") is not None:
+        lines.append(f"Служебных команд ведущего: {ведущий['service_commands']}, "
+                     f"на одну задачу {ведущий['per_task']}")
+    инстр = v.get("instructions") or {}
+    if инстр.get("reads"):
+        lines.append(f"Инструкций прочитано: {инстр['reads']} раз, {_k(инстр['bytes'])} байт")
+    цены = v.get("prices") or {}
+    if t.get("cost_usd") is not None:
+        lines.append(f"В деньгах по ценам на {цены.get('date')}: ${t['cost_usd']} "
+                     f"({цены.get('check')})")
+    elif цены:
+        lines.append(f"В деньгах не посчитано: у журналов без известной модели "
+                     f"({len(цены.get('unpriced') or [])}) цены нет")
+    for роль, z in list((v.get("by_role") or {}).items())[:6]:
+        lines.append(f"  {роль}: {_k(z['cost'])} единиц, журналов {z['journals']}")
+    for модель, z in list((v.get("by_model") or {}).items())[:4]:
+        lines.append(f"  модель {модель}: {_k(z['cost'])} единиц")
     if reread > work * 20:
         lines.append("Перечитывание сильно больше написанного — это цена длинных "
                      "контекстов: работа идёт поверх всего сказанного раньше.")
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:
@@ -259,7 +424,7 @@ def main() -> int:
         print(json.dumps(v, ensure_ascii=False, indent=1))
     else:
         print(human(v))
-    return 0 if v["status"] == "pass" else 2
+    return {"pass": 0, "fail": 1}.get(v["status"], 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "design.build-omits-tokens",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    дизайн = design_block(design_dir)",
+   "replace": "    дизайн = \"\"",
+   "why": "таск уходит строителю без утверждённых ролей цвета и шрифтов: палитру снова выбирает он"
+  },
+  {
+   "id": "design.single-omits-tokens",
+   "file": "plugins/superstack/tools/handoff_single.py",
+   "find": "    prompt = build_single(просьба, зона, признак, тесты, дизайн)",
+   "replace": "    prompt = build_single(просьба, зона, признак, тесты)",
+   "why": "одна правка через /change не получает дизайна: «сделай кнопку заметнее» решается вкусом строителя"
+  },
+  {
+   "id": "design.single-ignores-broken",
+   "file": "plugins/superstack/tools/handoff_single.py",
+   "find": "    if почему:\n        print(\"ПЕРЕДАВАТЬ НЕЧЕГО\", file=sys.stderr)\n        print(f\"  ! дизайн не подтянут",
+   "replace": "    if False:\n        print(\"ПЕРЕДАВАТЬ НЕЧЕГО\", file=sys.stderr)\n        print(f\"  ! дизайн не подтянут",
+   "why": "одна правка уходит при сломанном объявленном дизайне: строитель получает цвет, которого человек не утверждал"
+  },
+  {
+   "id": "design.intent-not-required",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if not str((намерение(каталог) or {}).get(\"reference\") or \"\").strip():",
+   "replace": "    if False:",
+   "why": "гейт не требует записанного ориентира: доски по пересказу проходят как утверждённые"
+  },
+  {
+   "id": "design.recolor-tokens-only",
+   "file": "plugins/superstack/tools/design_recolor.py",
+   "find": "        новое, n = заменить_цвет(прежнее[f], было, цвет)",
+   "replace": "        новое, n = прежнее[f], 0",
+   "why": "перекраска правит только tokens.json: доски остаются старыми, и источник правды расходится с продуктом"
+  },
+  {
+   "id": "design.recolor-no-rollback",
+   "file": "plugins/superstack/tools/design_recolor.py",
+   "find": "        for f, текст in прежнее.items():\n            atomic_store.записать(f, текст)",
+   "replace": "        for f, текст in []:\n            atomic_store.записать(f, текст)",
+   "why": "отказ гейта после перекраски ничего не возвращает: дизайн остаётся в нечитаемом цвете и с отметкой «продиктован»"
+  }
+ ]
+}

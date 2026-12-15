@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "memory.foreign-text-not-verified",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    if parts is not None and before_sha != after_sha:",
+   "replace": "    if False:",
+   "why": "текст вне маркеров перестаёт сверяться отпечатком — правила, выстраданные командой, стираются один раз, тихо, и замечают это нескоро"
+  },
+  {
+   "id": "memory.existing-file-loses-to-detection",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    if has_c:\n        return {\"file\": CLAUDE, \"pointer\": None, \"why\": \"файл уже существует\"}",
+   "replace": "    if False:\n        return {\"file\": CLAUDE, \"pointer\": None, \"why\": \"файл уже существует\"}",
+   "why": "существующий файл перестаёт бить детекцию — репозиторий уже ответил на этот вопрос, и переспрашивание заводит второй полупустой файл, расходящийся через месяц"
+  },
+  {
+   "id": "memory.pointer-written-always",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "        if d[\"pointer\"]:",
+   "replace": "        if True:",
+   "why": "файл-указатель пишется даже при опознанном агенте — второй файл это второе место для рассинхрона, и оно рассинхронится"
+  },
+  {
+   "id": "memory.paths-unchecked",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "        if not (root / rel).exists():",
+   "replace": "        if False:",
+   "why": "путь, которого нет, перестаёт краснеть — файл памяти расходится с кодом, продолжая выглядеть источником правды, и следующая сессия ему верит"
+  },
+  {
+   "id": "memory.two-starts-accepted",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    if text.count(START) > 1 or text.count(END) > 1:\n        return None",
+   "replace": "    if False:\n        return None",
+   "why": "два блока маркеров считаются одним — запись затрёт кусок между ними, а это чужой текст"
+  },
+  {
+   "id": "memory.secret-value-allowed",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "    if _SECRETISH.search(ours):",
+   "replace": "    if False:",
+   "why": "значение ключа в файле памяти перестаёт замечаться — файл коммитится и уезжает в историю репозитория"
+  }
+ ]
+}

@@ -44,6 +44,9 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 # --------------------------------------------------------------------------
 # где лежит журнал
@@ -65,7 +68,7 @@ def _log_dir() -> Path:
     raw = os.environ.get(LOG_DIR_ENV)
     if raw:
         return Path(raw).expanduser()
-    return Path.home() / ".claude" / "superstack" / "logs"
+    return host.данные() / "logs"
 
 
 def _max_bytes() -> int:
@@ -93,7 +96,9 @@ def _gated() -> bool:
         return True
     if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
         return False
-    return (Path.home() / ".claude" / "superstack" / "PAUSE").exists()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import host
+    return host.на_паузе()
 
 
 # --------------------------------------------------------------------------

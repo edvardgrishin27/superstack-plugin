@@ -34,6 +34,9 @@ from __future__ import annotations
 import datetime as dt
 import sys
 from pathlib import Path
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 
 #: Единственный источник подсказки «как снять паузу». Советов было два, и
@@ -46,7 +49,11 @@ from pathlib import Path
 
 
 def флаг() -> Path:
-    return Path.home() / ".claude" / "superstack" / "PAUSE"
+    # Путь знает прослойка среды: на Claude Code тот же ~/.claude/superstack,
+    # на Codex — каталог данных плагина (W8.S2).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import host
+    return host.флаг_паузы()
 
 
 def поставить() -> int:

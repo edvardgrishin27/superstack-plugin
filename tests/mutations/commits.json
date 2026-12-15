@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "commits.mixed-not-named",
+   "file": "plugins/superstack/tools/commit_plan.py",
+   "find": "        if len(тронуты) > 1:\n",
+   "replace": "        if False:\n",
+   "why": "коммит, смешавший два куска, перестаёт называться — обе записи теряют смысл, и откатить один кусок уже нельзя"
+  },
+  {
+   "id": "commits.slice-without-commit-silent",
+   "file": "plugins/superstack/tools/commit_plan.py",
+   "find": "        if к[\"id\"] not in покрыты:\n",
+   "replace": "        if False:\n",
+   "why": "объявленный и не выделенный кусок проходит молча: история разошлась с планом с первого же коммита"
+  },
+  {
+   "id": "commits.slice-without-reason-passes",
+   "file": "plugins/superstack/tools/commit_plan.py",
+   "find": "        if not (к.get(\"why\") or \"\").strip():\n",
+   "replace": "        if False:\n",
+   "why": "кусок принимается без причины — через месяц нарезка читается как случайность, и оспорить её нечем"
+  }
+ ]
+}

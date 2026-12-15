@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "lanes.dir-overlap-ignored",
+   "file": "tools/lanes.py",
+   "find": "        if x.endswith(\"/\") and y.startswith(x):\n            return True",
+   "replace": "        if False:\n            return True",
+   "why": "шаг, объявивший каталог, идёт одновременно с шагом, правящим файл внутри него: слияние двух рабочих копий конфликтует"
+  },
+  {
+   "id": "lanes.pairs-allowed-together",
+   "file": "tools/lanes.py",
+   "find": "            if g[0] not in пусто and not (set(g) & конфликт[s]):",
+   "replace": "            if g[0] not in пусто:",
+   "why": "пересекающиеся шаги попадают в одну полосу: две рабочие копии правят один файл"
+  },
+  {
+   "id": "lanes.undeclared-joins",
+   "file": "tools/lanes.py",
+   "find": "        if s in пусто:\n            группы.append([s])\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "шаг, не объявивший файлов, идёт одновременно с другими: судить было не о чем, а его пустили"
+  },
+  {
+   "id": "lanes.conflict-code-zero",
+   "file": "tools/lanes.py",
+   "find": "    код = 2 if пусто else 1 if пары else 0",
+   "replace": "    код = 2 if пусто else 0",
+   "why": "пересечение файлов отвечает кодом 0: тот, кто читает код, запускает шаги разом"
+  }
+ ]
+}

@@ -544,20 +544,9 @@ def cmd_diff(a) -> int:
     return 1 if d["status"] == "worse" else 0
 
 
-def halt_if_paused() -> None:
-    """Тормоз соблюдается, а не только попадает в отчёт: человек нажал стоп —
-    инструмент не работает. Проверяется ПЕРВЫМ действием, как у соседей."""
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = Path.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        try:
-            since = flag.read_text(encoding="utf-8").strip()
-        except OSError:
-            since = "?"
-        print(f"ОСТАНОВЛЕНО: система на паузе с {since}\n"
-              f"  флаг: {flag}\n  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def build_parser() -> argparse.ArgumentParser:

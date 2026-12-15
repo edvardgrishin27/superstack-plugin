@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "volume.zone-tests-not-asked",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        \"\", \"## Как запускать\", \"\", f\"Тесты: `{test_cmd}`\", \"\", ПО_ХОДУ.format(",
+   "replace": "        \"\", \"## Как запускать\", \"\", f\"Тесты: `{test_cmd}`\", \"\", \"\".format(",
+   "why": "строитель гоняет весь набор на каждой правке: платит за чужие тесты, которых его правка не трогает"
+  },
+  {
+   "id": "volume.repair-pays-new-context",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "                \"how\": \"продолжи того же строителя, а не нового: «Resume agent \"",
+   "replace": "                \"how_\": \"продолжи того же строителя, а не нового: «Resume agent \"",
+   "why": "дозапрос уходит новому помощнику: ремонт платит вход в новый контекст и теряет то, что прежний знал о задаче"
+  }
+ ]
+}

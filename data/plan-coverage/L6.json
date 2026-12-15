@@ -1,0 +1,148 @@
+{
+ "mechanisms": [
+  {
+   "id": "L6.report-as-page",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "вердикт страницей: целевой человек в терминал не заходит",
+   "evidence": {
+    "file": "plugins/superstack/tools/render_html.py",
+    "contains": "def build"
+   }
+  },
+  {
+   "id": "L6.coverage-first",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "блок охвата печатается ПЕРВЫМ: «не смотрел» отличается от «не нашёл»",
+   "evidence": {
+    "file": "plugins/superstack/tools/render_html.py",
+    "contains": "def coverage_block"
+   }
+  },
+  {
+   "id": "L6.next-step",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "отчёт ведёт к действию: кто решает, что дальше и одна следующая вещь",
+   "evidence": {
+    "file": "plugins/superstack/tools/render_html.py",
+    "contains": "def next_block"
+   }
+  },
+  {
+   "id": "L6.cost",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "расход виден: без него бюджетные пороги считаются от самооценки модели",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "obs.no-cost-metrics"
+   }
+  },
+  {
+   "id": "L6.progress-proof-vs-claim",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "панель хода: «доказано» требует кода возврата гейта, шкалу двигает только оно — полоску нельзя не увидеть, и зелёное по слову агента читается как факт",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "if status == PROVEN and exit_code != 0"
+   }
+  },
+  {
+   "id": "L6.progress-asks-the-human",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "«что осталось закрыть» адресовано человеку, а «никто не проверял» не выдаётся за «проверено, чисто»",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "def review_debt"
+   }
+  },
+  {
+   "id": "L6.brake-from-a-phrase",
+   "layer": "L6 пульт",
+   "mechanism": "остановка системы срабатывает с человеческой фразы, а не с команды в терминале",
+   "evidence": {
+    "file": "plugins/superstack/skills/stop/SKILL.md",
+    "contains": "name: stop"
+   }
+  },
+  {
+   "id": "L6.outgoing-report",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "итог уходит туда, где человека застанут: автономия без исходящего шага привязывает его к столу",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "def send"
+   }
+  },
+  {
+   "id": "L6.no-channel-is-not-quiet-ok",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "канал не объявлен — «отправлять некуда», а не тихое ничего",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "def channel"
+   }
+  },
+  {
+   "id": "L6.secrets-never-leave",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "исходящий отчёт проходит редактуру: канал доставки — самый дешёвый способ вынести ключ с машины",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "def redact"
+   }
+  },
+  {
+   "id": "L6.delivery-is-a-response-code",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "доставка подтверждается кодом ответа, а сбой доставки не отменяет сделанного",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "код >= 400"
+   }
+  },
+  {
+   "id": "L6.debt-by-count",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "техдолг ищется счётом «часто правится × большой», а не впечатлением от чтения",
+   "evidence": {
+    "file": "plugins/superstack/tools/debt.py",
+    "contains": "def hotspots"
+   }
+  },
+  {
+   "id": "L6.rank-carries-its-terms",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "каждое горячее место несёт свои слагаемые: рейтинг без чисел — гадание с ранжированием",
+   "evidence": {
+    "file": "plugins/superstack/tools/debt.py",
+    "contains": "\"edits\": n, \"lines\": строк"
+   }
+  },
+  {
+   "id": "L6.channel-set-by-human-words",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "канал уведомлений заводится ответом человека своими словами: инструмент сам разбирает ссылку и называет, что с ней не так, вместо требования собрать файл настроек руками",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "def link_problem"
+   }
+  },
+  {
+   "id": "L6.decline-is-recorded-not-repeated",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "отказ человека от канала записывается явно и не переспрашивается на каждой фазе прогона",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "{\"quiet\": True}"
+   }
+  },
+  {
+   "id": "L6.handoff-to-human-pings-if-away",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "ход, переходящий к человеку посреди работы или на приёмке, сопровождается коротким внешним сигналом, а не только записью в чат, которую он не увидит, если отошёл",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/4-работа.md",
+    "contains": "Ход переходит к человеку — позвать его, а не только написать в чат"
+   }
+  }
+ ]
+}

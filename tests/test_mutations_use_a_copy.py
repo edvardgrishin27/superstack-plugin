@@ -100,9 +100,12 @@ class ВоротаБерутКопию(unittest.TestCase):
         gt.PLUG = self.корень
 
     def _слепок(self) -> dict:
+        # Карта «поломка → тесты» — собственная запись ворот (волна 6), а не
+        # правка дерева, которое им дали: её планка и обязана писать.
         return {str(f.relative_to(self.корень)): f.read_bytes()
                 for f in sorted(self.корень.rglob("*"))
-                if f.is_file() and not (СЛУЖЕБНОЕ & set(f.parts))}
+                if f.is_file() and not (СЛУЖЕБНОЕ & set(f.parts))
+                and f.relative_to(self.корень) != gt.КАРТА_ПОЛОМОК}
 
     def test_отложенных_копий_не_делается(self):
         звали = []

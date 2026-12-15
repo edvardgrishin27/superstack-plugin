@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "report.claimed-counts-as-done",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        \"проверено\": [t for t in tasks if t.get(\"status\") == PROVEN],",
+   "replace": "        \"проверено\": [t for t in tasks if t.get(\"status\") in (PROVEN, CLAIMED)],",
+   "why": "«со слов помощника» попадает в раздел готового: человек читает отчёт, где обещанное неотличимо от проверенного, и планирует по нему как по факту"
+  },
+  {
+   "id": "report.closed-findings-stay-in-the-open-list",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "                if f.get(\"blocking\") and not f.get(\"closed\")]",
+   "replace": "                if f.get(\"blocking\")]",
+   "why": "починенное перечисляется наравне с открытым: в первом же живом отчёте из одиннадцати строк шесть были уже закрыты — список, где половина неверна, теряет доверие целиком"
+  },
+  {
+   "id": "report.no-way-into-what-was-built",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    out.extend(как_открыть(пуск, я))",
+   "replace": "    out.extend([])",
+   "why": "отчёт снова кончается текстом: раздела «КАК ОТКРЫТЬ» нет, и человек уходит с описанием продукта, который живьём за весь прогон поднимали только помощники"
+  },
+  {
+   "id": "report.unrecorded-launch-command-is-silent",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    if not пуск.get(\"command\"):",
+   "replace": "    if False:",
+   "why": "вырезана ветка «открывать нечем»: отчёт снова печатает строку команды и стрелку «эта строка поднимает построенное» над пустым местом — подтверждение без содержимого, ровно то, что нашёл живой прогон на памяти проекта сразу после её заведения"
+  }
+ ]
+}

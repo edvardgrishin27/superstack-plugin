@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "w9s4.release-ignores-antigravity",
+   "file": "tools/release.py",
+   "find": "            if agy.get(\"version\") != claude.get(\"version\"):",
+   "replace": "            if False:",
+   "why": "выпуск уходит с пакетом Antigravity другой версии"
+  },
+  {
+   "id": "w9s4.chain-antigravity-as-claude",
+   "file": "tools/chain_run.py",
+   "find": "        if self.host == \"antigravity\":\n            return self._мост(",
+   "replace": "        if False:\n            return self._мост(",
+   "why": "«цепочка на Antigravity» зовет хуки по-клодовски и моста не проверяет"
+  }
+ ]
+}

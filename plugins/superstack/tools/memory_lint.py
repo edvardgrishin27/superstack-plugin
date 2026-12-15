@@ -527,15 +527,9 @@ def human(report: dict) -> str:
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    """Тормоз соблюдается, а не только попадает в отчёт."""
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = Path.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        print(f"ОСТАНОВЛЕНО: система на паузе\n  флаг: {flag}\n"
-              f"  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 USAGE = ("вызов: memory_lint.py КАТАЛОГ-ПАМЯТИ [--json] [--today ГГГГ-ММ-ДД]\n"

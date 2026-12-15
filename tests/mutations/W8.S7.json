@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w8s7.codex-chain-masks-state-lookup",
+   "file": "tools/chain_run.py",
+   "find": "            e.update(PLUGIN_ROOT=str(self.plugin), PLUGIN_DATA=str(self.state),",
+   "replace": "            e.update(SUPERSTACK_STATE_DIR=str(self.state), PLUGIN_ROOT=str(self.plugin), PLUGIN_DATA=str(self.state),",
+   "why": "цепочка на Codex подкладывает каталог состояния сама, и инструмент, читающий состояние мимо PLUGIN_DATA, проходит зеленым"
+  },
+  {
+   "id": "w8s7.codex-chain-runs-as-claude",
+   "file": "tools/chain_run.py",
+   "find": "        if self.host == \"codex\":\n            # Каталог состояния",
+   "replace": "        if False:\n            # Каталог состояния",
+   "why": "«цепочка на Codex» на деле идет в окружении Claude Code и ничего про Codex не доказывает"
+  },
+  {
+   "id": "w8s7.host-flag-ignored",
+   "file": "tools/chain_run.py",
+   "find": "            host = argv[i]\n",
+   "replace": "            host = \"claude\"\n",
+   "why": "флаг --host молча игнорируется, и прогон «на Codex» оказывается прогоном на Claude Code"
+  },
+  {
+   "id": "w8s7.codex-stage-expects-claude-journals",
+   "file": "tools/chain_stages/wave7.py",
+   "find": "    if c.host in (\"codex\", \"antigravity\"):\n        # Журналы сессий Codex",
+   "replace": "    if False:\n        # Журналы сессий Codex",
+   "why": "стадия замера ждет на Codex журналов Claude Code: цепочка красная по ложной причине или учит читать чужие журналы"
+  }
+ ]
+}

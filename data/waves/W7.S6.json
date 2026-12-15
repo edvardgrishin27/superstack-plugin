@@ -1,0 +1,16 @@
+{
+ "W7.S6": {
+  "mutations": [
+   "volume.zone-tests-not-asked",
+   "volume.repair-pays-new-context"
+  ],
+  "tests": [
+   "tests/test_checks_by_volume.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/handoff.py",
+   "plugins/superstack/tools/review.py",
+   "plugins/superstack/skills/go/phases/4-работа.md"
+  ]
+ }
+}

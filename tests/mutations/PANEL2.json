@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "panel2.theme-no-fallback",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if (!document.startViewTransition || CALM.matches) { applyTheme(next); return; }\n",
+   "replace": "",
+   "why": "в браузере без переходов между снимками кнопка темы падает с ошибкой и тема не меняется"
+  },
+  {
+   "id": "panel2.light-theme-keeps-white-text",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  --primary: #111111; --secondary: rgba(17,17,17,.72); --muted: rgba(17,17,17,.62);\n",
+   "replace": "  --secondary: rgba(17,17,17,.72); --muted: rgba(17,17,17,.62);\n",
+   "why": "в светлой теме основной текст остается белым на кости: заголовок и цифры исчезают"
+  },
+  {
+   "id": "panel2.theme-flashes",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "try { t = t || localStorage.getItem('superstack-theme'); } catch (e) {}\n",
+   "replace": "",
+   "why": "выбранная тема читается только после отрисовки: светлая страница при каждом открытии вспыхивает темной"
+  },
+  {
+   "id": "panel2.line-stands-still",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  drawLine(ph);\n",
+   "replace": "",
+   "why": "фигура линии не следует за этапом: короб стоит у первой станции, пока заголовок говорит о приемке"
+  },
+  {
+   "id": "panel2.turn-on-person-hidden",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('needyou').hidden = !need;\n",
+   "replace": "  $('needyou').hidden = true;\n",
+   "why": "ход на человеке снова виден только мерцанием короба, а при отключенной анимации не виден вовсе"
+  },
+  {
+   "id": "panel2.phase-without-pose",
+   "file": "plugins/superstack/data/panel-line.json",
+   "find": "\"Пишем код\":{\"x\"",
+   "replace": "\"Пишем кодд\":{\"x\"",
+   "why": "у этапа нет позы: короб не переезжает к помощнику, картинка и заголовок расходятся"
+  }
+ ]
+}

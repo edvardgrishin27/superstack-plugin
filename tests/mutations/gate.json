@@ -1,0 +1,109 @@
+{
+ "mutations": [
+  {
+   "id": "gate.block-disarmed",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    return заблокировать(код, stderr)",
+   "replace": "    return 0",
+   "why": "гейт перестаёт блокировать: красная проверка закрывает ход, и правило skills/go/SKILL.md снова становится пожеланием — ровно то отсутствие механизма, ради которого хук написан"
+  },
+  {
+   "id": "gate.blocks-when-nothing-to-check",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if код == 2:\n        return сказать_один_раз(",
+   "replace": "    if False:\n        return сказать_один_раз(",
+   "why": "проект без объявленных проверок блокируется навсегда: закрыть ход нельзя ничем, установка плагина означает перестать работать — инструмент становится неустановимым"
+  },
+  {
+   "id": "gate.kill-switch-dead",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if os.environ.get(\"SUPERSTACK_DISABLE\") == \"1\":\n        return 0",
+   "replace": "    if False:\n        return 0",
+   "why": "аварийный выключатель перестаёт выключать: один экспорт обязан гасить всю систему разом, иначе выключателя нет"
+  },
+  {
+   "id": "gate.pause-ignored",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if os.environ.get(\"SUPERSTACK_IGNORE_PAUSE\") != \"1\" \\\n            and (состояние() / \"PAUSE\").is_file():",
+   "replace": "    if False:",
+   "why": "тормоз перестаёт тормозить: остановленная система продолжает гонять проверки и запирает человека в ходе, который нечем закрыть"
+  },
+  {
+   "id": "gate.no-json-escaping",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    print(json.dumps({\"decision\": \"block\", \"reason\": \"\\n\".join(причина)},\n                     ensure_ascii=False))",
+   "replace": "    print('{\"decision\":\"block\",\"reason\":\"' + \"\\n\".join(причина) + '\"}')",
+   "why": "кавычка или слэш из вывода проверки ломают разбор ВСЕГО объекта: хук перестаёт существовать для Claude Code целиком, молча и без сообщения"
+  },
+  {
+   "id": "gate.notes-every-turn",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if sid in если_уже:\n        return 0",
+   "replace": "    if False:\n        return 0",
+   "why": "снят счётчик предупреждений: одна и та же строка на каждом закрытии хода — ровно тот способ, которым сообщение перестают читать"
+  },
+  {
+   "id": "gate.note-not-persisted",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "        if sid not in журнал.read_text(\"utf-8\", errors=\"replace\").splitlines():\n            return 0",
+   "replace": "        if False:\n            return 0",
+   "why": "предупреждение печатается, хотя отметить его не удалось: некому сосчитать — значит будет повторяться каждый ход вечно (тот же урок, что в first-run.sh)"
+  },
+  {
+   "id": "gate.fingerprint-ignored",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if снимок is not None and прошлый_зелёный(след) == снимок:\n        return 0",
+   "replace": "    if False:\n        return 0",
+   "why": "снято сравнение отпечатков: полный набор гоняется на каждом закрытии хода даже там, где в дереве не тронули ни файла — до двух минут ожидания на реплику «расскажи анекдот», и первое, что делает человек, это сносит проверку целиком"
+  },
+  {
+   "id": "gate.red-run-remembered-as-green",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if код == 0:\n        запомнить_зелёный(след, снимок, корень)",
+   "replace": "    if код in (0, 1):\n        запомнить_зелёный(след, снимок, корень)",
+   "why": "красный прогон запоминается как зелёный: непочиненный провал перестаёт проверяться до ближайшей правки в дереве, и его молчание неотличимо от пройденной проверки"
+  },
+  {
+   "id": "gate.watchdog-removed",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "                           text=True, timeout=бюджет)",
+   "replace": "                           text=True)",
+   "why": "снят таймаут: хук на КАЖДОМ закрытии хода висит столько, сколько думает проверка — зависший хук это зависшая работа"
+  },
+  {
+   "id": "gate.signal-read-as-verdict",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if код < 0:",
+   "replace": "    if False:",
+   "why": "смерть по сигналу подаётся как обычный код возврата: человек читает «не смог проверить (код 143)» вместо названного бюджета и не понимает, какую ручку крутить"
+  },
+  {
+   "id": "gate.unknown-code-silent",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if код != 1:\n        return сказать_один_раз(",
+   "replace": "    if False:\n        return сказать_один_раз(",
+   "why": "непонятный код возврата тихо приравнивается к «прошло»: непроверенное подаётся как чистый результат"
+  },
+  {
+   "id": "gate.detail-dropped",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if хвост:\n        причина.append(хвост)",
+   "replace": "    if False:\n        причина.append(хвост)",
+   "why": "причина блокировки перестаёт нести вывод проверки: модели говорят «почини», не говоря что именно красное"
+  },
+  {
+   "id": "gate.verify-path-wrong",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    verify = Path(__file__).resolve().parent.parent / \"tools\" / \"verify.py\"",
+   "replace": "    verify = Path(os.environ.get(\"CLAUDE_PLUGIN_ROOT\", \".\")) / \"tools\" / \"verify.py\"",
+   "why": "хук ищет проверку не там, где она лежит: гейт молча вырождается в «не смог проверить» на каждой машине"
+  },
+  {
+   "id": "gate.reuse-falls-back-to-the-tree-fingerprint",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "getattr(модуль, \"_reuse_fingerprint\", None)",
+   "replace": "getattr(модуль, \"_tree_fingerprint\", None)",
+   "why": "хук молча откатывается на отпечаток одного дерева — тот, что уважает `.gitignore` и слеп к `.env.local`: молчание Stop-хука снова утверждает равенство состояний, зная о них не всё"
+  }
+ ]
+}

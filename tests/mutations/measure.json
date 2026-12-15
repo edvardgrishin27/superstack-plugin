@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "measure.counts-one-message-many-times",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "            if not u or (mid and mid in seen_msgs):",
+   "replace": "            if not u:",
+   "why": "расход завышается вдвое: журнал хранит по записи на каждый блок ответа, и одно сообщение считается до девяти раз — числам верят и по ним меняют пороги"
+  },
+  {
+   "id": "measure.one-ceiling-for-everyone",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "            if d.get(\"isSidechain\") and size > CONTEXT_CEILING:",
+   "replace": "            if size > CONTEXT_CEILING:",
+   "why": "длинный контекст ведущей сессии считается превышением: тысячи ложных тревог топят настоящие, и отчёт перестают читать"
+  },
+  {
+   "id": "measure.no-logs-reads-as-zero-spend",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "        return {\"status\": \"unknown\", \"dir\": str(d), \"sessions\": [],",
+   "replace": "        return {\"status\": \"pass\", \"dir\": str(d), \"sessions\": [],",
+   "why": "отсутствие журналов выдаётся за нулевой расход: человек видит успокаивающий ноль там, где не измерено ничего"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "budget.invented-first-price",
+   "file": "plugins/superstack/tools/budget.py",
+   "find": "    if not было:\n        return {\"tier\": т, \"tasks\": n, \"known\": False, \"line\": ПЕРВАЯ}",
+   "replace": "    if not было:\n        было = [{\"cost\": 1000, \"minutes\": 60}]",
+   "why": "первая стройка получает выдуманную цену: человек верит числу, которого никто не мерил"
+  },
+  {
+   "id": "budget.ceiling-silent",
+   "file": "plugins/superstack/tools/budget.py",
+   "find": "    if расход >= потолок:\n",
+   "replace": "    if False:\n",
+   "why": "стройка проходит оговорённый расход молча: человек узнаёт о цене в конце"
+  },
+  {
+   "id": "budget.other-tier-history",
+   "file": "plugins/superstack/tools/budget.py",
+   "find": "        if isinstance(z, dict) and z.get(\"tier\") == т and isinstance(z.get(\"cost\"), (int, float)):",
+   "replace": "        if isinstance(z, dict) and isinstance(z.get(\"cost\"), (int, float)):",
+   "why": "цену большой стройки оценивают по маленьким: потолок мал, и человек получает вопрос на середине"
+  },
+  {
+   "id": "budget.money-to-human",
+   "file": "plugins/superstack/tools/budget.py",
+   "find": "            \"line\": f\"по {len(было)} прошлым стройкам такого размера: {_время(минут)} работы; \"",
+   "replace": "            \"line\": f\"по {len(было)} прошлым стройкам такого размера: {цена} единиц; \"",
+   "why": "человеку называют условные единицы вместо времени: число без смысла для него (решение владельца №4)"
+  }
+ ]
+}

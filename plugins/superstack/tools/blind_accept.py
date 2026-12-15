@@ -27,8 +27,14 @@
      остаётся мнением. Механизм отвечает лишь за то, что мнение сформировано
      не по пересказу.
 
-  python3 blind_accept.py pack <просьба.txt> <изменения.diff>   -> пакет судье
-  python3 blind_accept.py pack --json ...                       -> только JSON
+  python3 blind_accept.py collect <папка> <просьба.txt>         -> пакет судье
+  python3 blind_accept.py pack <просьба.txt> <изменения.diff>   -> из готового diff
+  python3 blind_accept.py ... --json                            -> только JSON
+
+`collect` собирает изменения САМ — от точки начала прогона, которую записал
+`checkpoint.py <папка> start`, до текущей папки. Разница с последним
+сохранением тут не годится: каждый таск и каждый этап уже лежат в
+сохранениях, и судья получал бы пустоту или хвост работы, не зная об этом.
 
   код 0 — пакет собран, 1 — слепота нарушена, 2 — нечем судить, 3 — вызов
 """
@@ -37,10 +43,34 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MAX_DIFF = 200_000        # знаков изменений: длиннее судья не читает, а листает
+
+#: Служебное: его пишет программа, а не человек и не прогон. Судье оно ничего
+#: не говорит о том, сделали ли просимое, зато одно такое изменение легко
+#: съедает весь предел пакета и выталкивает из него настоящую работу.
+СЛУЖЕБНЫЕ_ИМЕНА = frozenset((
+    "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
+    "uv.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "go.sum"))
+СЛУЖЕБНЫЕ_КАТАЛОГИ = frozenset((
+    "node_modules", "dist", "build", ".next", "coverage", "__pycache__"))
+СЛУЖЕБНЫЕ_ХВОСТЫ = (".min.js", ".map")
+СЛУЖЕБНОЕ = "служебный файл, не работа человека"
+ДВОИЧНОЕ = "двоичный файл"
+_ДВОИЧНЫЙ = re.compile(r"^Binary files .* differ$", re.M)
+
+#: Виды строк манифеста, чьи слова судья получает нумерованным списком:
+#: цитаты просьбы и ответы человека на вопросы. Без вторых он не видит того,
+#: что человек сказал после первого сообщения, и вердикт по ним вписывал автор.
+СЛОВА_ЧЕЛОВЕКА = ("explicit", "answer")
+
+#: Простой фразой: человеку говорится, ПОЧЕМУ сверять не с чем.
+НЕТ_ТОЧКИ = "не знаю, с чего началась работа, поэтому не с чем сверять"
 
 #: Артефакты ПЕРЕСКАЗА. Их судья не видит никогда — в них живёт то же
 #: расхождение, что и в коде, и совпадение с ними ничего не доказывает.
@@ -129,6 +159,23 @@ _OCTAL = "01234567"
 def is_retelling(path: str) -> bool:
     """Является ли файл пересказом просьбы, а не результатом работы."""
     return any(rx.search(path) for rx in RETELLING)
+
+
+def is_service(path: str) -> bool:
+    """Пишет ли этот файл программа: замок зависимостей, сборка, кэш."""
+    части = path.split("/")
+    return (части[-1] in СЛУЖЕБНЫЕ_ИМЕНА
+            or any(ч in СЛУЖЕБНЫЕ_КАТАЛОГИ for ч in части[:-1])
+            or части[-1].endswith(СЛУЖЕБНЫЕ_ХВОСТЫ))
+
+
+def служебное_почему(путь: str, text: str, двоичное: bool) -> "str | None":
+    """Причина не показывать файл судье — или None, показывать."""
+    if is_service(путь):
+        return СЛУЖЕБНОЕ
+    if двоичное and _ДВОИЧНЫЙ.search(text) and "\n@@" not in text:
+        return ДВОИЧНОЕ
+    return None
 
 
 def unquote_name(token: str) -> "str | None":
@@ -249,28 +296,50 @@ def split_diff(diff: str) -> tuple:
     return куски, bool(куски), неразобрано
 
 
-def build_packet(request: str, diff: str) -> dict:
-    """Собрать то, и только то, что увидит судья."""
+def _уместить(shown: list) -> tuple:
+    """(тело, показанные, не поместились). Файл не режется посередине.
+
+    Обрезанный кусок — это файл, которого судья не видел, под видом файла,
+    который он видел. Поэтому файл либо входит целиком, либо называется.
+    """
+    body, показаны, не_вошли = "", [], []
+    for путь, text in shown:
+        if не_вошли or len(body) + len(text) > MAX_DIFF:
+            не_вошли.append(путь)
+            continue
+        body += text
+        показаны.append(путь)
+    return body, показаны, не_вошли
+
+
+def build_packet(request: str, diff: str, двоичное: bool = False) -> dict:
+    """Собрать то, и только то, что увидит судья.
+
+    `двоичное` — вырезать двоичные файлы. Включает его `collect`: там разницу
+    собираем мы сами и знаем её форму. Готовый diff со стороны остаётся
+    прежним — двоичная граница в нём показывается, как и раньше.
+    """
     chunks, parsed, unparsed = split_diff(diff)
-    shown, hidden = [], []
+    shown, hidden, служебные = [], [], []
     for было, стало, text in chunks:
         # Переименование судится по ОБЕИМ сторонам: спека, переехавшая под
         # нейтральным именем, остаётся пересказом просьбы, а её текст — тем
         # же самым текстом. Иначе переезд файла становится способом провести
         # пересказ мимо вырезания.
         скрыть = is_retelling(было) or is_retelling(стало)
+        почему = None if скрыть else служебное_почему(стало, text, двоичное)
+        if почему:
+            служебные.append((стало, почему))
+            continue
         (hidden if скрыть else shown).append((стало, text))
 
-    body = "".join(t for _, t in shown)
-    truncated = len(body) > MAX_DIFF
-    if truncated:
-        body = body[:MAX_DIFF]
+    body, показаны, не_вошли = _уместить(shown)
 
-    return {
+    packet = {
         "gate": "blind-acceptance",
         "request": request.strip(),
         "changes": body,
-        "shown_files": [p for p, _ in shown],
+        "shown_files": показаны,
         # Вырезанное НАЗЫВАЕТСЯ: молча урезанный вход превращает вердикт
         # в суждение о работе, которой судья не видел.
         "hidden_files": [{"path": p, "why": "пересказ просьбы, а не результат"}
@@ -280,8 +349,12 @@ def build_packet(request: str, diff: str) -> dict:
         # отчёта: пока он не пуст, утверждать, что пересказ вырезан, не из
         # чего — а именно это утверждение и продаёт вся слепая приёмка.
         "unparsed": unparsed,
-        "truncated": truncated,
+        # Не поместившиеся файлы ПОИМЁННО. Пустой список — показано всё.
+        "truncated": не_вошли,
     }
+    # Служебное называется рядом с пересказом, но со своей причиной.
+    return {**packet, "hidden_files": packet["hidden_files"]
+            + [{"path": p, "why": w} for p, w in служебные]}
 
 
 def leaks_in(text: str) -> list:
@@ -353,6 +426,13 @@ def verdict(packet: dict) -> dict:
         return {**packet, "status": "unknown",
                 "next": "изменения не разобраны как diff — судья увидел бы текст "
                         "неизвестной принадлежности"}
+    if packet["truncated"]:
+        # Пакет, из которого выпала часть работы, — не «готов». Судья вынес
+        # бы вердикт о всей работе, видя её часть, и не знал бы об этом.
+        return {**packet, "status": "unknown",
+                "next": "работа слишком велика, чтобы показать судье целиком; "
+                        "не показано: " + ", ".join(packet["truncated"][:20])
+                        + ("…" if len(packet["truncated"]) > 20 else "")}
     if not packet["shown_files"]:
         why = ("все изменения — пересказ просьбы (спеки, планы, тикеты): "
                "результата работы в них нет"
@@ -388,37 +468,117 @@ def human(v: dict) -> str:
         lines.append(f"  ! граница между файлами не разобрана: {строка}")
     for x in v.get("leaks", []):
         lines.append(f"  ! протекло: «{x['match']}» — {x['why']}")
+    for w in v.get("words", []):
+        lines.append(f"  №{w['n']} ({w['source']}): «{w['quote']}»")
     for h in v["hidden_files"][:8]:
         lines.append(f"  скрыто: {h['path']} — {h['why']}")
     if v["truncated"]:
-        lines.append(f"  изменения обрезаны до {MAX_DIFF} знаков")
+        lines.append(f"  не поместилось в {MAX_DIFF} знаков: "
+                     + ", ".join(v["truncated"][:8]))
     lines.append(f"  дальше: {v['next']}")
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+class _ОтказGit(Exception):
+    """git ответил отказом — фраза отказа уже готова для человека."""
+
+
+def _git(root: Path, args: list, env: "dict | None" = None) -> str:
+    p = subprocess.run(["git", *args], cwd=str(root), capture_output=True,
+                       text=True, timeout=120, env=env)
+    if p.returncode != 0:
+        raise _ОтказGit(" ".join((p.stderr or "").split())[-200:])
+    return p.stdout
+
+
+def _дифф_от(root: Path, база: str) -> str:
+    """Разница от точки до текущей папки, вместе с новыми файлами.
+
+    Новые файлы показываются через ВРЕМЕННЫЙ индекс — копию настоящего.
+    Настоящий индекс не трогается вовсе: подготовленное человеком остаётся,
+    как было, и снимок этапа не унесёт чужого. Имена приходят как есть,
+    без кодирования, а разница ограничена папкой продукта: она может лежать
+    внутри чужого хранилища.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        индекс = Path(tmp) / "index"
+        свой = root / _git(root, ["rev-parse", "--git-path", "index"]).strip()
+        if свой.is_file():
+            shutil.copyfile(свой, индекс)
+        env = {**os.environ, "GIT_INDEX_FILE": str(индекс)}
+        _git(root, ["add", "-A", "--", "."], env)
+        return _git(root, ["-c", "core.quotepath=false", "diff", "--cached",
+                           "-M", "--relative", "--no-color", "--no-ext-diff",
+                           "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/",
+                           база, "--", "."], env)
+
+
+def изменения_от_начала(root: Path) -> tuple:
+    """(diff, причина). diff None — собрать не из чего, причина названа."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import state_fields
+
+    точка, почему = state_fields.точка_начала(root / ".superstack" / "state.json")
+    if точка is None:
+        return None, НЕТ_ТОЧКИ + (f" ({почему})" if почему else "")
+    база = точка["sha"]
+    try:
+        return _дифф_от(root, база), ""
+    except FileNotFoundError:
+        return None, (НЕТ_ТОЧКИ + ": на этом компьютере нет программы, которая "
+                      "хранит прежние версии файлов")
+    except _ОтказGit as e:
+        return None, f"изменения от начала работы собрать не вышло — {e}"
+
+
+def collect(root: Path, request: str) -> dict:
+    """Пакет судье от точки начала прогона. Отказ — пакет «судить нечем»."""
+    diff, почему = изменения_от_начала(root)
+    if diff is not None and not diff.strip():
+        почему = "после начала работы в папке ничего не изменилось — судить нечего"
+    if почему:
+        return {**build_packet(request, ""), "status": "unknown", "next": почему}
+    return {**verdict(build_packet(request, diff, двоичное=True)),
+            **слова_человека(root)}
+
+
+def слова_человека(root: Path) -> dict:
+    """Нумерованный список слов человека; ключ к номерам — отдельным файлом."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import blind_answer
+
+    return blind_answer.выдать_список(root, СЛОВА_ЧЕЛОВЕКА)
+
+
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:
     halt_if_paused()
     argv = [a for a in sys.argv[1:] if a != "--json"]
     quiet = "--json" in sys.argv[1:]
-    if len(argv) != 3 or argv[0] != "pack":
-        print("вызов: blind_accept.py pack [--json] <просьба.txt> <изменения.diff>",
+    if len(argv) != 3 or argv[0] not in ("pack", "collect"):
+        print("вызов: blind_accept.py collect [--json] <папка> <просьба.txt>\n"
+              "       blind_accept.py pack [--json] <просьба.txt> <изменения.diff>",
               file=sys.stderr)
         return 3
-    req_p, diff_p = Path(argv[1]), Path(argv[2])
-    for p in (req_p, diff_p):
-        if not p.is_file():
-            print(f"НЕ УДАЛОСЬ: нет файла — {p}", file=sys.stderr)
+    if argv[0] == "collect":
+        root, req_p = Path(argv[1]), Path(argv[2])
+        if not root.is_dir() or not req_p.is_file():
+            print(f"НЕ УДАЛОСЬ: нет папки или файла просьбы — {root}, {req_p}",
+                  file=sys.stderr)
             return 3
-    v = verdict(build_packet(req_p.read_text("utf-8", errors="replace"),
-                             diff_p.read_text("utf-8", errors="replace")))
+        v = collect(root, req_p.read_text("utf-8", errors="replace"))
+    else:
+        req_p, diff_p = Path(argv[1]), Path(argv[2])
+        for p in (req_p, diff_p):
+            if not p.is_file():
+                print(f"НЕ УДАЛОСЬ: нет файла — {p}", file=sys.stderr)
+                return 3
+        v = verdict(build_packet(req_p.read_text("utf-8", errors="replace"),
+                                 diff_p.read_text("utf-8", errors="replace")))
     if not quiet:
         print(human(v), file=sys.stderr)
     print(json.dumps(v, ensure_ascii=False, indent=1))

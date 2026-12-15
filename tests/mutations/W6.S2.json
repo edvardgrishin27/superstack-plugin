@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "map.precheck-skipped",
+   "file": "tools/gauntlet.py",
+   "find": "    if по_карте:\n        все = sorted(",
+   "replace": "    if False:\n        все = sorted(",
+   "why": "тесты карты не гоняются без поломки: «поймана» может значить «упала сама», и красный тест прячет выжившие поломки"
+  },
+  {
+   "id": "map.survivor-on-part-counts",
+   "file": "tools/gauntlet.py",
+   "find": "            if not (m[\"id\"] in по_карте and code == 1):",
+   "replace": "            if m[\"id\"] not in по_карте:",
+   "why": "выжившая на части тестов считается выжившей без всего набора: ложная красная планка, и чинят то, что держится"
+  },
+  {
+   "id": "map.anchor-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        if (z.get(\"anchor\") == якорь_поломки(m) and тесты",
+   "replace": "        if (тесты",
+   "why": "запись карты о прежней поломке переносится на новую: её гоняют тесты, которые ловили другое"
+  },
+  {
+   "id": "map.missing-test-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "                and all(_тест_есть(корень, t) for t in тесты)):",
+   "replace": "                and True):",
+   "why": "тест из карты удалён, а запись живёт: поломку гоняет пустой прогон"
+  },
+  {
+   "id": "map.no-map-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "    по_карте = свежие_записи(карта_поломок(корень), muts, корень) if ПО_КАРТЕ else {}",
+   "replace": "    по_карте = свежие_записи(карта_поломок(корень), muts, корень)",
+   "why": "честная перепроверка без карты всё равно идёт по карте: сверять карту не с чем"
+  },
+  {
+   "id": "map.fingerprint-includes-map",
+   "file": "tools/sync_public.py",
+   "find": "        if rel.as_posix() == ВНЕ_ОТПЕЧАТКА:\n            continue\n",
+   "replace": "",
+   "why": "карта, записанная прогоном, меняет отпечаток своего дерева: вердикт планки не принимается никогда"
+  }
+ ]
+}

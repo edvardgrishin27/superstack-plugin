@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w12s3.panel-side-tab",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "           border: 1px solid rgba(217,120,90,.45); border-radius: .75rem;",
+   "replace": "           border-left: 3px solid #D9785A; border-radius: .75rem;",
+   "why": "плашка призыва снова с полосой по краю: панель не проходит свою же проверку"
+  },
+  {
+   "id": "w12s3.panel-gradient-heading",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "html .sayline, html[data-theme=\"light\"] .sayline { background: none; color: var(--primary);\n  -webkit-text-fill-color: currentColor; }",
+   "replace": "html .sayline { background: linear-gradient(90deg,#fff,#999); -webkit-background-clip: text; }",
+   "why": "заголовок панели снова градиентным текстом"
+  },
+  {
+   "id": "w12s3.panel-hover-on-touch",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "@media (hover: hover) and (pointer: fine) {\n  .theme:hover { color: var(--primary); border-color: var(--border); }\n}",
+   "replace": ".theme:hover { color: var(--primary); border-color: var(--border); }",
+   "why": "hover темы залипает на телефоне"
+  }
+ ]
+}

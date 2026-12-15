@@ -184,9 +184,10 @@ class TestReadersDoNotCrash(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
         self.assertEqual(f.read_bytes(), БИТОЕ)
 
-    def test_promote_stops_on_a_broken_state(self):
+    def test_state_field_stops_on_a_broken_state(self):
+        # Волна 4 убрала мост promote: запись поля — та же дорога к состоянию.
         f = self.run / "state.json"
-        r = _пуск("state_fields.py", "promote", str(f))
+        r = _пуск("state_fields.py", "set", str(f), "has_ui", "true")
         self.assertEqual(r.returncode, КОД_ПОВРЕЖДЁН, r.stderr[-400:])
         self.assertNotIn("Traceback", r.stderr)
         self.assertEqual(f.read_bytes(), БИТОЕ)

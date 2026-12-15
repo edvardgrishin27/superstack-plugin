@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "log.redact-shape-disabled",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "if _SECRET_SHAPE.search(obj):\n            return _redacted_marker(obj, \"форма значения похожа на ключ\")",
+   "replace": "if False:\n            return _redacted_marker(obj, \"форма значения похожа на ключ\")",
+   "why": "распознавание секрета по ФОРМЕ значения выключено — секрет с нейтральным именем поля (не 'token'/'secret'/...) уходит в журнал открытым текстом"
+  },
+  {
+   "id": "log.rotation-disabled",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "def _rotate_if_needed(path: Path) -> None:",
+   "replace": "def _rotate_if_needed(path: Path) -> None:\n    return  # МУТАЦИЯ: ротация выключена",
+   "why": "журнал растёт без предела и однажды забивает диск — бэкап не создаётся, основной файл не срезается"
+  },
+  {
+   "id": "log.disable-flag-ignored",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "    if os.environ.get(\"SUPERSTACK_DISABLE\") == \"1\":\n        return True",
+   "replace": "    if False:\n        return True",
+   "why": "SUPERSTACK_DISABLE=1 перестаёт гасить журнал — событие пишется даже когда система выключена целиком"
+  },
+  {
+   "id": "log.pause-flag-ignored",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "    return host.на_паузе()",
+   "replace": "    return False  # МУТАЦИЯ: пауза больше не гасит журнал",
+   "why": "флаг аварийного тормоза (PAUSE) перестаёт гасить журнал — запись продолжается, пока система на паузе"
+  },
+  {
+   "id": "log.write-failure-crashes-caller",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "    except Exception as e:  # noqa: BLE001 — журнал обязан гаситься целиком, причина неважна\n        _warn_once(e)\n        return False\n",
+   "replace": "    except ZeroDivisionError:\n        return False\n",
+   "why": "отказ записи (нет прав на каталог, диск полон) перестаёт гаситься и вылетает наружу — вызвавший инструмент падает из-за собственного журнала"
+  },
+  {
+   "id": "log.list-loses-parent-key",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "        return [redact(v, _key=_key) for v in obj]",
+   "replace": "        return [redact(v) for v in obj]",
+   "why": "обход списка теряет имя родительского ключа: секрет, опознаваемый по ИМЕНИ поля (нейтральный по форме пароль внутри списка), уходит в журнал открытым текстом"
+  }
+ ]
+}

@@ -122,6 +122,8 @@ EMPTY = {
     # откуда панель берёт, на чём мы остановились. None — язык не называли,
     # и инструменты остаются на русском (tools/lang.py).
     "lang": None,
+    "run_start": None,
+    "unfixed": [],
 }
 
 
@@ -148,6 +150,10 @@ def save(path: Path, data: dict, now: "str | None" = None) -> None:
     """
     from datetime import datetime, timezone
     data["updated"] = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # Ход, заведенный без init (агент сразу записал этап), остался без имени,
+    # и панель вверху писала «без названия». Имя папки проекта честнее пустоты.
+    if not data.get("project") and path.parent.name == ".superstack":
+        data["project"] = path.resolve().parent.parent.name
     atomic_store.записать_json(path, data, indent=1)
 
 
@@ -264,7 +270,8 @@ def _донести_прежние_поля(entry: dict, keep: "dict | None") ->
         # сделала бы передачу невозможной со второго вызова.
         for key in ("goal", "acceptance", "quotes", "spec_sections",
                     "requirements", "zone", "blockedBy", "started", "holdout",
-                    "finished"):
+                    "finished", "handoffs", "concerns", "blockers", "commit",
+                    "commit_note"):
             if key not in entry and key in keep:
                 entry[key] = keep[key]
 
@@ -577,12 +584,9 @@ def _fail(msg: str) -> int:
     return 3
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _flag(argv: list, name: str, default=None):
@@ -676,6 +680,13 @@ def main() -> int:
             if len(rest) < 2:
                 return _fail("нужны имя фазы и держатель хода: "
                              + ", ".join(OWNERS))
+            # Имя этапа — одно из одиннадцати на панели. Свое имя («План
+            # готов») панель не находит в ленте: ни одна станция не горит,
+            # число «этап» пустое, и человек не видит, где работа.
+            from live_panel import PHASES
+            if rest[0] not in PHASES:
+                return _fail(f"нет такого этапа: «{rest[0]}». Этапы: "
+                             + ", ".join(PHASES))
             data = set_phase(data, rest[0], rest[1], _flag(rest, "--detail", ""))
         elif cmd == "stage":
             if len(rest) < 2:

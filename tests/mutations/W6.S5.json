@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "changed.selects-everything",
+   "file": "tools/gauntlet.py",
+   "find": "        if (m[\"file\"] in файлы or где.get(m[\"id\"]) in файлы or файлы_тестов & файлы\n",
+   "replace": "        if (True or где.get(m[\"id\"]) in файлы or файлы_тестов & файлы\n",
+   "why": "push гоняет все поломки, а не правку: минуты CI снова часы, и лимит уходит за неделю"
+  },
+  {
+   "id": "changed.unmapped-test-change-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "                or (not тесты and тесты_изменены)):",
+   "replace": "                or False):",
+   "why": "поломка без записи в карте не гоняется при правке тестов: ослабленный тест проходит push молча"
+  },
+  {
+   "id": "changed.registry-file-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        if (m[\"file\"] in файлы or где.get(m[\"id\"]) in файлы or",
+   "replace": "        if (m[\"file\"] in файлы or",
+   "why": "новая или правленая запись поломки не гоняется на push: её проверят только через неделю"
+  },
+  {
+   "id": "weekly.contradiction-kept",
+   "file": "tools/gauntlet.py",
+   "find": "            \"map_contradicted\": [] if ПО_КАРТЕ else\n",
+   "replace": "            \"map_contradicted\": [] if True else\n",
+   "why": "карта, опровергнутая полным набором, остаётся: push продолжает звать выжившую поломку пойманной"
+  },
+  {
+   "id": "ci.weekly-uses-map",
+   "file": ".github/workflows/gates.yml",
+   "find": "            ${{ github.event_name == 'schedule' && '--no-map' || '' }} \\\n",
+   "replace": "",
+   "why": "недельная перепроверка идёт по той же карте, которую должна проверять: сверять не с чем"
+  },
+  {
+   "id": "ci.push-runs-nothing",
+   "file": ".github/workflows/gates.yml",
+   "find": "    if: (github.event_name == 'push' || github.event_name == 'pull_request') && !(github.event_name == 'push' && github.repository == 'edvardgrishin27/superstack-plugin')\n",
+   "replace": "    if: github.event_name == 'schedule'\n",
+   "why": "на push поломки не гоняются вовсе: красное уезжает до недельного прогона"
+  }
+ ]
+}

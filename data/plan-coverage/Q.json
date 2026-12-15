@@ -1,0 +1,175 @@
+{
+ "mechanisms": [
+  {
+   "id": "Q.delivery-is-a-subset",
+   "layer": "качество",
+   "mechanism": "поставка — подмножество репозитория: мутация на неотгружаемый файл объявляется и считается отдельно как «не проверялась», а не тонет в «все пойманы» и не выглядит протухшим якорем",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "вне_поставки"
+   }
+  },
+  {
+   "id": "Q.merge-reads-declared-out",
+   "layer": "качество",
+   "mechanism": "сведение долей читает объявленные «вне поставки» записи и зеленеет только когда выполнено плюс объявлено равно реестру; недосчёт без объявления остаётся красным",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "объявлено вне поставки"
+   }
+  },
+  {
+   "id": "Q.criterion-has-an-address",
+   "layer": "качество",
+   "mechanism": "критерий приёмки обязан назвать где смотреть и что считать выполненным; безадресный возвращает исполнителю решение, ради которого критерий и заведён",
+   "evidence": {
+    "file": "plugins/superstack/tools/criteria.py",
+    "contains": "ОБЯЗАТЕЛЬНЫЕ = "
+   }
+  },
+  {
+   "id": "Q.address-that-leads-nowhere",
+   "layer": "качество",
+   "mechanism": "путь в адресе критерия обязан существовать: адрес в никуда хуже отсутствующего, он выглядит адресом",
+   "evidence": {
+    "file": "plugins/superstack/tools/criteria.py",
+    "contains": "def похоже_на_путь"
+   }
+  },
+  {
+   "id": "Q.criteria-do-not-bleed",
+   "layer": "качество",
+   "mechanism": "два критерия на один адрес без «мимо» — отказ: один изъян уронит оба, а то, что проверял второй, не проверит никто",
+   "evidence": {
+    "file": "plugins/superstack/tools/criteria.py",
+    "contains": "перетекают друг в друга"
+   }
+  },
+  {
+   "id": "Q.strictness-is-declared",
+   "layer": "качество",
+   "mechanism": "строгость критериев объявляется проектом явно: молчаливое ужесточение сломало бы проект, начатый до проверки, на середине волны",
+   "evidence": {
+    "file": "plugins/superstack/tools/criteria.py",
+    "contains": "def строгие"
+   }
+  },
+  {
+   "id": "Q.criterion-reaches-the-builder",
+   "layer": "качество",
+   "mechanism": "адресный критерий печатается исполнителю по полям, а не объектом, и рядом стоит веление судить по наблюдаемому выводу",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "ПО_НАБЛЮДАЕМОМУ"
+   }
+  },
+  {
+   "id": "Q.gate-names-its-own-release",
+   "layer": "качество",
+   "mechanism": "хук закрытия хода говорит человеку одну фразу, когда отпускает без новой проверки: при повторной остановке и при сбое самого хука; один раз за сеанс, выход 0",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "    if повторный and not сборка:\n        return сказать_один_раз(слово(\"gate_released_no_check\", корень), вход)"
+   }
+  },
+  {
+   "id": "Q.plan-consent-one-rule",
+   "layer": "качество",
+   "mechanism": "согласие «да» на план нужно на любой ступени автономии; ступени 2 и 3 снимают подтверждение шагов и закрытия хода, а не плана (решение владельца 11.11.2026)",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/3-план.md",
+    "contains": "План показывается и ждёт «да» на любой ступени"
+   }
+  },
+  {
+   "id": "Q.first-run-invites-building",
+   "layer": "качество",
+   "mechanism": "хук первого старта зовёт сказать своими словами, что построить, и называет три фразы для дальнейшего; про проверку настроек первым предложением не говорит",
+   "evidence": {
+    "file": "plugins/superstack/hooks/first-run.py",
+    "contains": "что хочешь построить"
+   }
+  },
+  {
+   "id": "Q.python-floor-has-a-job",
+   "layer": "дистрибуция",
+   "mechanism": "заявленная нижняя версия Python (3.8) проверяется отдельным заданием сборки, которое гоняет набор тестов",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "python-version: \"3.8\""
+   }
+  },
+  {
+   "id": "Q.chain-run-walks-the-real-tools",
+   "layer": "качество",
+   "mechanism": "запись проверки лежит под одним именем для писавшего и читающих (автономия, «доказано»); сквозной прогон гоняет настоящие инструменты подряд и роняет набор, если имя разошлось",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "RECORD = \".superstack/verify-last.json\""
+   }
+  },
+  {
+   "id": "Q.wave-acceptance-is-one-line-from-code",
+   "layer": "качество",
+   "mechanism": "приёмка волны решается кодом и выдаётся одной строкой с кодом возврата: зелёный набор, пойманные поломки волны, зелёная быстрая планка и итог полной планки на этом же дереве; слово «принята» без них невозможно",
+   "evidence": {
+    "file": "tools/accept_wave.py",
+    "contains": "def caught_mutations(gate: dict, expected: int)"
+   }
+  },
+  {
+   "id": "Q.chain-covers-run-start-to-ready-word",
+   "layer": "качество",
+   "mechanism": "сквозной прогон волны 2 ведёт настоящие инструменты от точки начала до слова «Готово.» и до слов «Сделано не всё»; запись вердикта приёмки и её чтение воротами G4 держат одно имя поля отпечатка",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_answer.py",
+    "contains": "\"answer_file\": где, \"answer_sha\": mf.sha(файл_ответа),"
+   }
+  },
+  {
+   "id": "Q.chain-result-file-shared-by-writer-and-readers",
+   "layer": "качество",
+   "mechanism": "итог сдачи лежит под одним именем для писавшего его и для читающих (отчёт, «что там», уведомление, хук хода); сквозной прогон роняет набор при расхождении",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "    atomic_store.записать_json(run / derive_phase.ИТОГ, итог, indent=1)"
+   }
+  },
+  {
+   "id": "Q.chain-covers-launch-shots-design",
+   "layer": "качество",
+   "mechanism": "сквозная цепочка волны 3 настоящими инструментами: поднять, снять, измерить отрисованное, дизайн в промпт таска и одной правки, перекраска, отчёт со снимками",
+   "evidence": {
+    "file": "tools/chain_stages/wave3.py",
+    "contains": "def stage_design_reaches_the_builder(c):"
+   }
+  },
+  {
+   "id": "Q.chain-covers-wave-start-to-look-verdict",
+   "layer": "качество",
+   "mechanism": "сквозная цепочка волны 4 настоящими инструментами: одна задача, рантайм, старт волны без следов при отказе, сдача своим прогоном, тема, судья вида",
+   "evidence": {
+    "file": "tools/chain_stages/wave4.py",
+    "contains": "def stage_task_is_handed_over_by_its_own_run(c):"
+   }
+  },
+  {
+   "id": "Q.superiority-is-measured-by-script",
+   "layer": "качество",
+   "mechanism": "превосходство «с продуктом и без» считает скрипт по папкам результата: ложное «готово», открылся ли продукт, цвета вне дизайна, обращения, время; протокол сверяется хешами, публично только две системы",
+   "evidence": {
+    "file": "tools/bench.py",
+    "contains": "def показатели("
+   }
+  },
+  {
+   "id": "Q.chain-covers-said-resume-fix",
+   "layer": "качество",
+   "mechanism": "цепочка волны 5 настоящими инструментами и хуками по hooks.json: починка, журнал реплик, согласие, продолжение, красное по цитате, раунд интервью",
+   "evidence": {
+    "file": "tools/chain_stages/wave5.py",
+    "contains": "def stage_said_journal_outside_and_clean"
+   }
+  }
+ ]
+}

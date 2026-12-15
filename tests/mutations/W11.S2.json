@@ -1,0 +1,81 @@
+{
+ "mutations": [
+  {
+   "id": "w11s2.done-card-repeats-the-call",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('you').hidden = кончено;",
+   "replace": "  $('you').hidden = false;",
+   "why": "у законченного прогона внизу «сейчас от тебя ничего не нужно» спорит с призывом наверху"
+  },
+  {
+   "id": "w11s2.open-without-a-link",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if (need && кончено && W.copy.open_report) {",
+   "replace": "  if (false) {",
+   "why": "«открой продукт по ссылке из отчёта», а ссылки на странице нет"
+  },
+  {
+   "id": "w11s2.coverage-said-twice",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  const спрятать = !!всё && document.documentElement.classList.contains('done');",
+   "replace": "  const спрятать = false;",
+   "why": "одно и то же «9 из 9» трижды подряд внизу ведомости"
+  },
+  {
+   "id": "w11s2.feed-out-of-order",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    .sort((a, b) => (new Date(b.at) - new Date(a.at)) || 0);",
+   "replace": "    ;",
+   "why": "поздняя проверка стоит последней строкой ленты под ранними снимками"
+  },
+  {
+   "id": "w11s2.inferred-under-your-words",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    if (r.inferred && !выведено && W.copy.ledger_inferred) {",
+   "replace": "    if (false) {",
+   "why": "выведенное системой стоит под рубрикой «обещано — твоими словами»"
+  },
+  {
+   "id": "w11s2.total-of-zeros",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('ledgertotal').textContent = rows.length && !хвост && W.copy.ledger_total_clean",
+   "replace": "  $('ledgertotal').textContent = false",
+   "why": "итог готового прогона — строка из четырёх нулей"
+  },
+  {
+   "id": "w11s2.done-tiles-repeat-title",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if (кончено) {\n    $('etarub').textContent = W.copy.n_finished;",
+   "replace": "  if (false) {\n    $('etarub').textContent = W.copy.n_finished;",
+   "why": "плитки готового прогона повторяют заголовок: «ждать 0 мин», «этап 11 из 11»"
+  },
+  {
+   "id": "w11s2.caveats-as-one-sheet",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  items.forEach((it, i) => {",
+   "replace": "  [].forEach((it, i) => {",
+   "why": "оговорки пропадают со страницы"
+  },
+  {
+   "id": "w11s2.narrow-controls-own-row",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  .topright { position: absolute; top: 2.25rem; right: 1.7rem; }",
+   "replace": "",
+   "why": "в узкой панели переключатели языка и темы отдельной строкой отодвигают заголовок"
+  },
+  {
+   "id": "w11s2.narrow-ribbon-overflows",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  .rail > ol.phases li .t { display: none; }",
+   "replace": "",
+   "why": "подпись текущей станции выталкивает будущие станции за край узкой панели"
+  },
+  {
+   "id": "w11s2.long-sayline-five-lines",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  html.done .sayline { font-size: 32px; }",
+   "replace": "  .sayline { font-size: 32px; }",
+   "why": "длинная фраза хода на узком экране растягивается на пять строк"
+  }
+ ]
+}

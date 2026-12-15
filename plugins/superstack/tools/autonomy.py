@@ -264,12 +264,9 @@ def badges(root: Path) -> dict:
     return {"mode": d["mode"], "depth": d["depth"], "level": d["level"]}
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _value_arg(argv: list, flag: str) -> "str | None":
@@ -303,10 +300,11 @@ def _по_словам(root: Path, сказано: str) -> int:
         return 2
     out = ask(root, услышано["mode"], услышано["depth"])
     print(f"РЕЖИМ: {_сказать(out['mode'], out['depth'])}", file=sys.stderr)
-    if out["mode"] == "auto":
-        # Одна фраза человеку в момент, когда он выбрал верхний режим: то,
-        # чего этот выбор НЕ отключает. Сказанное после первого прогона уже
-        # поздно — он к тому времени решил, что проверок не осталось.
+    if out["mode"] == "auto" and not out["missing"]:
+        # Одна фраза человеку в момент, когда верхний режим РЕАЛЬНО включён:
+        # то, чего этот выбор не отключает. При незаслуженной ступени фраза
+        # обещала бы работу, которой не будет: человек слышит ниже, на какой
+        # ступени система работает и чего не хватает.
         print(plain_ru.copy("mode_auto_note"), file=sys.stderr)
     if out["missing"]:
         print(f"СТУПЕНЬ {out['asked']} НЕ ЗАСЛУЖЕНА — работаю на "

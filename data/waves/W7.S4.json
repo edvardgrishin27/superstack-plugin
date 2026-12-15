@@ -1,0 +1,19 @@
+{
+ "W7.S4": {
+  "mutations": [
+   "weight.landing-path-unbounded",
+   "weight.missing-phase-ignored",
+   "measure.instruction-reads-ignored"
+  ],
+  "tests": [
+   "tests/test_landing_path.py",
+   "tests/test_measure_helpers.py"
+  ],
+  "files": [
+   "tools/gauntlet.py",
+   "plugins/superstack/tools/measure_run.py",
+   "plugins/superstack/skills/go/phases/",
+   "DECISIONS.md"
+  ]
+ }
+}

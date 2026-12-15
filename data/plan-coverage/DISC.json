@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "DISC.model-routing",
+   "layer": "дисциплина",
+   "mechanism": "раскладка по тирам: механическое не оплачивается по высшей ставке",
+   "evidence": {
+    "file": "plugins/superstack/rules/discipline.rules.json",
+    "contains": "disc.all-agents-top-tier"
+   }
+  }
+ ]
+}

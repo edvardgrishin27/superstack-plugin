@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "bench.cost-from-our-guess",
+   "file": "tools/bench.py",
+   "find": "            сумма += float(e[\"total_cost_usd\"])",
+   "replace": "            сумма += 1.0",
+   "why": "цена прогона считается нашей прикидкой, а не числом хоста: замер превосходства сравнивает выдумку"
+  },
+  {
+   "id": "bench.red-run-is-working",
+   "file": "tools/bench.py",
+   "find": "    рабочий = v.returncode == 0 and запуск.get(\"value\") in (True, НЕ_ПРИМЕНИМО)",
+   "replace": "    рабочий = True",
+   "why": "красный прогон считается рабочим: цена рабочего прогона занижена теми, что не работают"
+  },
+  {
+   "id": "bench.open-requirements-counted",
+   "file": "tools/bench.py",
+   "find": "    return sum(1 for r in reqs if isinstance(r, dict) and r.get(\"status\") == \"done\")",
+   "replace": "    return len(reqs)",
+   "why": "незакрытые требования делят цену: цена принятого требования занижена"
+  }
+ ]
+}

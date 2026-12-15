@@ -1,0 +1,148 @@
+{
+ "mechanisms": [
+  {
+   "id": "L2.index-limit",
+   "layer": "L2 память",
+   "mechanism": "индекс памяти сверх лимита загрузки обрезается молча — это ловится",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "mem.index-over-limit"
+   }
+  },
+  {
+   "id": "L2.instincts",
+   "layer": "L2 память",
+   "mechanism": "наблюдение за сессиями включено, а не просто установлено",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "mem.instincts-dormant"
+   }
+  },
+  {
+   "id": "L2.promotion-gate",
+   "layer": "L2 память",
+   "mechanism": "планка продвижения в память: пройденная проверка + названный паттерн отказа + отброшенный тупик",
+   "evidence": {
+    "file": "plugins/superstack/tools/learn.py",
+    "contains": "failure_pattern"
+   }
+  },
+  {
+   "id": "L2.provenance",
+   "layer": "L2 память",
+   "mechanism": "у каждого факта источник; факт без источника — слух",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "AMBIGUOUS"
+   }
+  },
+  {
+   "id": "L2.memory-lint",
+   "layer": "L2 память",
+   "mechanism": "линт памяти: индекс, дубли, битые ссылки, факты без источника",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_lint.py",
+    "contains": "def load"
+   }
+  },
+  {
+   "id": "L2.raw-wiki",
+   "layer": "L2 память",
+   "mechanism": "raw/ неизменяемые источники и wiki/ порождаемое: Document против Memory",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_lint.py",
+    "contains": "raw/"
+   }
+  },
+  {
+   "id": "L2.routing",
+   "layer": "L2 память",
+   "mechanism": "знание маршрутизируется в три адресата: память, правила с paths, скилл",
+   "evidence": {
+    "file": "plugins/superstack/tools/learn.py",
+    "contains": "def route"
+   }
+  },
+  {
+   "id": "L2.precompact",
+   "layer": "L2 память",
+   "mechanism": "перед сжатием в журнал пишется путь к журналу хоста; разговор не копируется, прежние копии убираются только после «да» человека",
+   "evidence": {
+    "file": "plugins/superstack/hooks/precompact.py",
+    "contains": "путь_журнала = поле.get(\"transcript_path\", \"\") or \"-\""
+   }
+  },
+  {
+   "id": "L2.memory-file-detect",
+   "layer": "L2 память",
+   "mechanism": "файл памяти выбирается детекцией, существующий бьёт признаки",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "def detect"
+   }
+  },
+  {
+   "id": "L2.memory-markers",
+   "layer": "L2 память",
+   "mechanism": "чужой текст вне маркеров сверяется отпечатком до и после записи",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "def write_block"
+   }
+  },
+  {
+   "id": "L2.memory-documents-what-exists",
+   "layer": "L2 память",
+   "mechanism": "путь, которого нет в репозитории, делает файл памяти красным",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "def check"
+   }
+  },
+  {
+   "id": "L2.distill-by-task",
+   "layer": "L2 память",
+   "mechanism": "чужое знание входит скиллами по ЗАДАЧАМ: документ целиком подтягивается либо всегда, либо никогда",
+   "evidence": {
+    "file": "plugins/superstack/tools/distill.py",
+    "contains": "document-not-a-task"
+   }
+  },
+  {
+   "id": "L2.source-prefix",
+   "layer": "L2 память",
+   "mechanism": "имя дистиллированного скилла несёт префикс источника: без него чужой скилл сталкивается со своим и выигрывает случайный",
+   "evidence": {
+    "file": "plugins/superstack/tools/distill.py",
+    "contains": "no-source-prefix"
+   }
+  },
+  {
+   "id": "L2.provenance-inside",
+   "layer": "L2 память",
+   "mechanism": "происхождение названо внутри скилла: через полгода не отличить выстраданное от переписанного",
+   "evidence": {
+    "file": "plugins/superstack/tools/distill.py",
+    "contains": "no-provenance"
+   }
+  },
+  {
+   "id": "L2.memory-written-atomically",
+   "layer": "L2 память",
+   "mechanism": "Память проекта собирается и сверяется по отпечатку внешнего текста до записи и кладётся атомарной заменой; не сошлось или тело несёт текст маркера — файл побайтно прежний",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "atomic_store.записать(path, new"
+   }
+  },
+  {
+   "id": "L2.memory-init-refuses-an-occupied-block",
+   "layer": "L2 память",
+   "mechanism": "Повторное заведение памяти при существующем нашем блоке отвечает кодом 4 и ничего не трогает; с --fresh прежний файл сперва ложится копией рядом",
+   "evidence": {
+    "file": "plugins/superstack/tools/memory_file.py",
+    "contains": "ЗАНЯТО = 4"
+   }
+  }
+ ]
+}

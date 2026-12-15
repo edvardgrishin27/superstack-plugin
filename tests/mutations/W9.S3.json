@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "w9s3.skills-keep-claude-root",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "    return текст.replace(\"${CLAUDE_PLUGIN_ROOT}\", путь).replace(\"$CLAUDE_PLUGIN_ROOT\", путь)",
+   "replace": "    return текст",
+   "why": "команды навыков на Antigravity ищут инструменты по переменной, которой там нет"
+  },
+  {
+   "id": "w9s3.tools-without-host",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "lambda m: f'{хост}python3 \"{путь}/'",
+   "replace": "lambda m: f'python3 \"{путь}/'",
+   "why": "инструменты на Antigravity думают, что работают в Claude Code, и пишут не в тот каталог"
+  },
+  {
+   "id": "w9s3.claude-model-in-helper",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "            \"model: inherit\\n\"",
+   "replace": "            f\"model: {поля.get('model', 'inherit')}\\n\"",
+   "why": "помощник с моделью Claude (sonnet) не проходит схему Antigravity"
+  },
+  {
+   "id": "w9s3.hand-edit-unseen",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "            итог.extend(f\"{путь}{f}\" for f in сравнение.left_only + сравнение.right_only\n                        + сравнение.diff_files)",
+   "replace": "            итог.extend(f\"{путь}{f}\" for f in сравнение.left_only + сравнение.right_only)",
+   "why": "пакет, поправленный руками, считается совпавшим с исходником"
+  },
+  {
+   "id": "w9s3.build-over-source",
+   "file": "plugins/superstack/tools/agy_package.py",
+   "find": "    return куда == исходник or куда in исходник.parents or исходник in куда.parents",
+   "replace": "    return False",
+   "why": "сборка поверх исходника стирает сам плагин"
+  }
+ ]
+}

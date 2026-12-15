@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w12s5.ease-in-allowed",
+   "file": "plugins/superstack/data/craft-rules.json",
+   "find": "Кривая ease-out, например cubic-bezier(0.23, 1, 0.32, 1), никогда ease-in.",
+   "replace": "Кривая любая.",
+   "why": "строитель берет ease-in, и меню кажется медленным"
+  },
+  {
+   "id": "w12s5.hover-sticks",
+   "file": "plugins/superstack/data/craft-rules.json",
+   "find": "Hover только внутри @media (hover: hover) and (pointer: fine), иначе на телефоне залипает.",
+   "replace": "Hover как удобно.",
+   "why": "hover залипает на телефоне после касания"
+  },
+  {
+   "id": "w12s5.reduced-motion-zero",
+   "file": "plugins/superstack/data/craft-rules.json",
+   "find": "При prefers-reduced-motion мягче, но не ноль: прозрачность остается, движение уходит.",
+   "replace": "При prefers-reduced-motion все выключается.",
+   "why": "человек, попросивший меньше движения, теряет и плавное появление"
+  },
+  {
+   "id": "w12s5.theme-by-category",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "Тема — из сцены (кто, где, какой свет),\nа не из категории.",
+   "replace": "Тема по категории.",
+   "why": "темная тема выбрана по категории «технологичное», а не по тому, где и когда смотрят"
+  }
+ ]
+}

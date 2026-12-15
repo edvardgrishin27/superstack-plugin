@@ -1,0 +1,67 @@
+{
+ "mutations": [
+  {
+   "id": "close.drops-g4-from-reasons",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "    for g in ворота[\"gates\"]:",
+   "replace": "    for g in [x for x in ворота[\"gates\"] if x[\"gate\"] != \"G4\"]:",
+   "why": "красные ворота приёмки G4 выпадают из причин отказа: прогон, где судья сказал «нет», сдаётся по остальным проверкам"
+  },
+  {
+   "id": "report.done-from-task-status",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        \"принято\": принятое(reqs, blind),",
+   "replace": "        \"принято\": [t[\"name\"] for t in tasks if t.get(\"status\") == PROVEN],",
+   "why": "раздел «Что принято приёмкой» строится из отметок частей работы, а не из вердикта судьи: доказанное машиной выдаётся за принятое человеком"
+  },
+  {
+   "id": "close.result-not-written",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "    atomic_store.записать_json(run / derive_phase.ИТОГ, итог, indent=1)",
+   "replace": "    pass",
+   "why": "сдача не оставляет файла итога: отчёт и уведомление не знают вердикта, этап «Отчёт» не наступает"
+  },
+  {
+   "id": "close.reruns-verify-in-bar",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "        if g.get(\"builtin\") == \"verify\":",
+   "replace": "        if False:",
+   "why": "планка проекта гоняет проверку второй раз вместо результата сдачи: набор тестов идёт дважды, и два ответа могут разойтись"
+  },
+  {
+   "id": "close.counts-only-done-rows",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "        if r[\"status\"] in НЕ_КОНЕЦ:",
+   "replace": "        if False:",
+   "why": "конечный статус проверяется только у готовых строк: требования в работе (open, in-spec, in-ticket) проходят сдачу молча"
+  },
+  {
+   "id": "notify.from-result-ignores-verdict",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "    текст = \"\\n\".join(итог.get(\"notice\") or [])",
+   "replace": "    текст = языки.t(\"close_head_ready\", языки.read(root))",
+   "why": "уведомление говорит «готово» при любом вердикте: в мессенджер уходит не то, что решила сдача"
+  },
+  {
+   "id": "report.starts-ready-without-result",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        return языки.t(\"report_not_closed\", я)",
+   "replace": "        return языки.t(\"close_head_ready\", я)",
+   "why": "отчёт без сдачи начинается словом «Готово.»: слово уходит человеку мимо проверок"
+  },
+  {
+   "id": "close.implied-row-demands-verdict",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "        if r.get(\"kind\") not in gates.СУДИМЫЕ:",
+   "replace": "        if False:",
+   "why": "у подразумеваемого, добавок и находок сборки снова требуется вердикт судьи, которого он не выносил: зелёный прогон не сдаётся, пока вердикт не впишет автор"
+  },
+  {
+   "id": "close.stale-result-in-force",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "    if изменено is not None and сдано < изменено:",
+   "replace": "    if False:",
+   "why": "итог сдачи действует и после новой работы: этап «Отчёт» и слово вердикта держатся над изменённым проектом"
+  }
+ ]
+}

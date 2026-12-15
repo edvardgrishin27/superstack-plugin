@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "task_return.handoff-counts-as-done",
+   "file": "plugins/superstack/tools/task_return.py",
+   "find": "СДАЮТ = (contract.DONE, contract.CONCERNS)",
+   "replace": "СДАЮТ = (contract.DONE, contract.CONCERNS, contract.HANDOFF)",
+   "why": "передача работы считается сданной задачей: незаконченное получает «доказано», а продолжать никто не будет"
+  },
+  {
+   "id": "task_return.stub-marker-not-searched",
+   "file": "plugins/superstack/tools/task_statuses.py",
+   "find": "            i = строка.find(page_check.PLACEHOLDER)",
+   "replace": "            i = -1",
+   "why": "заглушки в файлах задачи не ищутся: цена «[ВПИШИ:…]» в боте уезжает к людям, а отчёт молчит"
+  },
+  {
+   "id": "task_return.handoff-counter-not-stored",
+   "file": "plugins/superstack/tools/state_fields.py",
+   "find": "        задача[\"handoffs\"] = int(задача.get(\"handoffs\") or 0) + 1",
+   "replace": "        pass",
+   "why": "счётчик передач не хранится: потолок передач не срабатывает, и неверно нарезанная задача передаётся без конца"
+  },
+  {
+   "id": "task_return.needs-context-stays-running",
+   "file": "plugins/superstack/tools/task_statuses.py",
+   "find": "                        task.get(\"name\") or tid, \"--status\", progress.WAITING],",
+   "replace": "                        task.get(\"name\") or tid, \"--status\", progress.RUNNING],",
+   "why": "«нужен контекст» оставляет задачу в работе: она висит, пока никто не вернёт её в план"
+  },
+  {
+   "id": "task_return.blocked-package-not-granted",
+   "file": "plugins/superstack/tools/task_statuses.py",
+   "find": "    if названные:",
+   "replace": "    if False:",
+   "why": "отказ по пакету из спеки не превращается в дозапрос: первая задача снова упирается в пакет, который ей разрешено поставить"
+  },
+  {
+   "id": "task_return.placeholder-vs-done-ignored",
+   "file": "plugins/superstack/tools/task_statuses.py",
+   "find": "    плохо = [rid for rid in ids if (mf.find(data, rid) or {}).get(\"status\") == mf.DONE]",
+   "replace": "    плохо = []",
+   "why": "заглушка при «сделано» в манифесте проходит: человек видит готовым то, что строитель сам назвал заглушкой"
+  },
+  {
+   "id": "report.concerns-hidden",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "            for t in d[\"проверено\"] + d[\"со_слов\"] + d[\"не_закрыто\"] if t.get(\"concerns\")]",
+   "replace": "            for t in [] if t.get(\"concerns\")]",
+   "why": "оговорки строителя не доходят до отчёта: «сделано с оговоркой» выглядит как «сделано»"
+  },
+  {
+   "id": "handoff.repair-without-reason",
+   "file": "plugins/superstack/tools/handoff_repair.py",
+   "find": "    if not причина.strip():",
+   "replace": "    if False:",
+   "why": "ремонт собирается без причины: «почини, чтобы проходило» уходит строителю, и он подгоняет тест"
+  }
+ ]
+}

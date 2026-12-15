@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "holdout.leak-check-disabled",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    leaked = holdout_leak(task, prompt)",
+   "replace": "    leaked = []",
+   "why": "скрытые проверки перестают сверяться с готовым промптом — поле остаётся «скрытым» по названию и уезжает исполнителю, а прогон при этом зелёный: проверка превращается в подсказку молча"
+  },
+  {
+   "id": "holdout.lost-on-rewrite",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "                    \"requirements\", \"zone\", \"blockedBy\", \"started\", \"holdout\",",
+   "replace": "                    \"requirements\", \"zone\", \"blockedBy\", \"started\"):",
+   "why": "перезапись таска теряет скрытые проверки — статус меняют чаще, чем проверки, и их пропажа выглядит как «их и не заводили»"
+  },
+  {
+   "id": "holdout.leak-is-not-a-failure",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        print(json.dumps({\"task\": task[\"id\"], \"status\": \"fail\",\n                          \"holdout_leaked\": leaked}, ensure_ascii=False, indent=1))\n        return 1",
+   "replace": "        print(json.dumps({\"task\": task[\"id\"], \"status\": \"fail\",\n                          \"holdout_leaked\": leaked}, ensure_ascii=False, indent=1))\n        return 0",
+   "why": "протёкшая скрытая проверка возвращает ноль — таск уходит исполнителю вместе с подсказкой, и приёмка потом подтвердит ровно то, что он оптимизировал"
+  }
+ ]
+}

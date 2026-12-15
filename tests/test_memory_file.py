@@ -283,5 +283,56 @@ class TestMemoryIsNeverLeftHalfWritten(Base):
         self.assertEqual([c.read_bytes() for c in копии], [было])
 
 
+class VerifiedCommandsTest(unittest.TestCase):
+    """Команда в памяти проверена живым запуском, а не словом помощника."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / ".claude").mkdir()
+        self.assertEqual(self._cli("init", str(self.root), "--project", "П",
+                                   "--about", "салон записи на стрижку").returncode, 0)
+
+    def _cli(self, *args):
+        import os
+        import subprocess
+        import sys
+        return subprocess.run([sys.executable, str(MF), *args],
+                              capture_output=True, text=True,
+                              env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
+
+    def _записать(self, команда: str) -> None:
+        r = self._cli("set", str(self.root), "--section", "Команды",
+                      "--body", f"`{команда}`")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_command_without_a_live_run_is_red(self):
+        import sys
+        команда = f"{sys.executable} -c 'import sys; sys.exit(0)'"
+        self._записать(команда)
+        r = self._cli("check", str(self.root))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("не проверена", r.stderr)
+
+    def test_run_marks_the_command_and_check_turns_green(self):
+        import sys
+        команда = f"{sys.executable} -c 'import sys; sys.exit(0)'"
+        self._записать(команда)
+        r = self._cli("run", str(self.root), "--cmd", команда, "--timeout", "60")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self._cli("check", str(self.root))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_failing_command_stays_red_after_run(self):
+        import sys
+        команда = f"{sys.executable} -c 'import sys; sys.exit(1)'"
+        self._записать(команда)
+        r = self._cli("run", str(self.root), "--cmd", команда, "--timeout", "60")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        r = self._cli("check", str(self.root))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

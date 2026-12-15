@@ -1,0 +1,18 @@
+{
+ "W10.S4": {
+  "mutations": [
+   "w10s4.ribbon-dot-glued",
+   "w10s4.now-station-jumps",
+   "w10s4.run-without-name",
+   "w10s4.numbers-indented"
+  ],
+  "tests": [
+   "tests/test_panel_markup.py",
+   "tests/test_progress.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/tools/progress.py"
+  ]
+ }
+}

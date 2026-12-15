@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "page_check.reads-only-the-old-globs",
+   "file": "plugins/superstack/tools/page_check.py",
+   "find": "            if n.endswith(INTERFACE_EXTENSIONS) or (",
+   "replace": "            if (here == root / \"src\" and n.endswith((\".ts\", \".tsx\", \".js\"))) or (",
+   "why": "проект на .vue, .jsx или во вложенных страницах получает «страницу можно показывать» при полном наборе заглушек"
+  },
+  {
+   "id": "page_check.unread-counts-as-green",
+   "file": "plugins/superstack/tools/page_check.py",
+   "find": "    if unread and not caркас:",
+   "replace": "    if False and unread and not caркас:",
+   "why": "страница, которую инструмент не смог прочитать, объявляется годной к показу"
+  }
+ ]
+}

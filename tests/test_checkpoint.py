@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import at  # noqa: E402
+import run_start_kit as kit  # noqa: E402
 
 ИНСТРУМЕНТ = at("tools", "checkpoint.py")
 
@@ -118,6 +119,75 @@ class Снимки(unittest.TestCase):
         self.assertIn("возвращать некуда", v["линия"])
         self.assertEqual(self._этапы(), до,
                          "отказ оставил в истории лишние снимки")
+
+
+class ТочкаНачалаПрогона(unittest.TestCase):
+    """Точка, от которой приёмка и покрытие считают работу прогона.
+
+    Дефект: к фазе приёмки почти вся работа уже лежала в последнем снимке, а
+    разница собиралась от него. Судья видел хвост работы и не знал об этом.
+    Точку начала не писал никто — в существующей папке заведение «ничего не
+    меняло» и sha не возвращало.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.папка = kit.папка_продукта(self.tmp.name)
+        kit.новое_хранилище(self.папка)
+
+    def test_пустая_папка_начинается_с_пустого_дерева(self):
+        код, v, err = kit.начать(self.папка)
+        self.assertEqual(код, 0, err)
+        т = kit.точка(self.папка)
+        self.assertEqual(т["sha"], kit.ПУСТОЕ_ДЕРЕВО, т)
+        self.assertEqual(т["kind"], "empty-tree")
+        self.assertTrue(т["at"])
+
+    def test_чужие_правки_снимаются_до_точки_и_в_пакет_не_попадают(self):
+        kit.коммит(self.папка, "старое.py", "print(1)\n", "работа человека")
+        kit.записать(self.папка, "старое.py", "print(1)\nprint(2)\n")
+        kit.записать(self.папка, "черновик человека.txt", "его заметки\n")
+
+        код, v, err = kit.начать(self.папка)
+        self.assertEqual(код, 0, err)
+        т = kit.точка(self.папка)
+        self.assertEqual(т["kind"], "snapshot", т)
+        self.assertEqual(т["sha"], kit.git(self.папка, "rev-parse", "HEAD"),
+                         "точка не равна снимку чужих правок")
+
+        kit.коммит(self.папка, "код.py", "def вход(): pass\n", "таск 1")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, err)
+        self.assertEqual(v["shown_files"], ["код.py"],
+                         "несохранённая работа человека ушла судье как "
+                         "работа прогона")
+
+    def test_повторный_вызов_точку_не_меняет_а_fresh_меняет(self):
+        kit.коммит(self.папка, "а.py", "x = 1\n", "было")
+        self.assertEqual(kit.начать(self.папка)[0], 0)
+        первая = kit.точка(self.папка)
+
+        kit.коммит(self.папка, "б.py", "y = 2\n", "таск 1")
+        код, v, err = kit.начать(self.папка)
+        self.assertEqual(код, 0, err)
+        self.assertEqual(kit.точка(self.папка)["sha"], первая["sha"],
+                         "продолжение прогона сдвинуло точку начала: приёмка "
+                         "увидела бы только хвост")
+        self.assertFalse(v["записана"])
+
+        код, v, err = kit.начать(self.папка, "--fresh")
+        self.assertEqual(код, 0, err)
+        новая = kit.точка(self.папка)["sha"]
+        self.assertNotEqual(новая, первая["sha"], "--fresh точку не сменил")
+        self.assertEqual(новая, kit.git(self.папка, "rev-parse", "HEAD"))
+
+    def test_папка_без_снимков_точки_не_получает(self):
+        голая = Path(self.tmp.name) / "голая"
+        голая.mkdir()
+        код, v, err = kit.начать(голая)
+        self.assertEqual(код, 1, err)
+        self.assertIsNone(kit.точка(голая))
 
 
 if __name__ == "__main__":

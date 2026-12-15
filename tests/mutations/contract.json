@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "contract.done-over-red-tests-passes",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "    if st in (DONE, CONCERNS):\n        if red_n > 0:",
+   "replace": "    if st in (DONE, CONCERNS):\n        if False:",
+   "why": "«DONE» при красных тестах в том же блоке перестаёт быть противоречием — исполнитель честно печатает и «сделано», и число упавших, а глазами видно слово; красное уезжает в коммит с пометкой «готово» и находится через восемь тасков"
+  },
+  {
+   "id": "contract.red-detected-by-word-not-number",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "_RED = re.compile(r\"\\b(\\d+)\\s*(failed|failing|упал\\w*|провал\\w*)\\b\"",
+   "replace": "_RED = re.compile(r\"\\b(failed|failing|упал\\w*|провал\\w*)\\b\"",
+   "why": "красное ищется по слову, а не по числу: «0 failed» на каждом зелёном прогоне даёт ложное нарушение, и проверку снимут на второй день"
+  },
+  {
+   "id": "contract.missing-block-reads-as-clean",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "    if \"STATUS\" not in f:",
+   "replace": "    if False:",
+   "why": "ответ без блока контракта перестаёт отличаться от годного — таск объявляется законченным, хотя обновить состояние и передать что-либо следующему нечем"
+  },
+  {
+   "id": "contract.essay-allowed",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "    if n > MAX_LINES:",
+   "replace": "    if False:",
+   "why": "контракт на сто строк проходит — восемь таких стоят оркестратору того же, что восемь диффов, только приезжают через другую дверь"
+  },
+  {
+   "id": "contract.block-length-counts-the-reasoning",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "    return 0 if start is None else len([l for l in lines[start:] if l.strip()])",
+   "replace": "    return len([l for l in lines if l.strip()])",
+   "why": "длина меряется от начала ответа, а не блока — исполнителя наказывают за рассуждения по дороге, то есть требуют молчаливого; годные контракты начнут краснеть"
+  },
+  {
+   "id": "contract.red-work-may-be-handed-on",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "        if red_n > 0:\n            broken.append(\n                f\"передача работы при красных тестах",
+   "replace": "        if False:\n            broken.append(\n                f\"передача работы при красных тестах",
+   "why": "красный прогон уезжает в чужой контекст: принимающий тратит своё место на разбор поломки, которой не делал, и не знает, чинил ли её кто-то до него"
+  },
+  {
+   "id": "contract.handoffs-without-a-ceiling",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "        if handoffs >= MAX_HANDOFFS:",
+   "replace": "        if False:",
+   "why": "часть можно передавать бесконечно: неверная нарезка перестаёт быть заметной и оплачивается новым контекстом каждый раз, вместо того чтобы чиниться в плане"
+  },
+  {
+   "id": "contract.handoff-need-not-say-where-it-stopped",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "        if not f.get(\"HANDOFF\", \"\").strip() and not f.get(\"CONCERNS\", \"\").strip():",
+   "replace": "        if False:",
+   "why": "передача приходит без «на чём остановился»: принимающий восстанавливает замысел по коду и платит второй раз за то, что передающий уже знал"
+  },
+  {
+   "id": "contract.crashes-on-an-exit-code",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "        число = next((g for g in red.groups() if g and g.isdigit()), \"0\")\n        red_n = int(число)",
+   "replace": "        red_n = int(red.group(1))",
+   "why": "разбор падает с трассировкой на честном возврате, где написано «exit 1»: инструмент, падающий вместо вердикта, хуже строгого — он не судит вовсе, и работа встаёт без объяснения"
+  },
+  {
+   "id": "contract.expected-failure-covers-everything",
+   "file": "plugins/superstack/tools/contract.py",
+   "find": "        хвост = tests[red.end():red.end() + 60]",
+   "replace": "        хвост = tests",
+   "why": "одна пометка «ожидаемый отказ» оправдывает все провалы блока разом — самый дешёвый способ провести красное как зелёное, и он выглядит честной строкой"
+  }
+ ]
+}

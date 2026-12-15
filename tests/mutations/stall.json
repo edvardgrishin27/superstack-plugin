@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "stall.loop-fires-on-first-failure",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "ПЕТЛЯ = 3",
+   "replace": "ПЕТЛЯ = 1",
+   "why": "петлёй объявляется первое же падение — инструмент начинает рвать нормальную отладку, и его выключат целиком вместе с настоящими находками"
+  },
+  {
+   "id": "stall.blind-run-passes",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    if всего >= ВСЛЕПУЮ_ПОСЛЕ and not проверок:",
+   "replace": "    if False:",
+   "why": "работа вслепую перестаёт замечаться: десятки шагов без единого запуска проверок доигрываются до конца и оплачиваются полностью"
+  },
+  {
+   "id": "stall.readonly-called-talking",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    if холостых >= ХОЛОСТЫХ:",
+   "replace": "    if холостых >= 0:",
+   "why": "разговором объявляется любой прогон — возвращается ровно тот ложный признак, который валил живой read-only прогон и был из-за этого переформулирован"
+  },
+  {
+   "id": "stall.nothing-to-judge-is-green",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    if len(ш) < МИНИМУМ_ШАГОВ:\n        return {\"код\": 2, \"причины\": [], \"шагов\": len(ш), \"проверок\": 0,",
+   "replace": "    if len(ш) < МИНИМУМ_ШАГОВ:\n        return {\"код\": 0, \"причины\": [], \"шагов\": len(ш), \"проверок\": 0,",
+   "why": "прогон, о котором нечего сказать, объявляется идущим: два шага в журнале читаются как здоровая работа, и «судить рано» перестаёт отличаться от «идёт»"
+  },
+  {
+   "id": "stall.unclosed-error-ignored",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    if первое is not None and not any(ш[\"упал\"] is False for ш in хвост[первое:]):",
+   "replace": "    if False:",
+   "why": "хвост журнала в незакрытых ошибках перестаёт быть признаком — прогон, который уже сломался, доигрывает до конца"
+  },
+  {
+   "id": "stall.error-guessed-from-text",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "                    шаг[\"упал\"] = bool(блок.get(\"is_error\"))",
+   "replace": "                    шаг[\"упал\"] = \"error\" in json.dumps(блок, ensure_ascii=False).lower()",
+   "why": "падение начинает угадываться по слову в выводе вместо поля записи — каждый тест, печатающий слово «error» в своём отчёте, считается упавшим"
+  },
+  {
+   "id": "stall.wave-aggregate-ignores-stuck",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    if 1 in коды:\n        return 1",
+   "replace": "    if False:\n        return 1",
+   "why": "застрявший перестаёт перевешивать идущих в общем вердикте волны — «застрял один из пяти» читается как «всё идёт», и обречённый прогон доигрывает час"
+  },
+  {
+   "id": "stall.all-journals-collapses-to-freshest-again",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "        свежайший = max(свои, key=lambda p: p.stat().st_mtime)\n        return sorted(свежайший.parent.glob(\"agent-*.jsonl\"), key=lambda p: p.name)",
+   "replace": "        свежайший = max(свои, key=lambda p: p.stat().st_mtime)\n        return [свежайший]",
+   "why": "волна снова судится по одному самому свежему журналу: застрявший может быть не тем, чей журнал свежее, и о нём не скажет никто"
+  },
+  {
+   "id": "stall.wave-blind-to-the-session-above",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "    p = проект.resolve()\n    дом = Path.home().resolve()",
+   "replace": "    return [каталог_журналов(проект)]\n    p = проект.resolve()\n    дом = Path.home().resolve()",
+   "why": "журналы волны снова ищутся только по имени самой папки проекта: сессия, открытая этажом выше, невидима, и сторож всю ночь показывает «агентов волны: 0» при полусотне журналов через папку"
+  },
+  {
+   "id": "stall.a-neighbours-journal-counts-as-ours",
+   "file": "plugins/superstack/tools/stall.py",
+   "find": "            свои.extend(f for f in корень.glob(\"*/subagents/agent-*.jsonl\")\n                        if наш_журнал(f, проект))",
+   "replace": "            свои.extend(корень.glob(\"*/subagents/agent-*.jsonl\"))",
+   "why": "журналы соседнего проекта из той же родительской папки снова считаются своими: сторож судит чужую петлю как нашу, а наше молчание маскируется чужим движением"
+  }
+ ]
+}

@@ -45,19 +45,12 @@ PAUSED_CODE = 10
 #: Где эта фраза печатается человеку. pause.py — источник, остальные
 #: одиннадцать держат копию строки: импортировать соседа умеют не все
 #: инструменты, поэтому единство совета держит этот тест, а не импорт.
+#: После W8.S2 проверка паузы живет одной копией в host.py, и совет о снятии
+#: печатает только она; pause.py и fix.py говорят его своими словами рядом.
 МЕСТА_ПОДСКАЗКИ = (
     ("tools", "pause.py"),
     ("tools", "fix.py"),
-    ("tools", "apply.py"),
-    ("tools", "adjudicate.py"),
-    ("tools", "baseline.py"),
-    ("tools", "doctor.py"),
-    ("tools", "learn.py"),
-    ("tools", "memory_lint.py"),
-    ("tools", "render.py"),
-    ("tools", "skill_test.py"),
-    ("tools", "verify.py"),
-    ("tools", "probe", "collect.py"),
+    ("tools", "host.py"),
 )
 
 

@@ -22,6 +22,11 @@
   · граница: строку НЕ `done` приёмка оценивать не обязана;
   · обратный контроль: полная и правильная приёмка остаётся зелёной.
 
+Приёмку здесь задают словарём, а ворота ручную запись больше не принимают:
+словарь, который выражается ответом судьи, проходит через настоящий разбор
+ответа (`заверить`). Неправильные словари остаются как есть — их ловит
+проверка формы раньше проверки происхождения.
+
 Тест самодостаточен: только стандартная библиотека и сам инструмент.
 """
 from __future__ import annotations
@@ -42,6 +47,10 @@ _спек = importlib.util.spec_from_file_location("ss_gates_completeness", ГЕ
 gt = importlib.util.module_from_spec(_спек)
 _спек.loader.exec_module(gt)
 mf = gt.mf
+ОТВЕТЫ = РЕПО / "plugins" / "superstack" / "tools" / "blind_answer.py"
+_спек_о = importlib.util.spec_from_file_location("ss_blind_answer_compl", ОТВЕТЫ)
+ответы = importlib.util.module_from_spec(_спек_о)
+_спек_о.loader.exec_module(ответы)
 
 БРИФ = "принимает заявки на ремонт техники и складывает их в Google-таблицу\n"
 ЦИТАТЫ = ("принимает заявки на ремонт техники", "складывает их в Google-таблицу")
@@ -66,12 +75,33 @@ class Приёмка(unittest.TestCase):
                 {"id": f"R0{i}", "kind": mf.EXPLICIT, "quote": цитата,
                  "status": статус, "basis": "", "parent": "", "where": "",
                  "said": ""})
+        if "blind" in ещё:
+            ещё = {**ещё, "blind": self.заверить(ещё["blind"])}
         d.update(ещё)
         return d
 
+    def заверить(self, blind):
+        """Вердикты словаря — ответом судьи по номерам, запись — разбором."""
+        строки = blind.get("checked") if isinstance(blind, dict) else None
+        if not isinstance(строки, list) or not строки or not all(
+                isinstance(c, dict) and c.get("id")
+                and c.get("verdict") in ответы.ВЕРДИКТЫ for c in строки):
+            return blind
+        if len({c["id"] for c in строки}) != len(строки):
+            return blind
+        ключ = {n: c["id"] for n, c in enumerate(строки, 1)}
+        текст = "то самое\n" + "".join(
+            f"№{n} — {c['verdict']}\nдоказательство: видел\n"
+            for n, c in enumerate(строки, 1))
+        файл = self.корень / "blind-answer.txt"
+        файл.write_text(текст, encoding="utf-8")
+        return {**blind, **ответы.запись(текст, ключ, "", файл.resolve(), None)}
+
     def стройка(self) -> Path:
         p = self.корень / "progress.json"
-        p.write_text(json.dumps({"schema": "superstack.progress.v1", "waves": {
+        # has_ui: с волны 3 G2 требует записанного признака интерфейса.
+        p.write_text(json.dumps({"schema": "superstack.progress.v1", "has_ui": False,
+                                 "waves": {
             "1": [{"id": "01", "name": "всё", "status": "waiting",
                    "requirements": ["R01", "R02"]}]}}), encoding="utf-8")
         return p

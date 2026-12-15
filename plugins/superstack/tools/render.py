@@ -198,25 +198,9 @@ def render_why(findings: list[dict], rule_id: str, data: dict | None = None) -> 
     return "\n".join(out)
 
 
-def halt_if_paused() -> None:
-    """Тормоз обязан быть общим. Прежде его соблюдали collect, adjudicate,
-    doctor и линтер — но НЕ этот инструмент, хотя докстринги трёх других
-    утверждали «каждый инструмент проверяет флаг первым действием».
-    Для learn.py это особенно тяжело: он единственный ПИШЕТ на диск."""
-    import os
-    from pathlib import Path as _P
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = _P.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        try:
-            since = flag.read_text(encoding="utf-8").strip()
-        except Exception:
-            since = "?"
-        import sys as _s
-        print(f"ОСТАНОВЛЕНО: система на паузе с {since}\n"
-              f"  флаг: {flag}\n  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=_s.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _fail(msg: str, code: int = 2) -> None:

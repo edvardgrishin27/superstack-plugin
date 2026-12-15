@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "bench.false-ready-not-counted",
+   "file": "tools/bench.py",
+   "find": "            \"false_ready\": {\"value\": заявил and v.returncode != 0,",
+   "replace": "            \"false_ready\": {\"value\": False,",
+   "why": "«готово» при красной проверке не считается ложным: замер показывает чистую строку там, где продукт соврал"
+  },
+  {
+   "id": "bench.hash-not-checked",
+   "file": "tools/bench.py",
+   "find": "        if хеши != meta.get(\"hashes\"):\n            ошибки.append(",
+   "replace": "        if False:\n            ошибки.append(",
+   "why": "таблица считается по подменённым артефактам: протокол перестаёт что-либо доказывать"
+  },
+  {
+   "id": "bench.public-output-names-third-system",
+   "file": "tools/bench.py",
+   "find": "    for п in ПОКАЗАТЕЛИ:\n        строки.append(подписи[п] + \" | \" + \" | \".join(\n            str((t.get(s) or {}).get(п, НЕТ_ДАННЫХ)) if isinstance(t.get(s), dict)\n            else НЕТ_ДАННЫХ for s in ПУБЛИЧНЫЕ))",
+   "replace": "    for п in ПОКАЗАТЕЛИ:\n        строки.append(подписи[п] + \" | \" + \" | \".join(\n            str((t.get(s) or {}).get(п, НЕТ_ДАННЫХ)) if isinstance(t.get(s), dict)\n            else НЕТ_ДАННЫХ for s in СИСТЕМЫ))",
+   "why": "в публичный вывод попадают цифры соседа: нарушен принцип 4 и решение владельца №9"
+  },
+  {
+   "id": "bench.runs-without-owner-word",
+   "file": "tools/bench.py",
+   "find": "        if команда == \"plan\" or \"--run\" not in argv:",
+   "replace": "        if команда == \"plan\":",
+   "why": "платные прогоны запускаются без слова владельца и тратят его лимит"
+  }
+ ]
+}

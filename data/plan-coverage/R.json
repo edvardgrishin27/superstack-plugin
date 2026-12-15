@@ -1,0 +1,157 @@
+{
+ "mechanisms": [
+  {
+   "id": "R.stall-is-detected-by-code",
+   "layer": "прогон",
+   "mechanism": "признаки застревания читаются из журнала механически — петля, работа вслепую, незакрытая ошибка, разговор — без модели и без токенов",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def разобрать"
+   }
+  },
+  {
+   "id": "R.loop-needs-repetition",
+   "layer": "прогон",
+   "mechanism": "петлёй считается третье подряд падение одной и той же команды: вторая попытка — норма отладки, и валить на ней значит мешать работе",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "ПЕТЛЯ = 3"
+   }
+  },
+  {
+   "id": "R.readonly-work-is-work",
+   "layer": "прогон",
+   "mechanism": "разговором считаются ходы без единого вызова инструмента, а не работа без правок: прогон, который читает и проверяет, работает",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def холостые_ходы"
+   }
+  },
+  {
+   "id": "R.too-early-to-judge",
+   "layer": "прогон",
+   "mechanism": "мало шагов или нет журнала — код 2 «судить нечем», отдельно от «идёт»",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "МИНИМУМ_ШАГОВ"
+   }
+  },
+  {
+   "id": "R.movement-is-not-correctness",
+   "layer": "прогон",
+   "mechanism": "зелёный отказ от вмешательства всегда называет, чего не знает: видно движение, а не верность направления",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "ЧЕГО_НЕ_ЗНАЕМ"
+   }
+  },
+  {
+   "id": "R.wave-code-is-the-worst-not-the-average",
+   "layer": "прогон",
+   "mechanism": "общий вердикт волны берётся по худшему: застрявший не тонет среди идущих, а тот, о ком судить рано, не мешает остальным быть засчитанными",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def агрегировать"
+   }
+  },
+  {
+   "id": "R.watchdog-sees-the-session-above",
+   "layer": "прогон",
+   "mechanism": "журналы волны ищутся по папке проекта И ЕЁ ПРЕДКАМ: сессия, открытая этажом выше, кладёт их под именем той папки, и поиск ровно по имени проекта находил ноль при полусотне журналов, лежащих через папку",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def каталоги_журналов"
+   }
+  },
+  {
+   "id": "R.watchdog-does-not-touch-the-tree",
+   "layer": "прогон",
+   "mechanism": "файлы сторожа живут вне дерева проекта: он переписывает их каждые полторы минуты под идущим прогоном, и запись внутрь проекта меняла то самое дерево, за которым он следит",
+   "evidence": {
+    "file": "plugins/superstack/tools/watchdog.py",
+    "contains": "def _состояние"
+   }
+  },
+  {
+   "id": "R.watchdog-says-where-it-looked",
+   "layer": "прогон",
+   "mechanism": "остановка и проверка живости называют, сколько журналов найдено и в каких каталогах их искали: ноль без места поиска неотличим от «смотрю не туда»",
+   "evidence": {
+    "file": "plugins/superstack/tools/watchdog.py",
+    "contains": "def _поиск"
+   }
+  },
+  {
+   "id": "R.watchdog-runs-during-the-wave",
+   "layer": "прогон",
+   "mechanism": "фоновый сторож поднимается ДО отправки волны и опрашивает журналы на таймере, пока оркестратор занят одним ходом и позвать проверку сам не может",
+   "evidence": {
+    "file": "plugins/superstack/tools/watchdog.py",
+    "contains": "def _cmd_serve"
+   }
+  },
+  {
+   "id": "R.watchdog-remembers-who-was-stuck",
+   "layer": "прогон",
+   "mechanism": "сторож помнит, кто застревал за всю волну, и говорит это при остановке — даже если к концу журнал уже чист: иначе застревание, которое само рассосалось, стоило часа и осталось незамеченным",
+   "evidence": {
+    "file": "plugins/superstack/tools/watchdog.py",
+    "contains": "if any(h[\"когда_либо_1\"] for h in история.values()):"
+   }
+  },
+  {
+   "id": "R.checkpoint-restores-without-erasing-history",
+   "layer": "прогон",
+   "mechanism": "возврат к снимку кладёт прежние файлы поверх, а не отматывает историю: сами снимки остаются на месте, и следующая просьба «верни как было» тоже находит адрес — отмотанная история унесла бы их с собой молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "_git(root, \"checkout\", sha, \"--\", \".\")"
+   }
+  },
+  {
+   "id": "R.go-takes-a-checkpoint-before-its-first-write",
+   "layer": "прогон",
+   "mechanism": "папка продукта берётся под снимки в фазе 0 — до того, как система запишет туда первый свой файл, и снимок повторяется на границе каждого этапа: без этого «верни как было» касалось только настроек Claude Code, а вчерашний код возвращать было нечем",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "\"$CLAUDE_PLUGIN_ROOT/tools/checkpoint.py\" . init"
+   }
+  },
+  {
+   "id": "R.a-neighbours-journal-is-not-ours",
+   "layer": "прогон",
+   "mechanism": "журнал сессии соседнего проекта в той же родительской папке отсеивается по объявленному в нём cwd: без этого сторож судил чужую работу как свою",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def наш_журнал"
+   }
+  },
+  {
+   "id": "R.checkpoint-normalises-git-paths-once",
+   "layer": "прогон",
+   "mechanism": "пути из вывода git приводятся к папке снимка ОДИН раз и разбираются по разделителям NUL: status печатает их от корня хранилища, и снимок из подпапки искал product/product/.env — файла не находил, проверку на ключи молча пропускал и отчитывался «ключей нет»; печатная строка вдобавок приезжает в кавычках и восьмеричными последовательностями, как только в имени есть кириллица или пробел",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "\"status\", \"--porcelain\", \"-z\", \"-uall\""
+   }
+  },
+  {
+   "id": "R.checkpoint-commit-stays-in-its-own-scope",
+   "layer": "прогон",
+   "mechanism": "снимок фиксирует только свою область, а не весь индекс: add ограничивался областью, а commit забирал индекс целиком — и уносил в снимок то, что человек подготовил к своему коммиту сам, оставляя его с пустым индексом",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "\"commit\", \"-q\", \"--only\", \"-m\", ПРЕФИКС + этап"
+   }
+  },
+  {
+   "id": "R.checkpoint-stops-on-a-new-key-in-a-tracked-file",
+   "layer": "прогон",
+   "mechanism": "про ключ решается по ЗНАЧЕНИЮ, а не по факту отслеживания файла: ключ, впервые дописанный в давно отслеживаемый файл окружения, останавливает снимок — рабочий файл и прежние снимки не переписываются, выбор остаётся человеку",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "новый_ключ = [н for н in находки if н[\"уже_в_снимках\"] and н[\"новых\"]]"
+   }
+  }
+ ]
+}

@@ -126,6 +126,24 @@ def _занято(root: Path, файлы: dict, наш: Path = None) -> list:
             and not (наш is not None and (root / имя) == наш)]
 
 
+#: Где проект хранит свою планку. Совпадает с тем, что читает сдача прогона.
+BAR_FILES = (".superstack/bar.json", ".claude/bar.json")
+
+
+def _положить_планку(root: Path, файлы: dict) -> bool:
+    """Планка — служебный файл системы: нет её — значит, никто не писал.
+
+    Кладётся даже тогда, когда занят другой файл (например, чужой CLAUDE.md):
+    без неё сдача прогона не скажет «готово» никогда. Существующую не трогает.
+    """
+    if any((root / р).is_file() for р in BAR_FILES):
+        return False
+    цель = root / BAR_FILES[0]
+    цель.parent.mkdir(parents=True, exist_ok=True)
+    цель.write_text(файлы[BAR_FILES[0]], encoding="utf-8")
+    return True
+
+
 def части_конституции(разделы: dict, решения: list) -> list:
     """Конституция парами (заголовок, тело).
 
@@ -237,7 +255,8 @@ def run(root: Path, force: bool) -> dict:
     наш = None if force else _наш_файл(root)
     занято = _занято(root, файлы, наш)
     if занято and not force:
-        return {"status": "fail", "occupied": занято,
+        положена = _положить_планку(root, файлы)
+        return {"status": "fail", "occupied": занято, "bar_written": положена,
                 "detail": f"файлы уже есть: {', '.join(занято)}",
                 "next": "спроси человека, что с этим файлом делать; "
                         "перезапись только с --force, и решать это не тебе"}
@@ -265,6 +284,7 @@ def run(root: Path, force: bool) -> dict:
         цель.parent.mkdir(parents=True, exist_ok=True)
         цель.write_text(тело, encoding="utf-8")
     v = {"status": "pass", "written": sorted(файлы), "lines": строк,
+         "bar_written": BAR_FILES[0] in файлы,
          "detail": f"положено файлов: {len(файлы)}, конституция {строк} строк"}
     if дозапись is not None:
         v["appended"] = дозапись["sections"]
@@ -274,12 +294,9 @@ def run(root: Path, force: bool) -> dict:
     return v
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:

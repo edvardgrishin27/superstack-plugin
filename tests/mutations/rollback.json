@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "rollback.intent-counts-as-backup",
+   "file": "plugins/superstack/tools/data_rollback.py",
+   "find": "    нет = [k for k in (\"snapshot\", \"restore\") if not (d.get(k) or \"\").strip()]",
+   "replace": "    нет = []",
+   "why": "снимок без команды восстановления снова засчитывается за путь отката — файл неизвестной годности выдаётся за бэкап"
+  },
+  {
+   "id": "rollback.no-path-passes",
+   "file": "plugins/superstack/tools/data_rollback.py",
+   "find": "    if спека is None:\n",
+   "replace": "    if False:\n",
+   "why": "правка данных без объявленного пути отката проходит молча: у кода откат это git, у данных не остаётся ничего"
+  },
+  {
+   "id": "rollback.new-files-invisible",
+   "file": "plugins/superstack/tools/data_rollback.py",
+   "find": "            (\"ls-files\", \"-o\", \"--exclude-standard\"))",
+   "replace": "            )",
+   "why": "новые файлы перестают попадать в изменённое, а свежая миграция почти всегда новый файл — проверка молчит ровно там, ради чего написана"
+  },
+  {
+   "id": "rollback.nonascii-paths-lost",
+   "file": "plugins/superstack/tools/data_rollback.py",
+   "find": "        cmd = [\"git\", \"-c\", \"core.quotepath=false\", *взгляд]",
+   "replace": "        cmd = [\"git\", *взгляд]",
+   "why": "нелатинские имена файлов возвращаются в восьмеричных escape — путь, которого нет на диске, и миграция с русским именем не проверяется вовсе"
+  },
+  {
+   "id": "rollback.unknown-format-reads-as-missing",
+   "file": "plugins/superstack/tools/data_rollback.py",
+   "find": "    if any(з in текст for з in ПРЯМОЕ):\n        return False",
+   "replace": "    if False:\n        return False",
+   "why": "миграция знакомого формата без обратной уходит в серое вместо красного — тот самый случай, ради которого проверка и написана"
+  }
+ ]
+}

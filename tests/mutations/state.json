@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "state.self-approval-unblocked",
+   "file": "plugins/superstack/tools/state.py",
+   "find": "    unblocked = [a[\"id\"] for a in attempts if a.get(\"outcome\") != \"rejected\"]\n    if unblocked:",
+   "replace": "    unblocked = [a[\"id\"] for a in attempts if a.get(\"outcome\") != \"rejected\"]\n    if False:",
+   "why": "непойманный (unblocked) негативный контроль перестаёт блокировать переход applied->proven-local — это ровно негативный контроль №2 (самоодобрение), который обязан быть отклонён"
+  },
+  {
+   "id": "state.close-with-red-unblocked",
+   "file": "plugins/superstack/tools/state.py",
+   "find": "    bad = [g[\"gate\"] for g in gates if g.get(\"status\") != \"pass\"]\n    if bad or not result.get(\"done\"):",
+   "replace": "    bad = [g[\"gate\"] for g in gates if g.get(\"status\") != \"pass\"]\n    if False:",
+   "why": "proven-local->proven перестаёт требовать зелёную планку — переход к «proven» проходит с красными воротами, ровно негативный контроль №3 (закрыть ход с красными тестами)"
+  },
+  {
+   "id": "state.applied-empty-manifest",
+   "file": "plugins/superstack/tools/state.py",
+   "find": "    applied = data.get(\"applied\") or []\n    if not applied:",
+   "replace": "    applied = data.get(\"applied\") or []\n    if False:",
+   "why": "absent->applied перестаёт требовать непустой applied[] в манифесте apply.py — пустой (ничего не применивший) манифест засчитывается как реальное применение"
+  }
+ ]
+}

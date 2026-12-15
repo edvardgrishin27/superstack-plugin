@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "skill.pipeline-broken",
+   "file": "plugins/superstack/skills/superstack/SKILL.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/adjudicate.py\" \"$W/facts.json\" \"$CLAUDE_PLUGIN_ROOT/rules/*.json\"",
+   "replace": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/adjudicate.py\" \"$CLAUDE_PLUGIN_ROOT/rules/*.json\" \"$W/facts.json\"",
+   "why": "команда в инструкции сломана перестановкой аргументов, имена файлов на месте: отказ виден только при исполнении"
+  },
+  {
+   "id": "skill.positional-parameter-returns",
+   "file": "plugins/superstack/skills/go/phases/5-верификация.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/verify.py\" .",
+   "replace": "T() { python3 \"$CLAUDE_PLUGIN_ROOT/tools/$1\" .; }\nT verify.py",
+   "why": "в скилл возвращается сокращение с позиционным параметром: движок подставляет в «$1» аргумент слэш-команды, и вызов уходит искать инструмент с именем-словом из просьбы человека. Один раз это уже случилось на живом прогоне — искался инструмент «брифа»"
+  },
+  {
+   "id": "skill.output-budget-removed",
+   "file": "plugins/superstack/skills/go/SKILL.md",
+   "find": "## Сколько говорить — прочти до первого слова человеку",
+   "replace": "## Заметки о стиле",
+   "why": "бюджет речи перестаёт быть правилом — прогон снова объясняет себя на каждом шаге, и новичок бросает читать ровно там, где начинаются вопросы, на которые может ответить только он"
+  },
+  {
+   "id": "skill.g3-drops-out-of-the-phase-table",
+   "file": "plugins/superstack/skills/go/SKILL.md",
+   "find": "гейт **G3** — план трассируется к требованиям в обе стороны; ",
+   "replace": "",
+   "why": "из таблицы фаз пропадает третий гейт — описание скилла обещает четыре, стержень называет три, и трассируемость плана к требованиям снова видна только тому, кто открыл вынесенный файл фазы"
+  },
+  {
+   "id": "skill.questions-lose-the-rounds",
+   "file": "plugins/superstack/skills/go/phases/1-понять.md",
+   "find": "**Два раунда, не анкета.**",
+   "replace": "Спроси всё сразу.",
+   "why": "интервью снова становится анкетой: человек получает список вопросов вместо раунда с готовыми ответами, и отвечает наугад на то, что должно было прийти умолчанием"
+  },
+  {
+   "id": "skill.hard-words-without-an-explanation",
+   "file": "plugins/superstack/skills/go/phases/1-понять.md",
+   "find": "**К непонятному слову — вариант «объясни сначала».**",
+   "replace": "Термины используй свободно.",
+   "why": "человек, слышащий слово впервые, снова угадывает вместо того, чтобы спросить, — и догадка выглядит как принятое решение"
+  }
+ ]
+}

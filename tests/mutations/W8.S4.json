@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w8s4.codex-tier-claimed-delivered",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    if host.хост(окружение) == host.CODEX:\n        return {\"состояние\": НЕИЗВЕСТНО,",
+   "replace": "    if host.хост(окружение) == host.CODEX:\n        return {\"состояние\": ДОЕДЕТ,",
+   "why": "на Codex отчет говорит, что тир доехал до помощника, хотя помощник берет модель главного"
+  },
+  {
+   "id": "w8s4.stale-helpers-pass-check",
+   "file": "plugins/superstack/tools/codex_agents.py",
+   "find": "    if разошлось:\n        print(f\"РАЗОШЛОСЬ",
+   "replace": "    if False:\n        print(f\"РАЗОШЛОСЬ",
+   "why": "помощники для Codex отстали от ролей, а проверка молчит: на Codex едет старая роль"
+  },
+  {
+   "id": "w8s4.role-body-dropped",
+   "file": "plugins/superstack/tools/codex_agents.py",
+   "find": "             + f\"developer_instructions = {строка_toml(тело)}\\n\")",
+   "replace": "             + \"\")",
+   "why": "на Codex помощник получает имя без роли: приемщик не знает, что только читает"
+  }
+ ]
+}

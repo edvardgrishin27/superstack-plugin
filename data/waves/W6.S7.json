@@ -1,0 +1,19 @@
+{
+ "W6.S7": {
+  "mutations": [
+   "changelog.missing-entry-allowed",
+   "changelog.jargon-allowed",
+   "changelog.line-count-unchecked",
+   "whats_new.repeats",
+   "whats_new.fresh-install-talks"
+  ],
+  "tests": [
+   "tests/test_release.py"
+  ],
+  "files": [
+   "plugins/superstack/CHANGELOG.md",
+   "plugins/superstack/tools/whats_new.py",
+   "plugins/superstack/skills/superstack/SKILL.md"
+  ]
+ }
+}

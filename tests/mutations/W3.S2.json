@@ -1,0 +1,67 @@
+{
+ "mutations": [
+  {
+   "id": "shots.no-fingerprint-check",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "    if огл.get(\"fingerprint\") != отпечаток(root):",
+   "replace": "    if False:",
+   "why": "снимки не сверяются с исходниками: после правки страницы фаза проходит по старым картинкам, и человек видит не то, что ему показали"
+  },
+  {
+   "id": "shots.width-swapped",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "ШИРИНЫ = (375, 1440)",
+   "replace": "ШИРИНЫ = (1440, 1440)",
+   "why": "ширина телефона подменена ноутбучной: страница, которая на телефоне вылезает за край, снимается и проходит"
+  },
+  {
+   "id": "shots.no-browser-passes",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "            return {\"code\": NOTHING, \"lines\": [языки.t(\"shots_no_browser\", я)],",
+   "replace": "            return {\"code\": OK, \"lines\": [языки.t(\"shots_no_browser\", я)],",
+   "why": "«посмотреть нечем» засчитывается как «снято»: фаза проходит, хотя страницу не видел никто"
+  },
+  {
+   "id": "shots.leaves-browser-alive",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "                launch.погасить(p)",
+   "replace": "                pass",
+   "why": "браузер после снимков не гасится: на машине человека копятся невидимые браузеры и едят память"
+  },
+  {
+   "id": "shots.screen-without-address-silent",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "            строки.append(языки.t(\"shots_unshot\", я, name=имя))",
+   "replace": "            pass",
+   "why": "экран без адреса пропускается молча: звучит «сняты все экраны», а корзину не видел никто"
+  },
+  {
+   "id": "cdp.events-before-answer-lost",
+   "file": "plugins/superstack/tools/cdp_lite.py",
+   "find": "                return m.get(\"result\") or {}\n            if \"method\" in m:\n                self.события.append(m)",
+   "replace": "                return m.get(\"result\") or {}",
+   "why": "событие «страница загрузилась», пришедшее раньше ответа, теряется: снимок ждёт его до таймаута и не случается"
+  },
+  {
+   "id": "cdp.unmasked-frames",
+   "file": "plugins/superstack/tools/cdp_lite.py",
+   "find": "    тело = bytes(b ^ маска[i % 4] for i, b in enumerate(данные))",
+   "replace": "    тело = данные",
+   "why": "кадры клиента уходят без маски: настоящий браузер рвёт соединение, и снимков нет ни на одной машине"
+  },
+  {
+   "id": "report.shots-not-shown",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    вид = как_выглядит(d.get(\"снимки\"), я)",
+   "replace": "    вид = []",
+   "why": "отчёт не показывает снимки: человек получает «готово» без единой картинки своего продукта"
+  },
+  {
+   "id": "report.no-browser-silent",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    if not сверка or (сверка.get(\"code\") == 2 and сверка.get(\"reason\") != \"no_browser\"):",
+   "replace": "    if not сверка or сверка.get(\"code\") == 2:",
+   "why": "«нет браузера» в отчёте молчит: человек думает, что страницу смотрели"
+  }
+ ]
+}

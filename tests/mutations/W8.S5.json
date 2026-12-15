@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "w8s5.release-ignores-divergence",
+   "file": "tools/release.py",
+   "find": "    беды = сверить_пакеты()\n    if беды:\n        raise Стоп(1,",
+   "replace": "    беды = []\n    if беды:\n        raise Стоп(1,",
+   "why": "выпуск уходит, когда версия для Codex отстала от версии для Claude Code"
+  },
+  {
+   "id": "w8s5.version-not-compared",
+   "file": "tools/release.py",
+   "find": "    for поле in (\"name\", \"version\"):",
+   "replace": "    for поле in (\"name\",):",
+   "why": "версию подняли только в одном манифесте, и Codex ставит старый пакет"
+  },
+  {
+   "id": "w8s5.codex-marketplace-not-checked",
+   "file": "tools/release.py",
+   "find": "    if not путь or (REPO / путь).resolve() != ПАКЕТ.resolve():",
+   "replace": "    if not путь:",
+   "why": "маркетплейс Codex ведет мимо пакета, и установка на Codex ставит не то"
+  },
+  {
+   "id": "w8s5.bump-skips-codex-manifest",
+   "file": "tools/bump.py",
+   "find": "                   *REPO.glob(\"plugins/*/plugin.json\")])",
+   "replace": "                   ])",
+   "why": "подъем версии не трогает манифест Codex: пакеты расходятся при каждом выпуске"
+  },
+  {
+   "id": "w8s5.codex-marketplace-not-shipped",
+   "file": "tools/sync_public.py",
+   "find": "\".agents\"",
+   "replace": "\".agents-нет\"",
+   "why": "в публичное хранилище не едет маркетплейс Codex: фраза установки ведет в пустоту"
+  },
+  {
+   "id": "w8s5.go-skips-the-check",
+   "file": "tools/release.py",
+   "find": "    проверить_запись(версия)\n    пакеты_сошлись()\n",
+   "replace": "    проверить_запись(версия)\n",
+   "why": "план отказывает, а сама выкладка пакеты не сверяет: разошедшийся пакет уходит по слову владельца"
+  },
+  {
+   "id": "w8s5.plan-skips-the-check",
+   "file": "tools/release.py",
+   "find": "            проверить_запись(версия)\n            пакеты_сошлись()\n",
+   "replace": "            проверить_запись(версия)\n",
+   "why": "план выпуска обещает выкладку, которую сама выкладка потом отвергнет"
+  }
+ ]
+}

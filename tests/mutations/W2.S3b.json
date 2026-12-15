@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "scaffold.bar-skipped-when-occupied",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "        положена = _положить_планку(root, файлы)",
+   "replace": "        положена = False",
+   "why": "при чужом CLAUDE.md планка не кладётся: сдача прогона снова отвечает «планки нет»"
+  },
+  {
+   "id": "scaffold.bar-overwrites-existing",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "    if any((root / р).is_file() for р in BAR_FILES):",
+   "replace": "    if False:",
+   "why": "планка проекта, написанная человеком, затирается шаблоном"
+  }
+ ]
+}

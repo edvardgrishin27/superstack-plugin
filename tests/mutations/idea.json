@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "idea.number-not-required",
+   "file": "plugins/superstack/tools/idea_lint.py",
+   "find": "        if нужно_число and not ЧИСЛО.search(тело):",
+   "replace": "        if False:",
+   "why": "боль и мера принимаются без числа — «стало удобнее» нельзя ни проверить, ни опровергнуть, и приёмка превращается в спор"
+  },
+  {
+   "id": "idea.prose-counts-as-section",
+   "file": "plugins/superstack/tools/idea_lint.py",
+   "find": "        m = ЗАГОЛОВОК.match(строка)\n        if m:",
+   "replace": "        m = ЗАГОЛОВОК.match(строка) or re.match(r'(.+)', строка)\n        if m:",
+   "why": "раздел засчитывается по упоминанию в прозе — линт превращается в поиск подстроки, то есть ни во что"
+  }
+ ]
+}

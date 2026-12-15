@@ -58,6 +58,10 @@ def _load(name: str, path: Path):
 
 
 gt = _load("ss_gauntlet_shards", GAUNTLET)
+
+#: Отпечаток настоящего дерева: доли-фикстуры мерили «то же дерево», на котором
+#: идёт сведение. Снимается один раз — хеш всего переносимого дерева не даром.
+ДЕРЕВО = gt.tree_fingerprint()
 st = _load("ss_plan_stamp_shards", STAMP)
 
 
@@ -221,6 +225,40 @@ class ВоротаНаДоле(ПодставноеДерево):
         self.assertEqual(сохранено["shard"], {"index": 4, "of": 4})
         self.assertEqual(сохранено["registry_total"], 4)
 
+    def test_доля_называет_дерево_которое_мерила(self):
+        """Без отпечатка в отчёте доли сведение не отличит доли одного дерева
+        от долей двух: числа сойдутся, а вердикт выйдет не про те файлы."""
+        файл = self.plug / "доли" / "доля-1.json"
+        gt.SHARD, gt.PROGRESS = (1, 4), файл
+        gt.gate_mutations()
+        self.assertEqual(json.loads(файл.read_text("utf-8"))["tree"],
+                         gt.tree_fingerprint(), "итог доли без отпечатка дерева")
+
+    def test_промежуточный_снимок_тоже_называет_дерево(self):
+        """Снятая по таймауту доля оставляет только промежуточное."""
+        файл = self.plug / "прогресс.json"
+        gt.PROGRESS = файл
+        gt._ДЕРЕВО = "d" * 64
+        self.addCleanup(setattr, gt, "_ДЕРЕВО", None)
+        gt._write_progress(gt_снимок_до_прогона(self.plug))
+        self.assertEqual(json.loads(файл.read_text("utf-8"))["tree"], "d" * 64)
+
+
+def gt_снимок_до_прогона(plug: Path) -> dict:
+    """Первая запись `_mutate_all` — до базового прогона."""
+    сняло = {}
+    орig, орig_sh = gt._write_progress, gt._sh
+    gt._write_progress = lambda состояние: сняло.update(состояние)
+    try:
+        gt._sh = lambda *a, **k: (1, "")
+        муты = json.loads((plug / "tests" / "mutations.json")
+                          .read_text("utf-8"))["mutations"][:1]
+        with contextlib.redirect_stderr(io.StringIO()):
+            gt._mutate_all(муты, реестр=1)
+    finally:
+        gt._write_progress, gt._sh = орig, орig_sh
+    return сняло
+
 
 class ПромежуточноеПереживаетОтмену(ПодставноеДерево):
     """Отменённое задание обязано оставлять то, что успело проверить.
@@ -301,7 +339,7 @@ class Сведение(unittest.TestCase):
         self.дир = Path(self.tmp.name)
 
     def доля(self, i: int, of: int = 3, **поля) -> Path:
-        d = {"gate": "мутации", "status": "partial",
+        d = {"gate": "мутации", "status": "partial", "tree": ДЕРЕВО,
              "shard": {"index": i, "of": of}, "registry_total": 9,
              "registered": 3, "executed": 3, "caught": 3,
              "survived": [], "inconclusive": []}
@@ -412,6 +450,74 @@ class Сведение(unittest.TestCase):
         (self.дир / "shard-3.json").write_text("{не json", encoding="utf-8")
         self.assertEqual(self.свести()["status"], "unknown")
 
+    def test_доли_с_разных_деревьев_роняют_сведение(self):
+        """Числа сойдутся, но вердикт был бы выдан про файлы, которых никто
+        не мерил целиком."""
+        self.доля(1)
+        self.доля(2)
+        self.доля(3, tree="e" * 64)
+        r = self.свести()
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("доли мерили другое дерево", r["detail"])
+
+    def test_доли_одного_дерева_но_не_того_где_сводят_роняют(self):
+        for i in (1, 2, 3):
+            self.доля(i)
+        r = gt.merge_shards(sorted(self.дир.glob("*.json")), "9" * 64)
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("доли мерили другое дерево", r["detail"])
+
+    def test_доля_без_отпечатка_роняет_сведение(self):
+        self.доля(1)
+        self.доля(2)
+        self.доля(3, tree=None)
+        r = self.свести()
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("другое дерево", r["detail"])
+
+    def _свести_cli(self, *доп) -> tuple:
+        вердикт = self.дир.parent / (self.дир.name + "-вердикт.json")
+        self.addCleanup(lambda: вердикт.unlink() if вердикт.exists() else None)
+        p = subprocess.run([sys.executable, str(GAUNTLET), "--merge", str(self.дир),
+                            "--verdict", str(вердикт), *доп],
+                           capture_output=True, text=True, timeout=120, env=ENV)
+        return p, вердикт
+
+    def test_сведение_при_pass_пишет_вердикт_с_отпечатком_дерева(self):
+        for i in (1, 2, 3):
+            self.доля(i)
+        p, вердикт = self._свести_cli()
+        self.assertEqual(p.returncode, 0, p.stdout[-400:] + p.stderr[-400:])
+        в = json.loads(вердикт.read_text("utf-8"))
+        self.assertEqual(в["tree"], ДЕРЕВО)
+        self.assertEqual(в["source"], "merge")
+        self.assertEqual(в["mutations"],
+                         {"registered": 9, "executed": 9, "caught": 9})
+        self.assertEqual(в["gates"], [{"gate": "мутации", "status": "pass"}])
+
+    def test_сведение_с_отчётом_других_ворот_называет_их_в_вердикте(self):
+        for i in (1, 2, 3):
+            self.доля(i)
+        отчёт = self.дир.parent / (self.дир.name + "-отчёт.json")
+        отчёт.write_text(json.dumps({"gates": [
+            {"gate": "набор", "status": "pass", "detail": "x"},
+            {"gate": "мутации", "status": "skipped", "detail": "x"}]}),
+            encoding="utf-8")
+        self.addCleanup(отчёт.unlink)
+        p, вердикт = self._свести_cli("--other-gates", str(отчёт))
+        self.assertEqual(p.returncode, 0, p.stdout[-400:])
+        в = json.loads(вердикт.read_text("utf-8"))
+        self.assertEqual(в["gates"], [{"gate": "набор", "status": "pass"},
+                                      {"gate": "мутации", "status": "pass"}])
+
+    def test_сведение_при_провале_вердикт_не_пишет(self):
+        self.доля(1)
+        self.доля(2)
+        self.доля(3, tree="e" * 64)
+        p, вердикт = self._свести_cli()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertFalse(вердикт.exists(), "вердикт записан по красному сведению")
+
     def test_код_возврата_ненулевой_когда_не_сведено(self):
         """Единственное, что читает сборка, — код возврата."""
         self.доля(1)
@@ -422,8 +528,7 @@ class Сведение(unittest.TestCase):
     def test_код_возврата_ноль_когда_сведено(self):
         for i in (1, 2, 3):
             self.доля(i)
-        p = subprocess.run([sys.executable, str(GAUNTLET), "--merge", str(self.дир)],
-                           capture_output=True, text=True, timeout=120, env=ENV)
+        p, _ = self._свести_cli()
         self.assertEqual(p.returncode, 0, p.stdout[-400:] + p.stderr[-400:])
 
 
@@ -626,7 +731,7 @@ class СнимокВРепозитории(unittest.TestCase):
         self.снимок = json.loads(self.путь.read_text("utf-8"))
 
     def test_снимок_сходится_с_отметкой_в_карте(self):
-        карта = json.loads((REPO / "data" / "plan-coverage.json").read_text("utf-8"))
+        карта = __import__("registry").прочитать(REPO, "карта")
         self.assertEqual(self.снимок["plan_digest"],
                          карта["reconciled"]["digest"])
 
@@ -643,7 +748,9 @@ class РабочийПроцесс(unittest.TestCase):
     """Читается как текст: pyyaml в CI не ставится, и ставить его ради
     проверки — заводить зависимость там, где хватает строки."""
 
-    УСЛОВИЕ = ("github.event_name == 'schedule' || "
+    # Ночь — только в публичном хранилище: там минуты Actions бесплатные.
+    УСЛОВИЕ = ("(github.event_name == 'schedule' && "
+               "github.repository == 'edvardgrishin27/superstack-plugin') || "
                "github.event_name == 'workflow_dispatch' || "
                "startsWith(github.ref, 'refs/tags/')")
 
@@ -669,9 +776,19 @@ class РабочийПроцесс(unittest.TestCase):
         except ImportError:
             self.skipTest("pyyaml не установлен — разбор проверяется там, где он есть")
         d = yaml.safe_load(self.текст)
+        # Волна 6: «changed» — поломки правки на каждый push, по карте.
         self.assertEqual(sorted(d["jobs"]),
-                         ["floor", "gates", "merged", "mutations", "suite"])
+                         ["changed", "floor", "gates", "merged", "mutations", "suite"])
         self.assertEqual(d["jobs"]["merged"]["needs"], "mutations")
+
+    def test_полная_проверка_идёт_раз_в_неделю(self):
+        """Решение владельца 26.10.2026: раз в неделю. Выпуск её не ждёт."""
+        self.assertRegex(self.текст, r'(?m)^\s*- cron: "\d+ \d+ \* \* [0-6]"$')
+
+    def test_красный_недельный_прогон_заводит_задачу(self):
+        self.assertIn("failure() && github.event_name == 'schedule'", self.текст)
+        self.assertIn("gh issue create", self.текст)
+        self.assertIn("issues: write", self.текст)
 
     def test_у_доли_есть_свой_предел_времени(self):
         self.assertRegex(self.текст, r"(?m)^\s*timeout-minutes: \d+$")

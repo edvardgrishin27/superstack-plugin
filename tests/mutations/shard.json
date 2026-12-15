@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "shard.split-hands-everyone-everything",
+   "file": "tools/gauntlet.py",
+   "find": "    return [m for k, m in enumerate(порядок) if k % of == index - 1]",
+   "replace": "    return порядок",
+   "why": "разбиение перестаёт делить: каждая доля берёт весь набор, шестнадцать заданий делают одну и ту же работу и все шестнадцать не укладываются в предел — ровно тот отказ, ради которого набор и резался"
+  },
+  {
+   "id": "shard.bad-spec-becomes-one-of-one",
+   "file": "tools/gauntlet.py",
+   "find": "    if not m:\n        raise ValueError(f\"доля пишется как i/n, а не «{текст}»\")",
+   "replace": "    if not m:\n        return (1, 1)",
+   "why": "опечатка в номере доли молча превращается в полный прогон под именем доли: задание уходит в тот же таймаут и отчитывается как одна из шестнадцати"
+  },
+  {
+   "id": "shard.subset-passes-as-the-whole-bar",
+   "file": "tools/gauntlet.py",
+   "find": "    if доля is not None:\n        v[\"shard\"] = {\"index\": доля[0], \"of\": доля[1]}",
+   "replace": "    if False:\n        v[\"shard\"] = {\"index\": доля[0], \"of\": доля[1]}",
+   "why": "доля перестаёт помечать себя выборкой: одна шестнадцатая набора отчитывается как взятая планка, и её код возврата неотличим от полного прогона"
+  },
+  {
+   "id": "shard.registry-total-is-the-shards-own-size",
+   "file": "tools/gauntlet.py",
+   "find": "    v[\"registry_total\"] = total",
+   "replace": "    v[\"registry_total\"] = len(muts)",
+   "why": "доля называет числом набора свой собственный размер, и сумма выполненных сходится с ним при любом числе пропавших долей"
+  }
+ ]
+}

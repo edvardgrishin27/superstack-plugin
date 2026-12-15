@@ -87,6 +87,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # адрес. Часть имён отсюда не вызывается — это re-export, а не мусор.
 import atomic_store  # noqa: E402
 import verify_attempts  # noqa: E402
+import host  # noqa: E402
 import verify_report  # noqa: E402
 from verify_attempts import (  # noqa: E402,F401
     MAX_ATTEMPTS, STATE_ENV, _FINGERPRINT_SKIP,
@@ -358,14 +359,16 @@ def verdict(results: list, project: Path, unrunnable: tuple = ()) -> dict:
         # Разница не в строгости, а в диагнозе: провал означает «код сломан,
         # чини код», пустота — «доказательства нет, заведи тест». Отправив
         # человека чинить работающий код, гейт тратит его время и учит себе
-        # не верить. Код возврата 2 держит ход закрытым ровно так же — зелёным
-        # это не становится.
+        # не верить. Код возврата 2 — не «прошло»: зелёным это не становится.
+        # Ход он держит только во время сборки и один раз на состояние
+        # дерева (hooks/verify-gate.py); вне сборки хук отпускает ход и
+        # называет это человеку.
         status = "absent"
         nxt = f"{empty[0]['label']}: прогон был, но проверять нечего — завести тест"
     elif unclear:
         # Третий диагноз, а не округление до двух: не «чини код» и не «заведи
-        # тест», а «прочитать прогонщика не вышло». Ход держится закрытым тем
-        # же кодом 2 — зелёным непрочитанное не становится.
+        # тест», а «прочитать прогонщика не вышло». Тот же код 2, с тем же
+        # поведением хука, — зелёным непрочитанное не становится.
         status = "absent"
         nxt = (f"{unclear[0]['label']}: отчёт прогонщика не разобран — "
                f"доказательства нет ({unclear[0]['cmd']})")
@@ -545,7 +548,7 @@ def _declared_commands(project: Path) -> str:
 #: `atomic_store` вердикт не считает — им пишется запись вердикта. Он в
 #: списке по тому же правилу «всё, что гейт берёт из пакета»: лишняя
 #: перепроверка после его правки дешевле исключения из правила.
-_ЧАСТИ = (verify_attempts, verify_report, atomic_store)
+_ЧАСТИ = (verify_attempts, verify_report, atomic_store, host)
 
 
 def _verifier_identity() -> "str | None":
@@ -676,14 +679,52 @@ def write_record(project: Path, v: dict, results: list,
         print(f"запись вердикта не легла ({RECORD}): {e}", file=sys.stderr)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = Path.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        print(f"ОСТАНОВЛЕНО: система на паузе\n  флаг: {flag}\n"
-              f"  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=sys.stderr)
-        raise SystemExit(10)
+# --------------------------------------------------------------------------
+# отпечаток зелёного — общий с хуком закрытия хода
+# --------------------------------------------------------------------------
+#: Каталог следов зелёного внутри каталога состояния хука. Путь и запись
+#: живут ЗДЕСЬ, а хук берёт их из загруженного модуля: строитель, прогнавший
+#: набор напрямую, оставляет след там же, куда смотрит хук, и длинный набор
+#: на закрытии хода второй раз не идёт.
+GREEN_DIR = "gate-green"
+
+
+def _hook_state_dir() -> Path:
+    """Каталог состояния хука — то же правило, что у hooks/verify-gate.py."""
+    return Path(os.environ.get("SUPERSTACK_STATE_DIR") or host.данные())
+
+
+def green_trace(project: Path) -> Path:
+    """Где лежит отпечаток последнего ЗЕЛЁНОГО прогона этого проекта.
+
+    По файлу на проект: один общий файл на все проекты пришлось бы
+    перечитывать и переписывать целиком, и две сессии в разных проектах
+    затирали бы отметки друг друга. Имя — от пути, содержимое — отпечаток и
+    сам путь, чтобы файл читался человеком, если его открыть.
+    """
+    name = hashlib.sha256(str(project).encode("utf-8", "replace")).hexdigest()[:16]
+    return _hook_state_dir() / GREEN_DIR / f"{name}.fp"
+
+
+def write_green(trace: Path, fingerprint: str, project: Path) -> None:
+    """Записать след. Неудача ничего не ломает: следующий ход прогонит набор."""
+    try:
+        trace.parent.mkdir(parents=True, exist_ok=True)
+        trace.write_text(f"{fingerprint}\n{project}\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def remember_green(project: Path, fingerprint: "str | None") -> None:
+    """След зелёного после прямого прогона. Без отпечатка — ничего: «не
+    знаю, что проверял» не даёт права не проверять."""
+    if fingerprint:
+        write_green(green_trace(project), fingerprint, project)
+
+
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _utf8_stdio() -> None:
@@ -726,6 +767,8 @@ def main() -> int:
     v = verdict(results, project, tuple(unrunnable_checks(project)))
     v = apply_attempt_ceiling(v, project, _state_path(), fingerprint)
     write_record(project, v, results, след)
+    if v["status"] == "pass":
+        remember_green(project, след)
     if not quiet:
         print(human(v), file=sys.stderr)
     print(json.dumps(v, ensure_ascii=False, indent=1))

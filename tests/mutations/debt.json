@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "debt.vendor-tree-counted",
+   "file": "plugins/superstack/tools/debt.py",
+   "find": "        if any(з in \"/\" + имя for з in ПРОПУСК):\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "чужие каталоги и замки пакетов попадают в счёт: node_modules и lock-файлы топят настоящие горячие места"
+  },
+  {
+   "id": "debt.rank-without-terms",
+   "file": "plugins/superstack/tools/debt.py",
+   "find": "        места.append({\"file\": имя, \"edits\": n, \"lines\": строк, \"score\": счёт})",
+   "replace": "        места.append({\"file\": имя, \"score\": счёт})",
+   "why": "рейтинг перестаёт нести слагаемые — с числом нельзя спорить, и остаётся гадание с ранжированием"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "prune.brake-goes-under-the-knife",
+   "file": "plugins/superstack/tools/prune.py",
+   "find": "        if имя in МОЛЧАНИЕ_ЭТО_ХОРОШО:\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "аварийный выключатель предлагается к удалению за то, что ни разу не срабатывал, — то есть за лучшее, что можно про него сказать"
+  },
+  {
+   "id": "prune.young-log-judges",
+   "file": "plugins/superstack/tools/prune.py",
+   "find": "    if самое_старое is None or самое_старое > порог:\n",
+   "replace": "    if False:\n",
+   "why": "поставленное вчера судят за то, что не срабатывало вчера: свежая установка целиком уходит в кандидаты на удаление"
+  },
+  {
+   "id": "prune.empty-log-means-all-dead",
+   "file": "plugins/superstack/tools/prune.py",
+   "find": "    if not собрано:\n        return если_нет",
+   "replace": "    if False:\n        return если_нет",
+   "why": "пустой журнал читается как «всё лишнее» вместо «судить не по чему»"
+  }
+ ]
+}

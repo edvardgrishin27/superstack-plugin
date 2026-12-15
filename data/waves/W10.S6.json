@@ -1,0 +1,15 @@
+{
+ "W10.S6": {
+  "mutations": [
+   "w10s6.design-files-unseen",
+   "w10s6.design-without-files",
+   "w10s6.waiting-person-hidden"
+  ],
+  "tests": [
+   "tests/test_derive_phase.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/derive_phase.py"
+  ]
+ }
+}

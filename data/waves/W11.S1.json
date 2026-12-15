@@ -1,0 +1,27 @@
+{
+ "W11.S1": {
+  "mutations": [
+   "w11s1.finished-run-still-working",
+   "w11s1.snapshot-keeps-forgotten-phase",
+   "w11s1.rebuild-keeps-forgotten-phase",
+   "w11s1.done-still-ticking",
+   "w11s1.done-headline-missing",
+   "w11s1.eta-dash-when-done",
+   "w11s1.work-time-runs-forever",
+   "w11s1.narrow-ledger-double-rows",
+   "w11s1.wide-column-left",
+   "w11s1.same-phase-keeps-record"
+  ],
+  "tests": [
+   "tests/test_derive_phase.py",
+   "tests/test_live_panel.py",
+   "tests/test_panel_markup.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/derive_phase.py",
+   "plugins/superstack/tools/live_panel.py",
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "chain.meta-name-split",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "    meta = path.with_name(path.name[:-len(\".jsonl\")] + \".meta.json\")",
+   "replace": "    meta = path.with_name(path.name + \".meta.json\")",
+   "why": "подпись помощника ищется не под тем именем, под каким её кладёт хост: все помощники становятся безымянными, и разложить расход по ролям нельзя"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "w12s4.unmeasured-counted-clean",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "                if правило in НЕ_ИЗМЕРЕНО:\n                    нет.append",
+   "replace": "                if False:\n                    нет.append",
+   "why": "текст на картинке, где контраст не измерить, засчитан нарушением или потерян"
+  },
+  {
+   "id": "w12s4.no-shots-is-clean",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "            отчет[\"code\"] = FOUND if отчет[\"code\"] == FOUND else FAILED",
+   "replace": "            pass",
+   "why": "без снимков половина правил не мерилась, а итог «чисто»"
+  },
+  {
+   "id": "w12s4.page-findings-dropped",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        F += Fс\n",
+   "replace": "        F += []\n",
+   "why": "находки со страницы в браузере не попадают в отчет"
+  },
+  {
+   "id": "w12s4.probe-not-run",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "    craft = вкладка.вызвать(\"Runtime.evaluate\", {\n        \"expression\": craft_check.ЗАМЕР, \"returnByValue\": True},",
+   "replace": "    craft = вкладка.вызвать(\"Runtime.evaluate\", {\n        \"expression\": \"1\", \"returnByValue\": True},",
+   "why": "замер дизайна в браузере не выполняется, проверка видит только файлы"
+  },
+  {
+   "id": "w12s4.cls-counts-user-input",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "\"l=>{for(const e of l.getEntries()){if(!e.hadRecentInput)\"",
+   "replace": "\"l=>{for(const e of l.getEntries()){if(1)\"",
+   "why": "раскрытие аккордеона по клику засчитано как прыжок макета"
+  }
+ ]
+}

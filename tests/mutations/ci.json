@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "ci.workflow-runs-nothing",
+   "file": ".github/workflows/gates.yml",
+   "find": "        run: python -m pytest tests/ -q",
+   "replace": "        run: echo пропускаем",
+   "why": "рабочий процесс перестаёт запускать набор — зелёная галочка на коммите означает только то, что checkout отработал, и красное уезжает под видом проверенного"
+  },
+  {
+   "id": "ci.does-not-reach-the-public-tree",
+   "file": "tools/sync_public.py",
+   "find": "         \".github\", \".superstack\",",
+   "replace": "         \".superstack\",",
+   "why": "CI остаётся в приватном репозитории — у того, кто клонирует публичный, ворот на push нет вовсе, а по галочкам в приватном кажется, что есть"
+  },
+  {
+   "id": "ci.job-id-github-will-reject",
+   "file": ".github/workflows/gates.yml",
+   "find": "  suite:\n    name: набор",
+   "replace": "  набор:",
+   "why": "идентификатор задания перестаёт быть ASCII — GitHub отвергает файл целиком, прогон падает за ноль секунд, не коснувшись кода, и красный значок читается как поломка продукта. Проверка «файл есть и в нём написан pytest» этого не видит"
+  },
+  {
+   "id": "ci.shards-collapse-into-one-job",
+   "file": ".github/workflows/gates.yml",
+   "find": "        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]",
+   "replace": "        shard: [1]",
+   "why": "матрица снова становится одним заданием на весь набор — ровно та форма, которая четыре ночи подряд снималась по таймауту, не дойдя до конца"
+  },
+  {
+   "id": "ci.cancelled-shard-uploads-nothing",
+   "file": ".github/workflows/gates.yml",
+   "find": "        if: always()",
+   "replace": "        if: success()",
+   "why": "отменённая доля перестаёт выгружать проверенное: два часа работы снова пропадают целиком, и сведению нечего читать"
+  },
+  {
+   "id": "ci.one-red-shard-cancels-the-rest",
+   "file": ".github/workflows/gates.yml",
+   "find": "      fail-fast: false",
+   "replace": "      fail-fast: true",
+   "why": "первая же красная доля снимает пятнадцать остальных, и сведение получает пятнадцать пропавших артефактов вместо результата"
+  },
+  {
+   "id": "ci.no-job-sums-the-shards",
+   "file": ".github/workflows/gates.yml",
+   "find": "          python3 tools/gauntlet.py --merge shards > merged.out || rc=$?",
+   "replace": "          echo доли собраны > merged.out || rc=$?",
+   "why": "вердикт по набору перестаёт кем-либо выноситься: шестнадцать зелёных долей читаются как проверенный набор, хотя ни одна из них этого не утверждает"
+  },
+  {
+   "id": "ci.unknown-is-a-warning-again",
+   "file": ".github/workflows/gates.yml",
+   "find": "          python3 tools/gauntlet.py --ci ворота.json",
+   "replace": "          echo ворота проверены",
+   "why": "итог сборки перестаёт считаться по списку обязательных ворот: «не смог проверить» снова уезжает в зелёный статус"
+  }
+ ]
+}

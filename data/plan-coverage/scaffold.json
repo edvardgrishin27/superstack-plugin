@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "scaffold.bar-with-foreign-claude-md",
+   "layer": "L5 гарантии",
+   "mechanism": "чужой CLAUDE.md не оставляет проект без планки: служебная планка кладётся и при отказе по занятым файлам, существующая не трогается",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "положена = _положить_планку(root, файлы)"
+   }
+  }
+ ]
+}

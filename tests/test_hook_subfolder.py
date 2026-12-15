@@ -64,8 +64,11 @@ class Fixture(unittest.TestCase):
                               cwd=str(session_root), input=json.dumps(вход))
 
     def snapshots(self) -> list:
+        """След хука сжатия. Волна 5: копии разговора нет, след — строка в
+        журнале `log` с путём к журналу хоста."""
         d = self.state / "precompact"
-        return list(d.glob("*.jsonl")) if d.is_dir() else []
+        return list(d.glob("*.jsonl")) + ([d / "log"] if (d / "log").is_file() else []) \
+            if d.is_dir() else []
 
 
 class TestGateFollowsTheInputFolder(Fixture):
@@ -105,7 +108,7 @@ class TestPrecompactFollowsTheInputFolder(Fixture):
         p = self.run_hook(PRECOMPACT, self.home, self.site)
         self.assertEqual(p.returncode, 0)
         self.assertTrue(self.snapshots(),
-                        "копия разговора не сохранена: хук сжатия не увидел "
+                        "след сжатия не оставлен: хук сжатия не увидел "
                         "отмеченную подпапку по `cwd`")
 
     def test_unmarked_input_folder_keeps_nothing(self):

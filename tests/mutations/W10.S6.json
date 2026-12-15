@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w10s6.design-files-unseen",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "        if папка.is_dir() and any(f.is_file() for f in папка.rglob(\"*\")):",
+   "replace": "        if False:",
+   "why": "на хостах без холста панель откатывает этап дизайна назад и отдает ход системе, хотя ждут человека"
+  },
+  {
+   "id": "w10s6.design-without-files",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "        if папка.is_dir() and any(f.is_file() for f in папка.rglob(\"*\")):",
+   "replace": "        if True:",
+   "why": "записанный этап дизайна побеждает факты, даже когда дизайна нет ни одного файла"
+  },
+  {
+   "id": "w10s6.waiting-person-hidden",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "    владелец = HUMAN if same and was.get(\"owner\") == HUMAN else got[\"owner\"]",
+   "replace": "    владелец = got[\"owner\"]",
+   "why": "панель пишет «работаю я», пока агент ждет «да» от человека"
+  }
+ ]
+}

@@ -26,16 +26,23 @@
 Числа в README берутся ИЗМЕРЕНИЕМ, а не переписываются руками: витрина
 продукта, который обещает не утверждать неизмеренного, обязана этому следовать.
 Версия — тоже число и берётся из манифеста, а не из текста витрины.
+Числа мутаций и статус ворот берутся из ВЕРДИКТА полной планки
+(`.gauntlet/verdict.json`), а не из длины реестра. Вердикт привязан к
+отпечатку дерева: нет вердикта, он красный или чужой — выкладка стоит, не
+тронув ни одного файла.
 Описание репозитория выкладка НЕ трогает: его пишет человек, и числа туда
 не идут.
 
   python3 sync_public.py <каталог-публичного-дерева>            подготовить и проверить
   python3 sync_public.py <каталог> --push                       ещё и выложить
+  python3 sync_public.py <каталог> --verdict <файл>             вердикт не из .gauntlet
 
   код 0 — готово, 1 — проверка не прошла, 2 — не смог проверить, 3 — вызов
 """
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -44,6 +51,12 @@ import subprocess
 import tempfile
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from showcase_text import (  # noqa: E402
+    ПРОЦЕСС_СБОРКИ, адрес_репозитория, все_пойманы, значок_сборки,  # noqa: F401
+    сводка, строка_прогона, строка_статуса, форма_модулей,
+    чужие_числа_модулей)
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -54,8 +67,14 @@ REPO = Path(__file__).resolve().parent.parent
 #: десктопе нет, — и предлагать три пакета из семи, что даёт рабочий на вид
 #: `/go`, падающий на первом гейте. Правки входа жили в приватном и не доезжали
 #: до тех, кто по ним ставит.
-CARRY = ("plugins", "tests", "tools", "data", ".claude-plugin",
+CARRY = ("plugins", "tests", "tools", "data", ".claude-plugin", ".agents", "README.zh.md",
+         "README.es.md",
          ".github", ".superstack", "README.md", "README.en.md", "assets")
+
+#: Что не переезжает ни при переносе, ни в отпечаток дерева. Одно место на
+#: оба: отпечаток обязан описывать ровно то, что уедет.
+ИГНОР_ПЕРЕНОСА = ("__pycache__", "*.pyc", ".pytest_cache", ".git",
+                  ".mutation-lock")
 
 #: Длина, с которой строка начинает выглядеть как ключ для чужого сканера.
 LITERAL_LIMIT = 24
@@ -81,6 +100,13 @@ PERSONAL = re.compile(r"/Users/(?!me\b)[A-Za-z][\w.-]*")
 #: Ссылка на чужой репозиторий: github.com/<кто-то>, кроме своего аккаунта.
 ЧУЖОЙ_РЕПОЗИТОРИЙ = re.compile(
     r"github\.com/(?!edvardgrishin27\b|advisories\b)[A-Za-z0-9][\w.-]*/[\w.-]+")
+
+
+#: Где атрибуция обязательна по лицензии, а не выдает приём: NOTICE и тексты
+#: лицензий чужих правил, на которых основана проверка дизайна (Apache 2.0
+#: требует сохранить авторство и отметку об изменениях, MIT — копирайт).
+#: Только эти пути; в остальной поставке правило «откуда взято» в силе.
+ЛИЦЕНЗИОННОЕ = ("plugins/superstack/NOTICE.md", "plugins/superstack/licenses/")
 
 
 #: Насколько близко к ссылке должно стоять слово о заимствовании, чтобы это
@@ -185,25 +211,125 @@ def audit(pub: Path) -> dict:
             personal.append({"file": rel, "match": m.group(0)})
         if rel.startswith("tests/") and LITERAL.search(text):
             long_lits.append(rel)
-        for фраза in заимствования(text):
-            откуда.append({"file": rel, "match": фраза})
+        if not rel.startswith(ЛИЦЕНЗИОННОЕ):
+            for фраза in заимствования(text):
+                откуда.append({"file": rel, "match": фраза})
     return {"secrets_checked": len(secrets), "leaks": leaks,
             "personal": personal[:20], "long_literals": long_lits,
             "attribution": откуда[:20]}
 
 
-def measured() -> dict:
-    """Числа продукта — измерением, а не из памяти автора."""
-    out = {}
+def файлы_переноса(корень: Path = REPO) -> list:
+    """Файлы, которые `carry()` кладёт в публичное дерево, — тем же отсевом."""
+    отсев = shutil.ignore_patterns(*ИГНОР_ПЕРЕНОСА)
+    out = []
+    for имя in CARRY:
+        src = корень / имя
+        if src.is_file():
+            out.append(Path(имя))
+            continue
+        if not src.is_dir():
+            continue
+        for каталог, папки, файлы in os.walk(src):
+            лишние = set(отсев(каталог, папки + файлы))
+            папки[:] = sorted(d for d in папки if d not in лишние)
+            out += [Path(каталог, f).relative_to(корень)
+                    for f in sorted(файлы) if f not in лишние]
+    return sorted(out)
+
+
+#: Карту «поломка → тесты» пишет сама планка ПОСЛЕ прогона поломок (волна 6).
+#: В отпечатке она меняла бы отпечаток собственного дерева: вердикт «снят с
+#: другого дерева» на каждом прогоне. Она описывает тесты, а не продукт.
+ВНЕ_ОТПЕЧАТКА = "data/mutation-map.json"
+
+#: Строка соавтора в коммите выкладки.
+СОАВТОР = "Co-Authored-By: Claude <noreply@anthropic.com>"
+
+
+def отпечаток_дерева(корень: Path = REPO) -> str:
+    """Хеш имён и содержимого того, что уедет; кэши и чужие каталоги не входят."""
+    h = hashlib.sha256()
+    for rel in файлы_переноса(корень):
+        if rel.as_posix() == ВНЕ_ОТПЕЧАТКА:
+            continue
+        h.update(rel.as_posix().encode("utf-8") + b"\0")
+        h.update(hashlib.sha256((корень / rel).read_bytes()).digest())
+    return h.hexdigest()
+
+
+ПРИЧИНА_НЕТ_ПРОГОНА = "для этого дерева нет зелёного прогона планки"
+
+
+def _названия_ворот(корень: Path) -> "set | None":
+    """Ворота, которые вердикт обязан назвать."""
     try:
-        muts = json.loads((REPO / "tests" / "mutations.json").read_text("utf-8"))
-        out["mutations"] = len(muts["mutations"])
-    except (OSError, ValueError, KeyError):
-        out["mutations"] = None
+        свод = json.loads((корень / "data" / "required-gates.json")
+                          .read_text("utf-8"))
+        return {g["gate"] for k in ("required", "advisory") for g in свод[k]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def принять_вердикт(путь: Path = None, корень: Path = REPO) -> tuple:
+    """(вердикт, "") или (None, причина). Годится только вердикт ЭТОГО дерева:
+    нет файла, чужой отпечаток, красные или не все ворота — отказ."""
+    путь = Path(путь) if путь else корень / ".gauntlet" / "verdict.json"
     try:
-        cov = json.loads((REPO / "data" / "plan-coverage.json").read_text("utf-8"))
-        out["mechanisms"] = len(cov["mechanisms"])
-    except (OSError, ValueError, KeyError):
+        в = json.loads(путь.read_text("utf-8"))
+    except FileNotFoundError:
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — вердикта нет"
+    except (OSError, ValueError):
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — вердикт не читается"
+    if not isinstance(в, dict) or not isinstance(в.get("gates"), list):
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — вердикт не той формы"
+    try:
+        текущий = отпечаток_дерева(корень)
+    except OSError as e:
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — отпечаток дерева не снят: {e}"
+    if в.get("tree") != текущий:
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — вердикт записан для другого дерева"
+    красные = [str(g.get("gate")) for g in в["gates"]
+               if not isinstance(g, dict) or g.get("status") != "pass"]
+    if красные:
+        return None, (f"{ПРИЧИНА_НЕТ_ПРОГОНА} — в вердикте не зелёные ворота: "
+                      + ", ".join(красные))
+    нужные = _названия_ворот(корень)
+    if нужные is None:
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — список ворот не прочитан"
+    нет = sorted(нужные - {g["gate"] for g in в["gates"]})
+    if нет:
+        return None, (f"{ПРИЧИНА_НЕТ_ПРОГОНА} — в вердикте нет ворот: "
+                      + ", ".join(нет))
+    м = в.get("mutations")
+    if not isinstance(м, dict) or not all(
+            isinstance(м.get(k), int) and not isinstance(м.get(k), bool)
+            for k in ("registered", "executed", "caught")):
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — в вердикте нет чисел мутаций"
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", str(в.get("at") or "")):
+        return None, f"{ПРИЧИНА_НЕТ_ПРОГОНА} — в вердикте нет даты"
+    return в, ""
+
+
+def число_модулей(корень: Path = REPO) -> int:
+    """Сколько модулей в пакете: файлы `*.py` в `tools/`, без `probe/`."""
+    return len(list((корень / "plugins" / "superstack" / "tools").glob("*.py")))
+
+
+def measured(вердикт: dict, корень: Path = REPO) -> dict:
+    """Числа продукта — измерением. Мутации и ворота — из вердикта прогона,
+    а не из длины реестра: реестр знает, сколько записано, вердикт — сколько
+    поймано."""
+    м = вердикт["mutations"]
+    out = {"mutations": м["registered"], "executed": м["executed"],
+           "caught": м["caught"], "modules": число_модулей(корень),
+           "gates_total": len(вердикт["gates"]),
+           "gates_green": sum(g["status"] == "pass" for g in вердикт["gates"]),
+           "date": str(вердикт["at"])[:10], "tree": вердикт["tree"]}
+    try:
+        import registry
+        out["mechanisms"] = len(registry.прочитать(корень, "карта")["mechanisms"])
+    except (OSError, ValueError, KeyError, Exception):  # noqa: BLE001 — registry.Сбой
         out["mechanisms"] = None
     return out
 
@@ -228,11 +354,6 @@ def версия_пакета(корень: Path = REPO) -> str:
     return v if re.fullmatch(r"\d+\.\d+\.\d+", v) else None
 
 
-_NUM = {
-    "tests": re.compile(r"\b\d+ (?=тест)"),
-}
-
-
 #: Строка, которой человек говорит: чисел в витрине нет НАМЕРЕННО.
 #: Признак живёт в самом README, а не во флаге запуска: флаг ставят один раз
 #: и дальше дописывают по привычке, а строка видна тому, кто правит текст, и
@@ -245,7 +366,7 @@ _NUM = {
 #: Половина, оставшаяся без обновления, — худший исход из возможных: она не
 #: пустая, она уверенно показывает числа прошлого релиза, а языковой
 #: переключатель ведёт человека прямо в неё.
-ВИТРИНЫ = ("README.md", "README.en.md")
+ВИТРИНЫ = ("README.md", "README.en.md", "README.zh.md", "README.es.md")
 
 #: Где в витрине стоит версия: бейдж в шапке и первая строка раздела «Статус».
 #: Оба места читаются как утверждение о пакете, который человек сейчас
@@ -278,7 +399,7 @@ def чужие_числа_мутаций(t: str, сколько: int) -> list[in
     Пустой список — витрина сходится сама с собой. Непустой означает, что в
     тексте живёт утверждение, которого никто не мерил: молчать о нём нельзя,
     потому что оно неотличимо от правды ровно до того момента, как читатель
-    откроет `tests/mutations.json` по ссылке, стоящей в той же строке.
+    откроет `tests/mutations/` по ссылке, стоящей в той же строке.
     """
     return [int(m.group(1))
             for шаблон in ЧИСЛА_МУТАЦИЙ
@@ -305,7 +426,73 @@ def место_под_версию(pub: Path) -> bool:
     return True
 
 
-def refresh_readme(pub: Path, nums: dict, tests: int) -> bool:
+#: Языки витрин: русская главная и английская. От языка зависят формы фраз.
+#: Китайская и испанская витрины своих чисел в тексте не держат: числа у них
+#: только в значках шапки, а значки переписываются одинаково на любом языке.
+#: Машинные строки (статус, прогон) им пишутся по-английски, если место есть.
+ЯЗЫК_ВИТРИНЫ = {"README.md": "ru", "README.en.md": "en",
+                "README.zh.md": "en", "README.es.md": "en"}
+
+#: Места под подстановку в самой витрине. Комментарий HTML на странице не виден,
+#: а выкладка заменяет его строкой, измеренной в этот раз.
+МЕСТО_ЗНАЧКА = "<!-- значок-сборки -->"
+МЕСТО_ПРОГОНА = "<!-- строка-прогона -->"
+
+#: Что обязано быть измерено, чтобы витрину вообще переписывать.
+ОБЯЗАТЕЛЬНЫЕ_ЧИСЛА = ("mutations", "executed", "caught", "mechanisms",
+                      "modules", "gates_green", "gates_total", "date", "tree")
+
+#: Предложение статуса: от «Версия X.» до первой строки, кончающейся точкой.
+СТАТУС = {"ru": r"^Версия \d+\.\d+\.\d+\. (?:Все|Ворота)(?:[^\n]*[^.\n]\n)*[^\n]*\.",
+          "en": r"^Version \d+\.\d+\.\d+\. (?:All|Bar)(?:[^\n]*[^.\n]\n)*[^\n]*\."}
+
+
+def _подстановки(nums: dict, tests: int) -> tuple:
+    """(шаблон, чем заменить, флаги)."""
+    return (
+        (r"\*\*\d+ registered mutations\*\*",
+         f'**{nums["mutations"]} registered mutations**', 0),
+        (r"\*\*\d+ зарегистрированных поломок\*\*",
+         f'**{nums["mutations"]} зарегистрированных поломок**', 0),
+        # «Каждая из N» верно при любом N; «N зарегистрированных поломок»
+        # ломалось на 724 и любом числе на 2, 3 и 4.
+        (r"(\| \*\*мутации\*\* \| )(?:каждая из )?\d+ [^|]+",
+         rf"\g<1>каждая из {nums['mutations']} зарегистрированных поломок "
+         "обязана уронить набор ", 0),
+        # Та же строка таблицы ворот в английской витрине. Без нее выкладка
+        # отказывала целиком: число оставалось прошлым, и сверка «что
+        # осталось» честно называла его немеренным.
+        (r"(\| \*\*mutations\*\* \| )\d+( registered mutations)",
+         rf"\g<1>{nums['mutations']}\g<2>", 0),
+        (r"^\d+ тест\w* · \d+ мутаци\w*, (?:все ловятся|поймано \d+ из \d+)"
+         r" · \d+ механизм\w*\.", сводка(nums, tests, "ru"), re.M),
+        (r"^\d+ tests · \d+ mutations, (?:all caught|caught \d+ of \d+)"
+         r" · \d+ mechanisms\.", сводка(nums, tests, "en"), re.M),
+        (r"(badge/tests-)\d+(-)", rf"\g<1>{tests}\g<2>", 0),
+        (r"(badge/mutations-)\d+(-)", rf"\g<1>{nums['mutations']}\g<2>", 0),
+        (r"(\*\*да\*\*, )\d+( зарегистрированных \(`tests/mutations(?:\.json|/)`\))",
+         rf"\g<1>{nums['mutations']}\g<2>", 0),
+        (r"(\*\*yes\*\*, )\d+( registered \(`tests/mutations(?:\.json|/)`\))",
+         rf"\g<1>{nums['mutations']}\g<2>", 0),
+    )
+
+
+def _дописать(t: str, язык: str, nums: dict, версия: str,
+              значок: "str | None") -> str:
+    """Модули, статус, строка прогона и значок. Нет места — не отказ: место
+    в настоящих витринах держит тест."""
+    модулей = nums["modules"]
+    t = re.sub(r"\b\d+ модул\w+", lambda _m: форма_модулей(модулей), t)
+    t = re.sub(r"\b\d+ modules?\b", f"{модулей} modules", t)
+    t = re.sub(СТАТУС[язык], lambda _m: строка_статуса(nums, версия, язык),
+               t, flags=re.M)
+    t = t.replace(МЕСТО_ПРОГОНА, строка_прогона(nums, язык))
+    return re.sub(re.escape(МЕСТО_ЗНАЧКА) + r"\n?",
+                  lambda _m: (значок + "\n") if значок else "", t)
+
+
+def refresh_readme(pub: Path, nums: dict, tests: int,
+                   origin: "str | None" = None) -> bool:
     """Переписать числа в README на измеренные.
 
     Возвращает False в двух случаях, и оба означают одно: витрине верить
@@ -317,12 +504,11 @@ def refresh_readme(pub: Path, nums: dict, tests: int) -> bool:
     скрипт печатает «обновлено», а витрина продолжает показывать числа
     прошлого релиза. Так и вышло — числа правили руками весь релиз.
 
-    Версия — такое же число, и до сих пор она была исключением: её никто не
-    пересчитывал, и после выкладки 0.11.0 обе половины витрины уверенно
-    показывали 0.10.0. Теперь она берётся из манифеста и обязана найти себе
-    место в КАЖДОЙ витрине: бейдж в шапке и строку в разделе «Статус».
-    Не нашла — выкладка стоит, потому что молчание тут неотличимо от того,
-    как было.
+    Версия берётся из манифеста и обязана найти себе место в КАЖДОЙ витрине:
+    бейдж в шапке и строку в разделе «Статус». Не нашла — выкладка стоит.
+
+    Числа мутаций и ворот — из вердикта, число модулей — обмером каталога;
+    не мерянное число (модули, строки кода) останавливает выкладку.
 
     Витрина без чисел бывает и намеренной. Тогда это сказано ВСЛУХ строкой
     `<!-- без чисел -->` в самом README: рядом с текстом, к которому она
@@ -335,35 +521,13 @@ def refresh_readme(pub: Path, nums: dict, tests: int) -> bool:
     показывает числа прошлого релиза. Поэтому «нечего править» считается ДЛЯ
     КАЖДОЙ найденной витрины отдельно.
     """
-    if None in (nums.get("mutations"), nums.get("mechanisms")) or tests is None:
+    if any(nums.get(k) is None for k in ОБЯЗАТЕЛЬНЫЕ_ЧИСЛА) or tests is None:
         return False
-    # Версия НЕ приходит аргументом: аргумент можно набрать руками, и тогда
-    # витрина снова утверждает то, чего никто не измерял. Читается там же, где
-    # её читает установщик, — в манифесте приватного дерева.
+    # Версия не аргумент: читается там же, где её читает установщик.
     версия = версия_пакета()
     if версия is None:
         return False
-    подстановки = (
-        (r"\*\*\d+ registered mutations\*\*",
-         f'**{nums["mutations"]} registered mutations**', 0),
-        (r"\*\*\d+ зарегистрированных поломок\*\*",
-         f'**{nums["mutations"]} зарегистрированных поломок**', 0),
-        (r"(\| \*\*мутации\*\* \| )\d+ [^|]+",
-         rf"\g<1>{nums['mutations']} зарегистрированных поломок, "
-         "каждая обязана уронить набор ", 0),
-        (r"^\d+ тест\w* · \d+ мутаци\w*, все ловятся · \d+ механизм\w*\.",
-         f'{tests} тестов · {nums["mutations"]} мутаций, все ловятся · '
-         f'{nums["mechanisms"]} механизмов.', re.M),
-        (r"^\d+ tests · \d+ mutations, all caught · \d+ mechanisms\.",
-         f'{tests} tests · {nums["mutations"]} mutations, all caught · '
-         f'{nums["mechanisms"]} mechanisms.', re.M),
-        (r"(badge/tests-)\d+(-)", rf"\g<1>{tests}\g<2>", 0),
-        (r"(badge/mutations-)\d+(-)", rf"\g<1>{nums['mutations']}\g<2>", 0),
-        (r"(\*\*да\*\*, )\d+( зарегистрированных \(`tests/mutations\.json`\))",
-         rf"\g<1>{nums['mutations']}\g<2>", 0),
-        (r"(\*\*yes\*\*, )\d+( registered \(`tests/mutations\.json`\))",
-         rf"\g<1>{nums['mutations']}\g<2>", 0),
-    )
+    подстановки = _подстановки(nums, tests)
     обновлено = 0
     for имя in ВИТРИНЫ:
         p = pub / имя
@@ -385,11 +549,11 @@ def refresh_readme(pub: Path, nums: dict, tests: int) -> bool:
             заменено += сколько
         if not заменено:
             return False
-        # Подстановки отчитались «сколько заменил», а спросить надо «что
-        # осталось». Число, до которого не дотянулась ни одна замена, тут и
-        # ловится — до записи, а не после публикации.
+        язык = ЯЗЫК_ВИТРИНЫ[имя]
+        t = _дописать(t, язык, nums, версия, значок_сборки(origin, язык))
+        # Спросить надо не «сколько заменил», а «что осталось».
         чужие = чужие_числа_мутаций(t, nums["mutations"])
-        if чужие:
+        if чужие or чужие_числа_модулей(t, nums["modules"]):
             return False
         p.write_text(t, encoding="utf-8")
         обновлено += 1
@@ -397,29 +561,48 @@ def refresh_readme(pub: Path, nums: dict, tests: int) -> bool:
 
 
 def почему_не_обновилась(nums: dict, tests, pub: Path = None) -> str:
-    """Причины отказа — разными словами, потому что чинятся в разных файлах.
-
-    «Измерить не удалось» правится в наборе и в данных, «версия не измерена» —
-    в манифесте, «в витрине нечего править» — в самом README, и внутри него
-    бейдж и строка-сводка лежат в разных местах. Один общий текст отправлял бы
-    чинить не то.
-    """
-    if None in (nums.get("mutations"), nums.get("mechanisms")) or tests is None:
+    """Причины отказа — разными словами: чинятся они в разных файлах."""
+    if any(nums.get(k) is None for k in ОБЯЗАТЕЛЬНЫЕ_ЧИСЛА) or tests is None:
         return "числа в README не обновлены — измерить не удалось"
-    if версия_пакета() is None:
+    версия = версия_пакета()
+    if версия is None:
         return "версия пакета не измерена — манифест маркетплейса не прочитан"
     if pub is not None and not место_под_версию(pub):
         return "версия в витрине не найдена — подставить её некуда"
+    for имя in ВИТРИНЫ if pub is not None else ():
+        p = pub / имя
+        if not p.is_file():
+            continue
+        t = p.read_text("utf-8", errors="replace")
+        if БЕЗ_ЧИСЕЛ in t:
+            continue
+        for шаблон, чем, флаги in _подстановки(nums, tests):
+            t = re.sub(шаблон, чем, t, flags=флаги)
+        язык = ЯЗЫК_ВИТРИНЫ[имя]
+        t = _дописать(t, язык, nums, версия, None)
+        чужие = (чужие_числа_мутаций(t, nums["mutations"])
+                 + чужие_числа_модулей(t, nums["modules"]))
+        if чужие:
+            return (f"в {имя} осталось число, которого никто не мерил: "
+                    f"{чужие[0]} — витрина не обновлена")
     return "числа в README не найдены — витрина не обновлена"
 
 
 def run_tests(pub: Path) -> tuple:
     """(код, сколько прошло). Набор гоняется В ПУБЛИЧНОМ дереве, а не в своём:
     разбиение литералов меняет файлы, и проверять надо то, что выкладывается."""
+    # Параллельно, когда pytest-xdist есть: последовательно набор идёт около
+    # 23 минут и не влезал в предел 15 минут — выкладка 0.16.0 упёрлась бы в
+    # таймаут (15.12.2026). Заказы параллельности дальше в тесты не идут.
+    cmd = [sys.executable, "-m", "pytest", "tests/", "-q"]
+    if importlib.util.find_spec("xdist") is not None:
+        cmd += ["-n", "auto"]
     try:
-        p = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-q"],
-                           cwd=str(pub), capture_output=True, text=True, timeout=900,
-                           env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
+        p = subprocess.run(cmd, cwd=str(pub), capture_output=True, text=True, timeout=2700,
+                           env={**{k: v for k, v in os.environ.items()
+                                   if k not in ("SUPERSTACK_PYTEST_WORKERS",
+                                                "SUPERSTACK_BASELINE_GREEN")},
+                                "SUPERSTACK_IGNORE_PAUSE": "1",
                                 "PYTHONDONTWRITEBYTECODE": "1", "NO_COLOR": "1"})
     except (OSError, subprocess.TimeoutExpired) as e:
         return 127, None, str(e)
@@ -443,9 +626,7 @@ def carry(pub: Path) -> None:
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns(
-            "__pycache__", "*.pyc", ".pytest_cache", ".git",
-            ".mutation-lock"))
-
+            *ИГНОР_ПЕРЕНОСА))
 
 
 #: Что живёт в публичном дереве по праву, не приезжая из приватного: история,
@@ -530,8 +711,25 @@ def _склонировать(адрес: str, куда: Path) -> tuple:
     return r.returncode, (r.stderr or "").strip()[-200:]
 
 
+def _origin(pub: Path) -> "str | None":
+    """Адрес origin публичного дерева. Нет — None."""
+    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(pub),
+                       capture_output=True, text=True)
+    return (r.stdout or "").strip() or None
+
+
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv = list(sys.argv[1:])
+    путь_вердикта = None
+    if "--verdict" in argv:
+        i = argv.index("--verdict")
+        if i + 1 >= len(argv):
+            print("вызов: sync_public.py <каталог> --verdict <файл>",
+                  file=sys.stderr)
+            return 3
+        путь_вердикта = argv[i + 1]
+        del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith("--")]
     push = "--push" in sys.argv[1:]
     if len(args) != 1:
         print(__doc__.strip().split("\n\n")[-1], file=sys.stderr)
@@ -542,19 +740,31 @@ def main() -> int:
               file=sys.stderr)
         return 3
 
+    # Первым делом, до переноса: без зелёного вердикта этого дерева выкладка
+    # не трогает в публичном дереве ни одного файла.
+    вердикт, причина = принять_вердикт(путь_вердикта)
+    if вердикт is None:
+        print("ВЫКЛАДЫВАТЬ НЕЛЬЗЯ", file=sys.stderr)
+        print(f"  ! {причина}", file=sys.stderr)
+        print(json.dumps({"target": str(pub), "status": "blocked",
+                          "blocking": [причина]}, ensure_ascii=False, indent=1))
+        return 1
+
     carry(pub)
     # Подметается ДО прогона: набор обязан идти по тому дереву, которое уедет,
     # а не по нему же плюс вчерашние файлы.
     stale = подмести(pub, push)
     chopped = split_literals(pub / "tests")
     code, passed, tail = run_tests(pub)
-    nums = measured()
-    fresh = refresh_readme(pub, nums, passed)
+    nums = measured(вердикт)
+    origin = _origin(pub)
+    fresh = refresh_readme(pub, nums, passed, origin)
     a = audit(pub)
 
     report = {"target": str(pub), "literals_split": chopped,
               "tests_passed": passed, "tests_exit": code,
               "readme_refreshed": fresh,
+              "build_badge": значок_сборки(origin, "ru"),
               "stale": stale, "stale_removed": bool(stale) and push, **nums, **a}
 
     blocking = []
@@ -584,6 +794,9 @@ def main() -> int:
         print(f"  лишнее в публичном дереве ({len(stale)}): {', '.join(stale)}"
               + (" — убрано" if push else " — останется, пока не --push"),
               file=sys.stderr)
+    if report["build_badge"] is None:
+        print("  значка сборки нет: origin публичного дерева не на github.com "
+              "или не задан", file=sys.stderr)
     for b in blocking:
         print(f"  ! {b}", file=sys.stderr)
 
@@ -593,8 +806,10 @@ def main() -> int:
 
     if push:
         subprocess.run(["git", "add", "-A"], cwd=str(pub), check=False)
+        # Код писал Claude: соавтор в каждом коммите выкладки, и GitHub
+        # показывает его в списке участников рядом с владельцем.
         msg = (f"sync: {passed} тестов · {nums['mutations']} мутаций · "
-               f"{nums['mechanisms']} механизмов")
+               f"{nums['mechanisms']} механизмов\n\n{СОАВТОР}")
         subprocess.run(["git", "commit", "-q", "-m", msg], cwd=str(pub), check=False)
         r = subprocess.run(["git", "push", "-q", "origin", "main"], cwd=str(pub),
                            capture_output=True, text=True)

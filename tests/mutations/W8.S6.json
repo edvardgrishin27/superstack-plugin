@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "w8s6.measure-crashes-on-codex",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "    if d is None:\n        return {\"status\": \"unknown\", \"dir\": None,",
+   "replace": "    if False:\n        return {\"status\": \"unknown\", \"dir\": None,",
+   "why": "на Codex замер падает на пустом каталоге вместо честного «не измерено»"
+  },
+  {
+   "id": "w8s6.measure-reads-claude-on-codex",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "    return host.журналы(slug)\n",
+   "replace": "    return Path.home() / \".claude\" / \"projects\" / slug\n",
+   "why": "на Codex замер ищет журналы Claude Code, находит пустоту или чужое и называет это расходом"
+  },
+  {
+   "id": "w8s6.codex-called-checked",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "ХОСТЫ_ПРОВЕРЕНЫ = (\"claude\",)",
+   "replace": "ХОСТЫ_ПРОВЕРЕНЫ = (\"claude\", \"codex\")",
+   "why": "Codex назван проверенным без живого прогона, и человек не слышит, что там иначе"
+  },
+  {
+   "id": "w8s6.stop-guard-gap-silent",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "    if not host.сторож_хода():",
+   "replace": "    if False:",
+   "why": "хост без подтвержденного сторожа хода молчит об этом: «готово» выглядит защищенным"
+  },
+  {
+   "id": "w8s6.design-canvas-gap-silent",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "    (\"холст дизайна\",\n     \"холста Claude Design на Codex нет",
+   "replace": "    (\"\",\n     \"холста Claude Design на Codex нет",
+   "why": "человек на Codex не узнает, что холста нет, и ждет дизайна, подтянутого в код"
+  },
+  {
+   "id": "w8s6.design-phase-waits-for-canvas",
+   "file": "plugins/superstack/skills/go/phases/direction.md",
+   "find": "На Codex холста нет вовсе",
+   "replace": "На Codex холст есть",
+   "why": "фаза дизайна на Codex зовет холст, которого нет, и стоит"
+  }
+ ]
+}

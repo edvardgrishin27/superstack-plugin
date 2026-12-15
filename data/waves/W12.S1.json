@@ -1,0 +1,16 @@
+{
+ "W12.S1": {
+  "mutations": [
+   "w12s1.contrast-low-blocks",
+   "w12s1.tap-target-links",
+   "w12s1.contrast-by-ancestors"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/data/design-checks.json"
+  ]
+ }
+}

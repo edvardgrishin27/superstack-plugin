@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "readme.update-step-dropped",
+   "file": "README.md",
+   "find": "CLAUDECODE= claude plugin marketplace update superstack",
+   "replace": "CLAUDECODE= claude plugin marketplace list",
+   "why": "из инструкции пропадает обновление маркетплейса — на машине с прошлой установкой ставится версия по СТАРОМУ списку из кэша. Команда зелёная, плагин установлен, версия не та, и отличить это по выводу нельзя"
+  },
+  {
+   "id": "readme.silent-about-the-red-first-command",
+   "file": "README.md",
+   "find": "already installed",
+   "replace": "успешно добавлен",
+   "why": "витрина перестаёт предупреждать, что первая команда на повторной установке краснеет — агент останавливается на ней и сообщает человеку, что установка провалилась, хотя провала нет"
+  },
+  {
+   "id": "readme.install-key-drifts-from-the-manifest",
+   "file": ".claude-plugin/marketplace.json",
+   "find": "      \"name\": \"superstack\",\n      \"source\": \"./plugins/superstack\",",
+   "replace": "      \"name\": \"superstack-all\",\n      \"source\": \"./plugins/superstack\",",
+   "why": "имя пакета в маркетплейсе расходится с ключом установки в README — команда из витрины отвечает «plugin not found», и человек читает это как поломку продукта, а не как опечатку в документации"
+  },
+  {
+   "id": "readme.install-text-promises-any-agent",
+   "file": "README.md",
+   "find": "Плагин работает только в Claude Code. Вставь этот текст своему Claude Code, он\nсделает все сам.",
+   "replace": "Вставь этот текст своему агенту, Claude Code, Cursor или Codex. Он сделает все сам.",
+   "why": "витрина снова обещает, что текст установки годится любому агенту. Команд `claude plugin …` нет нигде, кроме Claude Code: человек получает отказ на первом же шаге и читает его как поломку продукта, а не как чужой инструмент"
+  },
+  {
+   "id": "readme.summary-line-loses-the-shape-the-sync-rewrites",
+   "file": "README.md",
+   "find": ", все ловятся · ",
+   "replace": ", все ловятся, ",
+   "why": "строка-сводка расходится с подстановкой в tools/sync_public.py — замена перестаёт совпадать, и витрина навсегда показывает числа прошлого релиза. Поломка молчаливая: скрипт отчитывается об успехе по другим заменам"
+  },
+  {
+   "id": "readme.comparison-drops-our-own-column",
+   "file": "README.md",
+   "find": "| Что сравниваем | SUPERSTACK | Superpowers | Skills Matt Pocock |",
+   "replace": "| Что сравниваем | Superpowers | Skills Matt Pocock |",
+   "why": "витрина перестаёт сравнивать себя: из таблицы уходит наша колонка, и на месте ответа «чем это отличается» остаётся обзор чужих наборов — страница при этом выглядит целой, и человек уходит выбирать вслепую"
+  }
+ ]
+}

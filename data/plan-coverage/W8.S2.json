@@ -1,0 +1,31 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S2.host-layer",
+   "layer": "хост",
+   "mechanism": "прослойка среды знает хост, каталог данных, флаг паузы и журналы; на Claude Code пути прежние до байта",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def флаг_паузы() -> Path:"
+   }
+  },
+  {
+   "id": "W8.S2.one-pause-check",
+   "layer": "хост",
+   "mechanism": "проверка паузы одной копией в host.py вместо 64; инструменты ее импортируют",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def halt_if_paused(флаг: \"Path | None\" = None) -> None:"
+   }
+  },
+  {
+   "id": "W8.S2.home-ratchet",
+   "layer": "хост",
+   "mechanism": "храповик Path.home() вне прослойки: число мест может только падать",
+   "evidence": {
+    "file": "data/home-ratchet.json",
+    "contains": "\"count\": 19"
+   }
+  }
+ ]
+}

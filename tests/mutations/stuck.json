@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "stuck.blind-to-substring-shape",
+   "file": "tools/gauntlet.py",
+   "find": "    if find in replace:\n        return replace in text",
+   "replace": "    if False:\n        return replace in text",
+   "why": "сторож снова слеп к мутации-добавлению (искомое — подстрока заменяющего): «tools: …, Task» остаётся в дереве, а сторож рапортует «застрявших 0», и поломка находится на круг позже"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "w10s3.hooks-keep-claude-root",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "    текст = текст.replace('python3 \\\\\"${CLAUDE_PLUGIN_ROOT}/', f'{ХОСТ}python3 \\\\\"{куда}/')",
+   "replace": "    pass",
+   "why": "хуки ищут себя по переменной, которую мост подставит не везде"
+  },
+  {
+   "id": "w10s3.hooks-without-host",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "f'{ХОСТ}python3 \\\\\"{куда}/'",
+   "replace": "f'python3 \\\\\"{куда}/'",
+   "why": "хуки на DeepSeek Harness думают, что работают в Claude Code"
+  },
+  {
+   "id": "w10s3.skills-without-host",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "база.переписать(md.read_text(\"utf-8\"), адрес, ХОСТ)",
+   "replace": "база.переписать(md.read_text(\"utf-8\"), адрес, \"\")",
+   "why": "инструменты из навыков на DeepSeek Harness пишут в каталог Claude Code"
+  },
+  {
+   "id": "w10s3.build-over-source",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "    if база.опасно(куда):\n        raise",
+   "replace": "    if False:\n        raise",
+   "why": "сборка поверх исходника стирает сам плагин"
+  },
+  {
+   "id": "w10s3.patch-wrong-config",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "          configPath: '{куда / 'hooks.json'}'\"",
+   "replace": "          configPath: '{куда}'\"",
+   "why": "режим SUPERSTACK указывает мосту папку вместо hooks.json, и хуки молчат"
+  },
+  {
+   "id": "w10s3.bridge-in-root",
+   "file": "plugins/superstack/tools/dsh_package.py",
+   "find": "            \"- insert:\\n\" + \"\\n\".join(\"    \" + s for s in блок) + \"\\n\")",
+   "replace": "            \"- insert:\\n\" + \"\\n\".join(\"    \" + s for s in блок[-5:]) + \"\\n\")",
+   "why": "мост ставится в корень профиля, где сессий не слышит: хуки не срабатывают ни разу"
+  }
+ ]
+}

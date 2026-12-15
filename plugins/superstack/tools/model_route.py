@@ -86,7 +86,6 @@ import collect  # noqa: E402
 import data_rollback  # noqa: E402
 import handoff  # noqa: E402
 import progress  # noqa: E402
-import verify  # noqa: E402
 
 #: Тиры. Имена — те, которые понимает хост в поле модели и в вызове субагента.
 ДОРОГОЙ = "opus"
@@ -190,20 +189,27 @@ def решить(задача: dict, решения: list, заход_номер
                    "признака механического: неизвестное не повод удешевлять"}
 
 
-def заход(проект: Path) -> tuple:
-    """Который это заход по счёту и откуда взято число.
+def заход(проект: Path, задача: str = "") -> tuple:
+    """Который это заход ЭТОЙ задачи и откуда взято число.
 
-    Счётчик берётся у ПРОВЕРКИ — у той самой, что уже считает подряд идущие
-    провалы одного проекта. Свой второй счётчик разошёлся бы с ним на второй
-    неделе, и спорить они стали бы в тот момент, когда нужен точный ответ.
+    Счётчик берётся у лестницы ремонта этой задачи (`.superstack/review-<id>.json`:
+    дозапросы, повторы, смены подхода), а не у проверки проекта. Проверка
+    считала провалы всего проекта и жила между сессиями: красный конец
+    вчерашнего прогона поднимал цену каждой следующей задачи. Новый счётчик
+    не заводится: поля лестницы уже есть, и второй счётчик разошёлся бы с ней.
     """
-    записи = verify._load_attempts(verify._state_path())
-    серия = verify._series(записи, str(Path(проект).expanduser().resolve()))
     try:
-        число = int(серия.get("attempt", 0))
-    except (TypeError, ValueError):
-        число = 0
-    return число + 1, f"счётчик проверки: подряд идущих провалов {число}"
+        d = json.loads((Path(проект) / ".superstack" / f"review-{задача}.json")
+                       .read_text("utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    число = 0
+    for поле in ("followups", "retries", "approaches"):
+        try:
+            число += int((d if isinstance(d, dict) else {}).get(поле) or 0)
+        except (TypeError, ValueError):
+            pass
+    return число + 1, f"повторы этой задачи: {число}"
 
 
 def _включено(значение) -> bool:
@@ -217,7 +223,31 @@ def доставка(версия: "str | None", маршрутизация: "bo
     Три исхода вместо двух намеренно. Молчаливое «всё в порядке» на неизмеренной
     версии — это ровно тот отказ, ради которого инструмент писался: дорогая
     задача уезжает моделью сессии, а отчёт утверждает обратное.
+
+    На Codex поле модели у помощника есть (data/hosts/codex.json:
+    subagent-model), но модели там другие, а сопоставления тиров с ними нет:
+    помощник наследует модель главного. Это «неизвестно», а не «доедет».
     """
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import host
+    if host.хост(окружение) == host.CODEX:
+        return {"состояние": НЕИЗВЕСТНО,
+                "почему": "на Codex помощник берет модель главного: "
+                          "сопоставления тиров с моделями Codex нет, и выбор "
+                          "тира до исполнителя не доедет"}
+    if host.хост(окружение) == host.DEEPSEEK:
+        # data/hosts/deepseek.json: subagent-presets — помощники задаются
+        # пресетами профиля, файлов помощников с моделью там нет.
+        return {"состояние": НЕИЗВЕСТНО,
+                "почему": "на DeepSeek Harness помощники задаются пресетами "
+                          "профиля: выбор тира SUPERSTACK до них не доедет"}
+    if host.хост(окружение) == host.ANTIGRAVITY:
+        # data/hosts/antigravity.json: subagent-model — inherit, flash_lite,
+        # flash или pro; тиров Claude там нет, помощник наследует модель.
+        return {"состояние": НЕИЗВЕСТНО,
+                "почему": "на Antigravity помощнику задается только уровень "
+                          "(inherit, flash, pro), а не модель: выбор тира Claude "
+                          "до него не доедет, помощник берет модель главного"}
     if _включено(окружение.get(СИЛОЙ)):
         return {"состояние": НЕ_ДОЕДЕТ,
                 "почему": f"{СИЛОЙ} включён: хост гонит всех субагентов одной "
@@ -324,12 +354,9 @@ def человеку(v: dict) -> str:
     return "\n".join(строки)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _flag(argv: list, name: str, default=None):
@@ -385,7 +412,7 @@ def main() -> int:
             print(f"НЕ УДАЛОСЬ: --attempt не число: {явный}", file=sys.stderr)
             return 3
     else:
-        номер, откуда = заход(проект)
+        номер, откуда = заход(проект, задача["id"])
 
     решения = handoff.read_adrs(Path(_flag(argv, "--adr")).expanduser()
                                if _flag(argv, "--adr") else None)

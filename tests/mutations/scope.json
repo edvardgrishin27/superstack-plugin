@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "scope.prefix-match-catches-siblings",
+   "file": "plugins/superstack/tools/enable.py",
+   "find": "        if p == e or e in p.parents:",
+   "replace": "        if str(p).startswith(entry):",
+   "why": "совпадение считается по строке, а не по сегментам пути: соседний каталог «проект-обучение» заводится записью «проект» — то есть ровно тот случай, ради которого гейт и появился"
+  },
+  {
+   "id": "scope.starting-skill-does-not-mark",
+   "file": "plugins/superstack/skills/go/phases/0-завести.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/enable.py\" .",
+   "replace": "# отметка проекта не ставится",
+   "why": "скилл перестаёт отмечать проект — хуки молчат там, где систему как раз позвали, и гейт верификации не срабатывает вовсе"
+  },
+  {
+   "id": "scope.enable-accepts-anything-again",
+   "file": "plugins/superstack/tools/enable.py",
+   "find": "    reason = too_broad(path)\n    if reason:\n        raise TooBroad(reason)\n",
+   "replace": "",
+   "why": "заведение снова принимает любой каталог, включая домашний: новый чат в десктопном приложении заведёт все проекты машины разом, и гейт верификации начнёт срабатывать там, где человек систему не звал"
+  },
+  {
+   "id": "scope.forget-requires-exact-match-again",
+   "file": "plugins/superstack/tools/enable.py",
+   "find": "    target = enabled_for(path)",
+   "replace": "    target = str(path.resolve()) if str(path.resolve()) in known() else None",
+   "why": "отмена из подкаталога снова отвечает «не был заведён» и ничего не делает, хотя проверка в том же месте говорит «заведён» — путь назад недоступен именно оттуда, где человек находится"
+  },
+  {
+   "id": "scope.profile-phase-lies-again",
+   "file": "plugins/superstack/skills/superstack/SKILL.md",
+   "find": "В твоём проекте ничего\nне поменяю — только отмечу у себя",
+   "replace": "Ничего менять не буду —\nтолько смотреть. И ещё отмечу у себя",
+   "why": "агент снова обещает человеку, что ничего не изменится, хотя следующей же строкой пишет отметку на диск — ложь в первой фразе знакомства с продуктом"
+  },
+  {
+   "id": "scope.refusal-swallowed-by-next-command",
+   "file": "plugins/superstack/skills/superstack/SKILL.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/enable.py\" . || exit $?",
+   "replace": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/enable.py\" .",
+   "why": "отказ заведения перестаёт останавливать фазу: следующая команда отрабатывает успешно и маскирует его, человек не узнаёт, что система здесь работать не будет"
+  }
+ ]
+}

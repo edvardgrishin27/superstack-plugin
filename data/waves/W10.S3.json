@@ -1,0 +1,19 @@
+{
+ "W10.S3": {
+  "mutations": [
+   "w10s3.hooks-keep-claude-root",
+   "w10s3.hooks-without-host",
+   "w10s3.skills-without-host",
+   "w10s3.build-over-source",
+   "w10s3.patch-wrong-config",
+   "w10s3.bridge-in-root"
+  ],
+  "tests": [
+   "tests/test_host_deepseek.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/dsh_package.py",
+   "plugins/superstack/hosts/deepseek/INSTALL.md"
+  ]
+ }
+}

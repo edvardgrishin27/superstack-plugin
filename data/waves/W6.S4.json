@@ -1,0 +1,17 @@
+{
+ "W6.S4": {
+  "mutations": [
+   "step.mutations-skipped",
+   "step.quick-skipped",
+   "step.missing-step-accepted",
+   "step.no-mutations-accepted"
+  ],
+  "tests": [
+   "tests/test_accept_step.py"
+  ],
+  "files": [
+   "tools/accept_step.py",
+   "tests/test_accept_step.py"
+  ]
+ }
+}

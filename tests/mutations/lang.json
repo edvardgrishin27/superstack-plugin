@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "lang.record-is-not-read",
+   "file": "plugins/superstack/tools/lang.py",
+   "find": "    got = (state or {}).get(\"lang\")",
+   "replace": "    got = None",
+   "why": "записанный язык перестаёт читаться: человек назвал английский в первой фразе, фаза 0 его записала, а отчёт и ответ на «где я» всё равно приходят по-русски — молча и с кодом 0"
+  }
+ ]
+}

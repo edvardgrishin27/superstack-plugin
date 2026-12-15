@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "CONTROL.installed-drift",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "сверка «то ли запускается, что правишь»: файл за файлом по отпечатку между репозиторием и установленной копией — нашла семь разошедшихся пакетов при зелёном наборе",
+   "evidence": {
+    "file": "plugins/superstack/tools/installed_drift.py",
+    "contains": "def compare(repo: Path, name: str) -> dict:"
+   }
+  }
+ ]
+}

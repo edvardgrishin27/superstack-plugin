@@ -1,0 +1,23 @@
+{
+ "README4": {
+  "mutations": [
+   "readme4.zh-not-refreshed",
+   "readme4.es-not-carried",
+   "readme4.en-gate-row-not-rewritten",
+   "readme4.comparison-cell-path-drift",
+   "readme4.switcher-loses-spanish",
+   "readme4.short-showcase-types-a-count"
+  ],
+  "tests": [
+   "tests/test_readme_languages.py",
+   "tests/test_sync_public.py"
+  ],
+  "files": [
+   "README.md",
+   "README.en.md",
+   "README.zh.md",
+   "README.es.md",
+   "tools/sync_public.py"
+  ]
+ }
+}

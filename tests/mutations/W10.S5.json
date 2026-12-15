@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w10s5.phase-name-unchecked",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "            if rest[0] not in PHASES:\n",
+   "replace": "            if False:\n",
+   "why": "агент пишет свой этап («План готов»), и лента панели гаснет целиком"
+  },
+  {
+   "id": "w10s5.part-zero",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    : tasks.length && !начато\n",
+   "replace": "    : false\n",
+   "why": "до начала работы панель пишет «это часть 0 из 3»"
+  },
+  {
+   "id": "w10s5.building-line-broken",
+   "file": "plugins/superstack/data/plain-ru.json",
+   "find": "      \"say_building\": \"В работе: {what}.\",",
+   "replace": "      \"say_building\": \"Пишу {what}.\",",
+   "why": "панель пишет «Пишу публичная страница записи»: имя части в именительном падеже после глагола"
+  }
+ ]
+}

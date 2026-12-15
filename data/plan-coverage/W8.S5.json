@@ -1,0 +1,22 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S5.two-packages-agree",
+   "layer": "выпуск",
+   "mechanism": "два пакета из одного дерева: план и выкладка сверяют имя, версию, маркетплейсы и помощников для Codex; разошлись — выпуска нет, код 1",
+   "evidence": {
+    "file": "tools/release.py",
+    "contains": "def пакеты_сошлись() -> None:"
+   }
+  },
+  {
+   "id": "W8.S5.codex-install",
+   "layer": "выпуск",
+   "mechanism": "установка на Codex: одна фраза агенту и одна фраза про доверие хукам, без обещания живого прогона",
+   "evidence": {
+    "file": "plugins/superstack/hosts/codex/INSTALL.md",
+    "contains": "доверь хукам SUPERSTACK"
+   }
+  }
+ ]
+}

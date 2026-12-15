@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W9.S2.hook-bridge",
+   "layer": "хост",
+   "mechanism": "мост хуков Antigravity: вход и выход переводятся, хуки остаются одной копией; на собственном сбое мост держит ход, повторный заход отпускает; реплика человека пишется один раз до конца хода",
+   "evidence": {
+    "file": "plugins/superstack/hooks/agy_bridge.py",
+    "contains": "def ответ_stop(код: int, out: str, err: str) -> dict:"
+   }
+  }
+ ]
+}

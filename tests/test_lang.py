@@ -79,7 +79,7 @@ class TestTheRecordedLanguageReachesTheHuman(unittest.TestCase):
         run = _прогон(self.root, "en")
         текст = rp.human(rp.gather(run))
         self.assertIn("HOW TO OPEN", текст)
-        self.assertIn("WHAT IS READY", текст)
+        self.assertIn("WHAT A MACHINE CHECKED", текст)
         self.assertNotIn("КАК ОТКРЫТЬ", текст)
 
     def test_the_same_record_turns_the_where_am_i_answer(self):
@@ -90,7 +90,9 @@ class TestTheRecordedLanguageReachesTheHuman(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-300:])
         строка = json.loads(r.stdout)["line"]
         self.assertIn("We stopped at the step", строка)
-        self.assertIn("Report", строка, "название этапа осталось русским")
+        # С волны 3 этап для «где я» вычисляется по следам, как на панели;
+        # следы этого прогона — проверенные части, то есть приёмка.
+        self.assertIn("Acceptance", строка, "название этапа осталось русским")
         self.assertTrue(run.is_dir())
 
     def test_without_the_record_everything_stays_russian(self):

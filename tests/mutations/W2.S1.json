@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "blind.diff-from-head-not-start",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    база = точка[\"sha\"]",
+   "replace": "    база = \"HEAD\"",
+   "why": "пакет снова собирается от последнего сохранения: каждый таск уже в нём, судья видит пустоту или хвост работы и судит огрызок как всю работу"
+  },
+  {
+   "id": "blind.truncated-stays-ready",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    if packet[\"truncated\"]:",
+   "replace": "    if False:",
+   "why": "пакет, из которого выпала часть работы, снова объявлен готовым: судья выносит вердикт о всей работе, видя её часть"
+  },
+  {
+   "id": "blind.lock-files-shown",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    if is_service(путь):\n        return СЛУЖЕБНОЕ",
+   "replace": "    if False:\n        return СЛУЖЕБНОЕ",
+   "why": "lock-файлы и сборка снова идут судье: одно такое изменение съедает предел пакета и выталкивает настоящую работу"
+  },
+  {
+   "id": "coverage.base-is-head",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "        base = точка[\"sha\"]",
+   "replace": "        base = \"HEAD\"",
+   "why": "без --base покрытие снова меряется от последнего сохранения: работа прогона уже в нём, и непокрытые строки не видны"
+  },
+  {
+   "id": "coverage.zero-lines-pass-with-commits",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "        if коммитов_прогона:",
+   "replace": "        if False:",
+   "why": "ноль изменённых строк при коммитах прогона снова читается как «покрыто»: слово «покрыто» звучит над неизмеренной работой"
+  },
+  {
+   "id": "checkpoint.start-skips-dirty-snapshot",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "    if _изменённое(root, привязка[\"приставка\"]):",
+   "replace": "    if False:",
+   "why": "точка начала пишется без снимка чужих правок: несохранённая работа человека попадает в приёмку как работа прогона"
+  },
+  {
+   "id": "checkpoint.start-overwrites-on-resume",
+   "file": "plugins/superstack/tools/state_fields.py",
+   "find": "    return заново or not старая",
+   "replace": "    return True",
+   "why": "повторный вызов при продолжении прогона сдвигает точку начала: приёмка и покрытие снова видят только хвост работы"
+  }
+ ]
+}

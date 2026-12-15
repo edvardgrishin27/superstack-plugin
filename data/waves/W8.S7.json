@@ -1,0 +1,18 @@
+{
+ "W8.S7": {
+  "mutations": [
+   "w8s7.codex-chain-masks-state-lookup",
+   "w8s7.codex-chain-runs-as-claude",
+   "w8s7.host-flag-ignored",
+   "w8s7.codex-stage-expects-claude-journals"
+  ],
+  "tests": [
+   "tests/test_chain_run.py"
+  ],
+  "files": [
+   "tools/chain_run.py",
+   "tools/chain_stages/wave7.py",
+   "plugins/superstack/tools/budget.py"
+  ]
+ }
+}

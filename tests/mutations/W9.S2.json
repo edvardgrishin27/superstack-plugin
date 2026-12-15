@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "w9s2.block-not-translated",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "        return {\"decision\": \"continue\", \"reason\": str(d.get(\"reason\") or \"\")}",
+   "replace": "        return {\"decision\": \"block\", \"reason\": str(d.get(\"reason\") or \"\")}",
+   "why": "мост отдает Antigravity слово Claude Code: «block» там значит «отпусти», и красный проект сдается"
+  },
+  {
+   "id": "w9s2.crash-fails-open",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "        if событие == \"Stop\" and not вход.get(\"continuationActive\"):",
+   "replace": "        if False:",
+   "why": "упавшая проверка конца хода пропускает «готово» молча"
+  },
+  {
+   "id": "w9s2.crash-loops-forever",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "        if событие == \"Stop\" and not вход.get(\"continuationActive\"):",
+   "replace": "        if событие == \"Stop\":",
+   "why": "сбой проверки держит ход бесконечно: агент крутится, не в силах закончить"
+  },
+  {
+   "id": "w9s2.words-duplicated",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "    if метки.get(разговор) == след:\n        return True\n",
+   "replace": "",
+   "why": "одна реплика пишется в журнал на каждом вызове модели"
+  },
+  {
+   "id": "w9s2.second-yes-lost",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "        if not ответ:\n            _ход_отпущен(вход)\n",
+   "replace": "",
+   "why": "то же «да» на следующий план не попадает в журнал, и план не открывается"
+  },
+  {
+   "id": "w9s2.context-lost",
+   "file": "plugins/superstack/hooks/agy_bridge.py",
+   "find": "    return {\"injectSteps\": [{\"systemMessage\": {\"systemMessage\": текст}}]} if текст else {}",
+   "replace": "    return {}",
+   "why": "подсказка первого запуска до агента Antigravity не доходит"
+  }
+ ]
+}

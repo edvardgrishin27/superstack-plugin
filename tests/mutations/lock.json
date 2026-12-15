@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "lock.never-taken",
+   "file": "tools/gauntlet.py",
+   "find": "    try:\n        p.write_text(f\"{os.getpid()} {_чей_прогон()}\\n\", encoding=\"utf-8\")\n    except OSError as e:\n        return f\"замок не поставлен ({e}) — мутировать вслепую нельзя\"",
+   "replace": "    try:\n        pass\n    except OSError as e:\n        return f\"замок не поставлен ({e}) — мутировать вслепую нельзя\"",
+   "why": "замок не ставится — два харнесса мутируют одно дерево и портят измерения друг друга молча, каждый относя чужую поломку на свой счёт"
+  },
+  {
+   "id": "lock.dead-holder-blocks-forever",
+   "file": "tools/gauntlet.py",
+   "find": "    except ProcessLookupError:\n        return False",
+   "replace": "    except ProcessLookupError:\n        return True",
+   "why": "замок от убитого прогона не снимается никогда — отказ мерить навсегда, то есть та же поломка с другой стороны"
+  },
+  {
+   "id": "lock.repair-interrupts-a-measurement",
+   "file": "tools/gauntlet.py",
+   "find": "        if pid and pid != os.getpid() and _alive(pid):\n            return {\"restored\": [], \"failed\": [], \"status\": \"unknown\",",
+   "replace": "        if False:\n            return {\"restored\": [], \"failed\": [], \"status\": \"unknown\",",
+   "why": "починка срывает идущую проверку: вырывает файл у неё из-под рук, и её измерение становится враньём — ровно то, что я сделал руками, разбирая эту сессию"
+  },
+  {
+   "id": "lock.holder-is-a-number-without-a-name",
+   "file": "tools/gauntlet.py",
+   "find": "        p.write_text(f\"{os.getpid()} {_чей_прогон()}\\n\", encoding=\"utf-8\")",
+   "replace": "        p.write_text(f\"{os.getpid()}\\n\", encoding=\"utf-8\")",
+   "why": "замок снова называет только номер: чей прогон держит дерево — не установить, отказ показывает число, за которым уже некого спросить"
+  },
+  {
+   "id": "lock.refusal-is-words-without-a-mark",
+   "file": "tools/gauntlet.py",
+   "find": "        return {\"status\": \"unknown\", \"detail\": чужой[\"беда\"],\n                \"lock\": _пометка_замка(чужой)}",
+   "replace": "        return {\"status\": \"unknown\", \"detail\": чужой[\"беда\"],\n                \"занято\": _пометка_замка(чужой)}",
+   "why": "признак «дерево держит чужой прогон» исчезает из вердикта: вызывающий снова обязан отличать занятое дерево от сломанного механизма по формулировке, а формулировки меняются"
+  }
+ ]
+}

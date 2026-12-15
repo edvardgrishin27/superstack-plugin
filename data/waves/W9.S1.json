@@ -1,0 +1,19 @@
+{
+ "W9.S1": {
+  "mutations": [
+   "w9s1.antigravity-data-in-claude-home",
+   "w9s1.antigravity-journals-guessed",
+   "w9s1.tier-claimed-on-antigravity",
+   "w9s1.antigravity-gaps-silent"
+  ],
+  "tests": [
+   "tests/test_host_antigravity.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/host.py",
+   "plugins/superstack/tools/model_route.py",
+   "plugins/superstack/tools/platform_check.py",
+   "plugins/superstack/data/hosts/antigravity.json"
+  ]
+ }
+}

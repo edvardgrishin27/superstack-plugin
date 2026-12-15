@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "hooks.lesson-returns-to-stop",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "    \"Stop\": [\n      {",
+   "replace": "    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 \\\"${CLAUDE_PLUGIN_ROOT}/hooks/session-lesson.py\\\"\",\n            \"timeout\": 10\n          }\n        ]\n      },\n      {",
+   "why": "вопрос об уроке снова подключён к событию Stop: на этом событии он продолжает разговор, и каждый ход с правками получает лишний платный ход"
+  },
+  {
+   "id": "phase7.lesson-question-dropped",
+   "file": "plugins/superstack/skills/go/phases/7-переживёт.md",
+   "find": "есть ли урок на всегда",
+   "replace": "всё записано",
+   "why": "вопрос об уроке нигде не задаётся: журнал находок остаётся пустым, и следующий прогон заходит в те же тупики"
+  }
+ ]
+}

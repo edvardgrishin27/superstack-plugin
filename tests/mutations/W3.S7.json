@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "chain.screens-field-name-split",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "    for e in data.get(\"screens\") or []:",
+   "replace": "    for e in data.get(\"screen_list\") or []:",
+   "why": "снимки читают экраны под другим именем, чем пишет state_fields.py: каждый инструмент зелёный, а снимать нечего"
+  },
+  {
+   "id": "chain.handoff-cli-drops-design",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "                   test_cmd, read_adrs(adr_dir), design_dir,",
+   "replace": "                   test_cmd, read_adrs(adr_dir), None,",
+   "why": "командная строка handoff.py не передаёт каталог дизайна в сборку промпта: build() в тесте зелёный, а строитель в бою дизайна не видит"
+  }
+ ]
+}

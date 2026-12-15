@@ -37,7 +37,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-MAP = REPO / "data" / "plan-coverage.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registry  # noqa: E402
+
+#: Карта: каталог `data/plan-coverage/` (волна 6) или старый файл.
+MAP = registry.место(REPO, "карта")
 
 #: Имя переносимого снимка плана. Лежит РЯДОМ С КАРТОЙ, а не по своему пути:
 #: сверка относится к карте, и разнесённые файлы разъезжаются при первом же
@@ -141,9 +145,11 @@ def main() -> int:
             argv.index(name) + 1 < len(argv) else None
 
     путь_карты = Path(opt("--map")) if opt("--map") else MAP
+    каталог = путь_карты.is_dir()
     try:
-        карта = json.loads(путь_карты.read_text("utf-8"))
-    except (OSError, ValueError) as e:
+        карта = (registry.прочитать(путь_карты.parent.parent, "карта") if каталог
+                 else json.loads(путь_карты.read_text("utf-8")))
+    except (OSError, ValueError, registry.Сбой) as e:
         print(f"НЕ УДАЛОСЬ: карта не прочитана: {e}", file=sys.stderr)
         return 3
 
@@ -191,8 +197,16 @@ def main() -> int:
         "plan": str(p).replace(str(Path.home()), "~"),
         "note": opt("--note") or "",
     }
-    путь_карты.write_text(json.dumps(карта, ensure_ascii=False, indent=1) + "\n",
-                   encoding="utf-8")
+    if каталог:
+        # Отметка — в _meta.json каталога: файлы шагов сверка не трогает.
+        мета_путь = путь_карты / registry.МЕТА
+        мета = json.loads(мета_путь.read_text("utf-8")) if мета_путь.is_file() else {}
+        мета["reconciled"] = карта["reconciled"]
+        мета_путь.write_text(json.dumps(мета, ensure_ascii=False, indent=1) + "\n",
+                             encoding="utf-8")
+    else:
+        путь_карты.write_text(json.dumps(карта, ensure_ascii=False, indent=1) + "\n",
+                              encoding="utf-8")
     # Снимок обновляется ТЕМ ЖЕ вызовом, что и отметка. Отдельная команда,
     # которую надо не забыть, забывается на первой же правке плана — и снимок
     # начинает подтверждать сверку, которой больше нет.

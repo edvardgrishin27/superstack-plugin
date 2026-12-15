@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import at  # noqa: E402
+import run_start_kit as kit  # noqa: E402
 
 TOOL = at("tools", "diff_coverage.py")
 
@@ -67,6 +68,10 @@ class Проект(unittest.TestCase):
                                                 encoding="utf-8")
 
     def _прогон(self, *флаги: str) -> tuple:
+        # Эти проверки меряют от последнего сохранения, и теперь это сказано
+        # явно: без --base база берётся из точки начала прогона.
+        if "--base" not in флаги:
+            флаги = ("--base", "HEAD", *флаги)
         p = subprocess.run([sys.executable, str(TOOL), str(self.root), *флаги],
                            capture_output=True, text=True, timeout=120)
         return p.returncode, json.loads(p.stdout), p.stderr
@@ -148,6 +153,60 @@ class НовыйФайлЭтоИзменение(Проект):
         код, v, _ = self._прогон()
         self.assertEqual(код, 1)
         self.assertEqual(v["changed_measurable"], 3)
+
+
+class ОтНачалаПрогона(unittest.TestCase):
+    """Без --base база — точка начала прогона, а не последнее сохранение.
+
+    Дефект: каждый таск возвращается коммитом, и к проверке почти вся работа
+    уже в сохранении. Разница с ним пуста, и ответ «изменённых строк нет —
+    покрыто» звучал над всей непроверенной работой прогона.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = kit.папка_продукта(self.tmp.name)
+        kit.новое_хранилище(self.root)
+        kit.коммит(self.root, "README.md", "проект\n", "первый")
+
+    def _от_начала(self) -> tuple:
+        код, v, err = kit.инструмент("diff_coverage.py", str(self.root),
+                                     "--json")
+        return код, v, err
+
+    def test_без_точки_начала_не_знаю_откуда_считать(self):
+        kit.коммит(self.root, "src/а.py", "x = 1\n", "таск 1")
+        код, v, err = self._от_начала()
+        self.assertEqual(код, 2, err)
+        self.assertIn("не знаю, откуда считать", v["detail"])
+
+    def test_меряются_строки_обоих_коммитов(self):
+        self.assertEqual(kit.начать(self.root)[0], 0)
+        kit.коммит(self.root, "src/а.py", "x = 1\ny = 2\nz = 3\n", "таск 1")
+        kit.коммит(self.root, "src/б.py", "u = 1\nw = 2\n", "таск 2")
+        (self.root / "coverage.xml").write_text(cobertura({
+            "src/а.py": {1: True, 2: True, 3: True},
+            "src/б.py": {1: True, 2: True}}), encoding="utf-8")
+        код, v, err = self._от_начала()
+        self.assertEqual(код, 0, v)
+        self.assertEqual(v.get("changed_measurable"), 5,
+                         "покрытие мерило не всю работу прогона")
+
+    def test_ноль_строк_при_коммитах_прогона_не_измерено(self):
+        self.assertEqual(kit.начать(self.root)[0], 0)
+        kit.коммит(self.root, "src/а.py", "x = 1\n", "таск 1")
+        kit.git(self.root, "rm", "-q", "src/а.py")
+        kit.git(self.root, "commit", "-qm", "таск 2")
+        код, v, err = self._от_начала()
+        self.assertEqual(код, 2, v)
+        self.assertIn("не измерено", v["detail"])
+
+    def test_ноль_строк_без_коммитов_по_прежнему_покрыто(self):
+        self.assertEqual(kit.начать(self.root)[0], 0)
+        код, v, err = self._от_начала()
+        self.assertEqual(код, 0, v)
+        self.assertIn("изменённых строк нет", v["detail"])
 
 
 if __name__ == "__main__":

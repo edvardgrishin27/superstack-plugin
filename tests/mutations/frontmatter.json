@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "frontmatter.name-mismatch-ignored",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "    elif name != s.dir.name:",
+   "replace": "    elif False:",
+   "why": "снята сверка name с именем каталога: скилл с чужим именем не вызывается ничем, а шлюз молчит"
+  }
+ ]
+}

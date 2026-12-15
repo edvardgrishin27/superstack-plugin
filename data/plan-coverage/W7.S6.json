@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W7.checks-by-volume",
+   "layer": "L4 исполнение",
+   "mechanism": "строитель по ходу гоняет тесты своей зоны, полный набор один раз при сдаче (task_return); дозапрос продолжает того же помощника по agentId",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "ПО_ХОДУ = ("
+   }
+  }
+ ]
+}

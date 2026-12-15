@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w12s7.stress-everywhere",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "    if ширина < 600:\n        вкладка.вызвать(\"Runtime.evaluate\", {\"expression\": craft_check.СТРЕСС,",
+   "replace": "    if True:\n        вкладка.вызвать(\"Runtime.evaluate\", {\"expression\": craft_check.СТРЕСС,",
+   "why": "стресс-данные гоняются и на ноутбуке: двойное время снимков без пользы"
+  },
+  {
+   "id": "w12s7.stress-not-measured",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "        стресс = стресс if isinstance(стресс, dict) else None",
+   "replace": "        стресс = None",
+   "why": "длинные имена и суммы никто не проверяет: продукт ломается на настоящих данных"
+  },
+  {
+   "id": "w12s7.stress-any-rule",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "                if правило in СТРЕСС_ПРАВИЛА:\n                    for м in (места or [])[:3]:",
+   "replace": "                if True:\n                    for м in (места or [])[:3]:",
+   "why": "на подмененном тексте засчитаны контраст и размеры, а не только поломка верстки"
+  },
+  {
+   "id": "w12s7.stress-labels",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    if (getComputedStyle(e).textTransform === 'uppercase' || e.closest('nav,header,footer,button,label')) continue;",
+   "replace": "    if (false) continue;",
+   "why": "длинные данные подставляются в подписи и меню: ложные находки"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "rule.fires-on-unknown",
+   "file": "plugins/superstack/rules/discipline.rules.json",
+   "find": "\"when\": \"rt.subagent_model_routing == False\"",
+   "replace": "\"when\": \"not rt.subagent_model_routing == True\"",
+   "why": "правило срабатывает при НЕИЗВЕСТНОЙ версии: «не смог проверить» подаётся как «не дотягивает»"
+  }
+ ]
+}

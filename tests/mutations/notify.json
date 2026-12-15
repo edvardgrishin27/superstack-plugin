@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "notify.secret-leaves",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "    чистый, вырезано = redact(текст)",
+   "replace": "    чистый, вырезано = текст, 0",
+   "why": "секрет уезжает в чужой сервис открытым текстом — исходящий канал самый дешёвый способ вынести ключ с машины"
+  },
+  {
+   "id": "notify.no-channel-is-success",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "    if спека is None:\n",
+   "replace": "    if False:\n",
+   "why": "необъявленный канал читается как успешная доставка: молчание неотличимо от работы ровно до дня, когда оно понадобится"
+  },
+  {
+   "id": "notify.http-accepted",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "    if not (d.get(\"webhook\") or \"\").startswith(\"https://\"):",
+   "replace": "    if not (d.get(\"webhook\") or \"\"):",
+   "why": "принимается http: итог с содержимым работы уезжает открытым текстом через чужие сети"
+  },
+  {
+   "id": "notify.failure-reads-as-sent",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "    if код is None or код >= 400:\n",
+   "replace": "    if False:\n",
+   "why": "ответ 500 засчитывается за доставку — «отправлено» становится синонимом «вызвали функцию»"
+  },
+  {
+   "id": "notify.link-validation-disabled",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "        беда = link_problem(сырое)\n        if беда:\n            return {\"status\": \"fail\", \"detail\": беда}",
+   "replace": "        беда = link_problem(сырое)\n        if False:\n            return {\"status\": \"fail\", \"detail\": беда}",
+   "why": "форма ссылки перестаёт проверяться: человек присылает фразу вместо адреса, канал «заводится», и о поломке он узнаёт только не получив ни одного сообщения"
+  },
+  {
+   "id": "notify.off-does-not-persist-decline",
+   "file": "plugins/superstack/tools/notify.py",
+   "find": "        спека = {\"quiet\": True}",
+   "replace": "        спека = {\"quiet\": False}",
+   "why": "отказ от канала перестаёт записываться: человек сказал «не нужно», а система считает канал включённым и молча пытается писать в никуда"
+  }
+ ]
+}

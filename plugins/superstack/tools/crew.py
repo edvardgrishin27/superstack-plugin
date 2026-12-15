@@ -40,7 +40,8 @@ from pathlib import Path
 #: Ярус читается из ПРОДУКТА, а не из длины спеки. Здесь проверяется лишь то,
 #: что объявленный ярус не разошёлся с фактом: считать ярус по числу тасков
 #: значит превратить ручку глубины в множитель нарезки.
-TIERS = [("T0", 0, 0), ("T1", 2, 3), ("T2", 4, 8), ("T3", 9, 16)]
+#: T0 — одна задача: лендинг и мелкая правка строятся одним строителем.
+TIERS = [("T0", 1, 1), ("T1", 2, 3), ("T2", 4, 8), ("T3", 9, 16)]
 CEILING = 16
 
 #: Насколько врозь могут стартовать товарищи по волне, чтобы это всё ещё был
@@ -141,8 +142,8 @@ def tier_check(tasks: list, declared: str = None) -> dict:
     actual = tier_of(n)
     if actual is None:
         return {"status": "fail", "tasks": n,
-                "detail": f"задач {n} — это между ярусами (T0 без разбивки, "
-                          "T1 от двух): одна задача дороже, чем ноль или два"}
+                "detail": f"задач {n} — такого яруса нет: T0 — одна задача, "
+                          "T1 — от двух; ноль задач значит, что план не нарезан"}
     if declared and declared != actual:
         return {"status": "fail", "tasks": n, "tier": actual,
                 "detail": f"объявлен {declared}, а задач {n} — это {actual}; "
@@ -298,12 +299,9 @@ def human(v: dict) -> str:
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 EXIT = {"pass": 0, "fail": 1, "unknown": 2}

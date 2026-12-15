@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "paths.missing-file-ignored",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "        if not target.exists():",
+   "replace": "        if False:",
+   "why": "снята проверка существования: скилл зовёт файл, которого нет, и это обнаружит пользователь, а не шлюз"
+  },
+  {
+   "id": "paths.substitution-called-missing",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "        return None, \"подстановка оболочки: значение известно только в прогоне\"",
+   "replace": "        pass",
+   "why": "путь с подстановкой оболочки объявляется несуществующим: «не смог проверить» подменяется на «не нашёл», и шлюз врёт про рабочие скиллы"
+  }
+ ]
+}

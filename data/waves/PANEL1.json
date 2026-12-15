@@ -1,0 +1,25 @@
+{
+ "PANEL1": {
+  "mutations": [
+   "panel1.open-always-the-file",
+   "panel1.no-open-ignored",
+   "panel1.skill-forgets-built-in-browser",
+   "panel1.bench-opens-windows",
+   "panel1.bench-kills-any-panel",
+   "panel1.serve-blocks-the-caller",
+   "panel1.skill-starts-server-attached",
+   "panel1.open-questions-read-as-system-turn"
+  ],
+  "tests": [
+   "tests/test_live_panel.py",
+   "tests/test_bench.py",
+   "tests/test_derive_phase.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/live_panel.py",
+   "plugins/superstack/skills/go/phases/0-завести.md",
+   "tools/bench.py",
+   "plugins/superstack/tools/derive_phase.py"
+  ]
+ }
+}

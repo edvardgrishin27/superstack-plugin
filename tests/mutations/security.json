@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "security.unknown-kind-gets-a-generic-pack",
+   "file": "plugins/superstack/tools/security_pack.py",
+   "find": "    if kind not in m:\n        raise ValueError(f\"неизвестный тип продукта: {kind} — есть \"",
+   "replace": "    if False:\n        raise ValueError(f\"неизвестный тип продукта: {kind} — есть \"",
+   "why": "неизвестный тип продукта молча получает случайный набор: неполная проверка выдаётся за полную, и человек считает закрытым то, чего никто не смотрел"
+  },
+  {
+   "id": "security.done-without-evidence",
+   "file": "plugins/superstack/tools/security_pack.py",
+   "find": "    if not where.strip():",
+   "replace": "    if False:",
+   "why": "«проверено» ставится без ссылки на место в коде: отметка звучит ровно так же, как непроверенное, и отличить их потом нечем"
+  },
+  {
+   "id": "security.capability-filter-does-nothing",
+   "file": "plugins/superstack/tools/security_pack.py",
+   "find": "    if has is not None:\n        ok = set(needed_topics(has, data))\n        out = [c for c in out if c.get(\"тема\") in ok]",
+   "replace": "    if False:\n        ok = set(needed_topics(has, data))\n        out = [c for c in out if c.get(\"тема\") in ok]",
+   "why": "лендингу снова требуют двухфакторку и защиту платёжного вебхука: человек видит набор не про свой продукт и закрывает его целиком, вместе с теми проверками, которые ему были нужны"
+  },
+  {
+   "id": "security.topics-without-capabilities-are-dropped",
+   "file": "plugins/superstack/tools/security_pack.py",
+   "find": "    return [t for t, need in rules.items() if not need or (set(need) & have)]",
+   "replace": "    return [t for t, need in rules.items() if set(need) & have]",
+   "why": "темы, нужные всегда — ввод, секреты, инфраструктура, скорость, — исчезают у продукта без особых возможностей: страница из одного экрана остаётся вообще без проверок"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "measure.helpers-ignored",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "        помощники = sorted(d.glob(\"*/subagents/agent-*.jsonl\"))",
+   "replace": "        помощники = []",
+   "why": "замер снова не видит помощников: больше половины расхода прогона пропадает из цены"
+  },
+  {
+   "id": "measure.role-guessed",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "            m[\"role\"] = str(п.get(\"agentType\") or \"помощник\")",
+   "replace": "            m[\"role\"] = \"помощник\"",
+   "why": "все помощники в одной куче: не видно, какая роль съела прогон, и резать нечего"
+  },
+  {
+   "id": "measure.window-ignored",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "        since = since or точка_начала(project)",
+   "replace": "        since = since",
+   "why": "замер прогона считает и вчерашние сессии: цена завышена чужой работой"
+  },
+  {
+   "id": "measure.unread-silent",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "        \"status\": \"pass\" if прочитано == найдено else \"fail\",",
+   "replace": "        \"status\": \"pass\",",
+   "why": "непрочитанный журнал пропускается молча: замер называет меньшую цену и код 0"
+  },
+  {
+   "id": "measure.model-from-meta-ignored",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "            m[\"model\"] = str(п.get(\"model\") or m.get(\"model\") or \"\") or None",
+   "replace": "            m[\"model\"] = m.get(\"model\")",
+   "why": "модель помощника не берётся из подписи: тир выбран и исполнен — сравнить не с чем"
+  }
+ ]
+}

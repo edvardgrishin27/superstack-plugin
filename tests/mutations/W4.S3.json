@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "crew.single-task-between-tiers",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "TIERS = [(\"T0\", 1, 1),",
+   "replace": "TIERS = [(\"T0\", 0, 0),",
+   "why": "одна задача снова «между ярусами»: лендинг упирается в тупик, где зелёного пути нет"
+  },
+  {
+   "id": "env.runtime-not-checked",
+   "file": "plugins/superstack/tools/env_check.py",
+   "find": "        if not any(shutil.which(x) for x in где):",
+   "replace": "        if False:",
+   "why": "программа для запуска не проверяется: стройка идёт и падает на первой задаче, а человек узнаёт об этом последним"
+  },
+  {
+   "id": "handoff.packages-not-checked",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "            if итог[\"code\"] == 1:\n                bad.append(\"пакеты из раздела",
+   "replace": "            if False:\n                bad.append(\"пакеты из раздела",
+   "why": "вторая задача уходит, пока пакеты не стоят: строитель упирается в отсутствующий пакет и возвращает BLOCKED"
+  },
+  {
+   "id": "handoff.goal-optional",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if not str(task.get(\"goal\") or \"\").strip():",
+   "replace": "    if False:",
+   "why": "задача без «что заработает» уходит строителю: он сам решает, что считать сделанным"
+  },
+  {
+   "id": "handoff.first-task-cannot-install",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if deps and deps.get(\"packages\") and первая(state, task):",
+   "replace": "    if False:",
+   "why": "первой задаче не дают поставить пакеты из спеки: новый проект встаёт на первой же задаче"
+  },
+  {
+   "id": "handoff.every-task-may-install",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if deps and deps.get(\"packages\") and первая(state, task):",
+   "replace": "    if deps and deps.get(\"packages\"):",
+   "why": "пакеты ставит каждая задача: несколько строителей одновременно меняют зависимости проекта и перезаписывают друг друга"
+  }
+ ]
+}

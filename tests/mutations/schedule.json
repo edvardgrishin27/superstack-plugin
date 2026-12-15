@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "schedule.installs-without-consent",
+   "file": "plugins/superstack/tools/schedule_doctor.py",
+   "find": "        if \"--yes\" not in argv:\n",
+   "replace": "        if False:\n",
+   "why": "расписание ставится в машину человека молча — та же граница, что у запретов, и она снята"
+  },
+  {
+   "id": "schedule.task-without-delivery-counts",
+   "file": "plugins/superstack/tools/schedule_doctor.py",
+   "find": "    if ДОСТАВКА not in текст:\n",
+   "replace": "    if False:\n",
+   "why": "задача без доставки итога засчитывается: доктор находит протухшее в терминале, куда никто не смотрит"
+  },
+  {
+   "id": "schedule.any-task-with-the-name-counts",
+   "file": "plugins/superstack/tools/schedule_doctor.py",
+   "find": "    if ЗОВЁМ not in текст:\n",
+   "replace": "    if False:\n",
+   "why": "любая задача с этим именем считается настроенной — «вроде настраивали» становится состоянием системы"
+  }
+ ]
+}

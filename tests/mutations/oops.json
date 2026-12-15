@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "oops.undo-confirms-unconditionally",
+   "file": "plugins/superstack/tools/oops.py",
+   "find": "        if rc == 0:",
+   "replace": "        if True:",
+   "why": "«откатил» снова печатается при провале отката — человек читает подтверждение в прошедшем времени о том, чего не произошло, и остаётся с неоткаченными настройками"
+  },
+  {
+   "id": "oops.nothing-restored-loses-its-own-line",
+   "file": "plugins/superstack/tools/oops.py",
+   "find": "        elif rc == apply.UNDO_NOTHING_RESTORED:",
+   "replace": "        elif False:",
+   "why": "случай «не вернулось ничего» снова сваливается в общий отказ с чужим номером кода: человек читает «код apply.py: 5» вместо того, что именно не вернулось и что теперь делать руками"
+  },
+  {
+   "id": "oops.undo-calls-into-known-failure",
+   "file": "plugins/superstack/tools/oops.py",
+   "find": "    if not preview[\"found\"]:",
+   "replace": "    if False:",
+   "why": "незащищённый откат снова зовётся при заведомо известном провале — на битом манифесте это голый traceback вместо точной причины"
+  },
+  {
+   "id": "oops.undo-crash-guard-removed",
+   "file": "plugins/superstack/tools/oops.py",
+   "find": "    except _UNDO_PARSE_ERRORS as e:",
+   "replace": "    except () as e:",
+   "why": "снята защита вокруг отката: ошибка разбора манифеста снова летит наружу traceback'ом, и человек видит стек вместо объяснения"
+  },
+  {
+   "id": "oops.describe-accepts-non-object-manifest",
+   "file": "plugins/superstack/tools/oops.py",
+   "find": "    if not isinstance(manifest, dict):",
+   "replace": "    if False:",
+   "why": "снята проверка формы манифеста: валидный JSON, который не словарь (`[]`, `42`, `null`), снова роняет manifest.get(...) AttributeError'ом — голый traceback вместо человеческой строки, причём и в `what`, и в `undo`"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "interview.state-from-field",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    if _улажен(узел):\n        return УЛАЖЕНО, []",
+   "replace": "    if узел.get(\"state\") == УЛАЖЕНО or _улажен(узел):\n        return УЛАЖЕНО, []",
+   "why": "состояние снова можно проставить словом — ярлык разойдётся с делом молча, потому что смотреть будут на ярлык"
+  },
+  {
+   "id": "interview.reopen-does-not-propagate",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    for цель in [id_] + _зависимые(id_, d[\"nodes\"]):",
+   "replace": "    for цель in [id_]:",
+   "why": "возврат к узлу перестаёт трогать зависимые: человек уверен, что прежние решения в силе, а они уже нет — и узнаёт на сдаче"
+  },
+  {
+   "id": "interview.deadlock-is-silence",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    if открытые and not v[ФРОНТИР]:\n",
+   "replace": "    if False:\n",
+   "why": "пустой фронтир при открытых узлах читается как «всё улажено» — тупик выдаётся за завершённое интервью"
+  },
+  {
+   "id": "interview.empty-answer-settles",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "        if not (ответ or \"\").strip():\n",
+   "replace": "        if False:\n",
+   "why": "пустой ответ улаживает узел — способ закрыть интервью, не проведя его"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "W12.S7": {
+  "mutations": [
+   "w12s7.stress-everywhere",
+   "w12s7.stress-not-measured",
+   "w12s7.stress-any-rule",
+   "w12s7.stress-labels"
+  ],
+  "tests": [
+   "tests/test_craft_check.py",
+   "tests/test_shots.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/tools/shots.py",
+   "plugins/superstack/data/template-signs.json"
+  ]
+ }
+}

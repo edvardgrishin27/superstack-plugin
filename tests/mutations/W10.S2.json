@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w10s2.deepseek-answers-lost",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    if событие.get(\"tool_name\") == \"ask_user_question\":",
+   "replace": "    if False:",
+   "why": "ответ человека в DeepSeek Harness не попадает в журнал реплик, и план не открывается"
+  },
+  {
+   "id": "w10s2.custom-answer-lost",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "                if пункт.get(\"custom\"):\n                    ответы.append(str(пункт[\"custom\"]))\n",
+   "replace": "",
+   "why": "свой ответ человека, а не готовый вариант, теряется"
+  },
+  {
+   "id": "w10s2.hook-deaf-to-deepseek",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "\"matcher\": \"AskUserQuestion|ask_user_question\",",
+   "replace": "\"matcher\": \"AskUserQuestion\",",
+   "why": "хук ответов в DeepSeek Harness не зовется вовсе"
+  },
+  {
+   "id": "w10s2.step-text-as-words",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "        if host.хост() == host.DEEPSEEK:\n            return\n",
+   "replace": "",
+   "why": "на DeepSeek Harness текст гейта и напоминания оболочки пишутся в журнал словами человека и открывают план"
+  }
+ ]
+}

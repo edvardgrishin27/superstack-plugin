@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Ход работы — __BRAND__</title>
+<meta name="color-scheme" content="dark light">
+<title>SUPERSTACK · ход работы — __BRAND__</title>
+<script>
+// Тема до первой отрисовки: иначе светлая страница на миг вспыхивает темной.
+var t = (location.search.match(/[?&]theme=(light|dark)/) || [])[1] || null;
+try { t = t || localStorage.getItem('superstack-theme'); } catch (e) {}
+if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+document.documentElement.dataset.theme = t;
+</script>
 <style>__CSS__
 /* --- панель хода -------------------------------------------------------- */
 /* Состояние передаётся ВЕСОМ и ПРОЗРАЧНОСТЬЮ, как во всей системе: цветных
@@ -13,7 +20,8 @@
    одном классе не перекрывают друг друга целиком, а СКЛАДЫВАЮТСЯ: колонки
    доставались панели, а тесная ширина отчёта — вместе с ними, и весь экран
    читался сжатым в две трети своей ширины. */
-.panel-shell { display: grid; grid-template-columns: 17rem 1fr; min-height: 100vh; }
+.panel-shell { display: grid; grid-template-columns: 17rem 1fr; min-height: 100vh;
+               min-height: 100dvh; }
 @media (max-width: 68.75rem) { .panel-shell { grid-template-columns: 1fr; } }
 /* Рельс: десять станций слева, текущая раскрыта. Человек, видящий одну строку
    «идёт этап 7», не знает ни сколько позади, ни сколько впереди, и любая
@@ -29,6 +37,13 @@
 .rail { border-right: 1px solid var(--border-subtle); padding: 2.1rem 1.7rem;
         min-width: 0; max-width: 100%; }
 .main { padding: 2.1rem 3rem 3.5rem; min-width: 0; max-width: 100%; }
+/* Широкий браузер (DeepSeek Harness открывает панель во весь экран): колонка
+   содержимого 65rem встает по центру своей области, а не прижимается влево с
+   пустой третью экрана справа. */
+@media (min-width: 90rem) {
+  .main { padding-left: max(3rem, calc((100% - 65rem) / 2));
+          padding-right: max(3rem, calc((100% - 65rem) / 2)); }
+}
 .proj { color: var(--secondary); font-size: var(--step-0); margin: .2rem 0 2rem;
         line-height: 1.35; }
 /* Раньше здесь стояла плашка-капсула («ПИШЕТ ПОМОЩНИК») с тремя строками
@@ -54,7 +69,7 @@
 .badges[hidden] { display: none; }
 .badges + .badges { margin-top: .35rem; }
 .badge { display: inline-block; padding: .18rem .7rem; border-radius: 999px;
-         font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em;
+         font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .1em;
          text-transform: uppercase; border: 1px solid var(--border-subtle);
          color: var(--muted); }
 .badge:empty { display: none; }
@@ -75,7 +90,7 @@ ol.phases { list-style: none; margin: 0; padding: 0 0 0 1.35rem;
             position: relative; }
 ol.phases::before { content: ""; position: absolute; left: .3rem; top: .6rem;
                     bottom: .6rem; width: 1px; background: var(--border); }
-ol.phases li { padding: .42rem 0; color: var(--faint); font-size: .95rem;
+ol.phases li { padding: .42rem 0; color: var(--muted); font-size: .95rem;
                position: relative; }
 ol.phases li::before { content: ""; position: absolute; left: -1.35rem;
                        top: .72rem; width: .62rem; height: .62rem;
@@ -91,8 +106,8 @@ ol.phases li[data-state="now"]::before { background: var(--primary);
                                          box-shadow: 0 0 1.2rem rgba(255,255,255,.45); }
 ol.phases li .t { display: block; font-size: .72rem; color: var(--muted);
                   font-weight: 400; margin-top: .1rem; }
-.topbar { display: flex; justify-content: space-between; align-items: center;
-          font-family: var(--font-mono); font-size: .62rem; letter-spacing: .16em;
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+          font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .16em;
           text-transform: uppercase; color: var(--muted); margin-bottom: 2.6rem; }
 /* Первая строка страницы — фраза первым лицом: что делаю и сколько осталось.
    Человек приходит с одним вопросом, и ответ на него не должен собираться
@@ -104,7 +119,7 @@ ol.phases li .t { display: block; font-size: .72rem; color: var(--muted);
 /* overflow-wrap: anywhere — обычного переноса по пробелам не хватает на узком
    экране: часть работы в {what} иногда приезжает одним длинным словом
    (составное название, путь), и на 375px оно одно шире колонки. */
-.sayline { font-family: var(--font-head); font-size: clamp(24px, 4vw, 40px);
+.sayline { text-wrap: balance; font-family: var(--font-head); font-size: clamp(24px, 4vw, 40px);
        font-weight: 600; line-height: 1.15; letter-spacing: -.01em;
        max-width: 51.25rem; margin: 0 0 .6rem; overflow-wrap: anywhere; }
 .saysub { color: var(--secondary); font-size: 1.25rem; margin: 0 0 .4rem;
@@ -117,7 +132,7 @@ ol.phases li .t { display: block; font-size: .72rem; color: var(--muted);
 .pg { padding: 1.2rem 1.2rem 1.1rem 0; border-right: 1px solid var(--border-subtle); }
 .pg:last-child { border-right: 0; }
 .pg + .pg { padding-left: 1.2rem; }
-.pg .k { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
+.pg .k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
          text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
 .pg .v { font-family: var(--font-head); font-size: 2.2rem; font-weight: 600;
          line-height: 1; }
@@ -135,7 +150,7 @@ ol.phases li .t { display: block; font-size: .72rem; color: var(--muted);
 /* Две линейки, которые НИКОГДА не складываются: доказанное машиной и
    названное готовым. Одна полоса на двоих — и «сказал» становится
    достижением. */
-.rulers { max-width: 51.25rem; margin-bottom: 3rem; }
+.rulers { max-width: 65rem; margin-bottom: 3rem; }
 .rl { display: grid; grid-template-columns: 9rem 1fr 4.5rem; align-items: center;
       gap: 1.1rem; padding: .5rem 0; }
 .rl .k { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .16em;
@@ -154,22 +169,22 @@ ol.phases li .t { display: block; font-size: .72rem; color: var(--muted);
               margin-left: .25rem; }
 .gap { color: var(--secondary); font-size: var(--step--1); margin: .5rem 0 0;
        padding-left: 10.1rem; }
-.rub { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
+.rub { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
        text-transform: uppercase; color: var(--muted); margin: 0 0 .8rem; }
-h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
+h2 { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
      text-transform: uppercase; color: var(--muted); margin: 0 0 .9rem;
      font-weight: 600; }
 /* Ведомость двойной записи: слева обещание словами человека, справа —
    подтверждение машиной. Одна колонка без другой и есть тот самый отчёт,
    в котором обещание подтверждает само себя. */
 .ved { max-width: 65rem; margin-bottom: 3rem; border-top: 1px solid var(--border); }
-.vh, .vr { display: grid; grid-template-columns: 1fr 1fr; }
-.vh { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .14em;
+.vh, .vr { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 2.5rem; }
+.vh { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em;
       text-transform: uppercase; color: var(--muted); padding: .7rem 0;
       border-bottom: 1px solid var(--border); }
 .vr { border-bottom: 1px solid var(--border-subtle); }
-.vr > div { padding: 1rem 1.1rem 1rem 0; }
-.vr .r { border-left: 1px solid var(--border-subtle); padding-left: 1.3rem; }
+.vr > div { padding: .85rem 1.1rem .85rem 0; }
+.vr .r { padding-left: 0; padding-right: 0; }
 .vr .l { font-size: var(--step-0); line-height: 1.35; }
 .vr .l em, .vr .r em { display: block; font-style: normal;
                        font-family: var(--font-mono); font-size: .68rem;
@@ -183,21 +198,25 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
 .vr .r.running { color: var(--secondary); }
 .vr .r.waiting, .vr .r.dropped, .vr .r.deferred { color: var(--faint); }
 .vr.dim .l { color: var(--faint); }
-.vt { display: grid; grid-template-columns: 9rem 1fr; padding: .9rem 0;
+.vt { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; padding: .9rem 0;
       font-size: var(--step--1); color: var(--secondary);
       border-bottom: 1px solid var(--border); }
-.vt .k { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
+.vt .k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
          text-transform: uppercase; color: var(--muted); }
 .more { font-size: var(--step--1); color: var(--muted); margin: .7rem 0 0; }
+.vsub { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em;
+        text-transform: uppercase; color: var(--muted); margin: 0;
+        padding: 1.4rem 0 .6rem; border-bottom: 1px solid var(--border-subtle); }
 /* Лента «что произошло» — только события, у которых есть отметка времени в
    файле. Пересказ по памяти сюда попасть не может. */
-.feed { max-width: 51.25rem; margin-bottom: 3rem; }
+.feed { max-width: 65rem; margin-bottom: 3rem; }
 .ev { display: grid; grid-template-columns: 3.6rem 1fr 9rem; gap: 1rem;
       padding: .6rem 0; border-bottom: 1px solid var(--border-subtle);
       font-size: .92rem; color: var(--secondary); }
 .ev .t { font-family: var(--font-mono); color: var(--muted); font-size: .78rem; }
 .ev .r { text-align: right; color: var(--muted); font-size: .72rem; }
 .ev.proven .r { color: var(--primary); }
+.ev.asked .t { color: var(--primary); }
 /* Полоса «от тебя» — единственный светящийся элемент страницы. Светится
    ровно то, что ждёт человека: если светится всё, не светится ничего. */
 .you { max-width: 65rem; border: 1px solid var(--border); border-radius: 1rem;
@@ -207,10 +226,11 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
    тому моменту, когда в ней появляется дело. */
 .you.on { border-color: var(--primary);
           box-shadow: 0 0 1.5rem rgba(255,255,255,.28); }
-.you .k { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
+.you .k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
           text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
 .you .v { font-size: var(--step-0); }
 .you .v:empty, .you .k:empty { display: none; }
+.you[hidden] { display: none; }
 .foot { color: var(--muted); font-size: var(--step--1); margin-top: .8rem; }
 .eta { color: var(--secondary); font-size: .95rem; margin: .5rem 0 0; }
 /* Расхождение панели с работой. Показывается словами, а не прячется: панель,
@@ -222,21 +242,34 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
 .panelwarn { border: 1px solid var(--border); border-left-width: 3px;
         border-radius: var(--radius); padding: .7rem .9rem; margin: 1rem 0 0;
         color: var(--secondary); font-size: var(--step--1); max-width: 51.25rem; }
-.fine { max-width: 65rem; color: var(--muted); font-size: .74rem; line-height: 1.7;
+.fine { max-width: 65rem; color: var(--muted); font-size: .8rem; line-height: 1.7;
         border-top: 1px solid var(--border-subtle); padding-top: 1rem; }
 .fine p { margin: .2rem 0; }
+.finelist { list-style: none; margin: .5rem 0 1.4rem; padding: 0; }
+.finelist li { font-size: var(--step--1); color: var(--secondary); line-height: 1.5;
+  padding: .55rem 0; border-bottom: 1px solid var(--border-subtle); }
+.finelist li b { color: var(--primary); font-weight: 600; }
+.finelist .kind { display: block; font-family: var(--font-mono); font-size: .6875rem;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .15rem; }
+#finerub { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.fine p[hidden] { display: none; }
 .fine b { color: var(--secondary); font-weight: 500; }
 /* Язык — переключателем на самой странице, а не выбором при сборке. Панель
    уезжает человеку одним файлом, и кто его откроет — заранее не известно;
    пересобирать её ради второго языка означало бы, что второго не будет. */
 .lang { display: flex; gap: .3rem; }
-.lang button { font-family: var(--font-mono); font-size: .62rem;
+.lang button { font-family: var(--font-mono); font-size: .6875rem;
                letter-spacing: .16em; padding: .18rem .55rem;
                border-radius: 999px; border: 1px solid var(--border-subtle);
                background: transparent; color: var(--faint); cursor: pointer; }
 .lang button[aria-pressed="true"] { color: var(--primary);
                                     border-color: var(--border); }
-.lang button:hover { color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .lang button:hover { color: var(--secondary); }
+}
+.lang button:active, .theme:active { transform: scale(.97); }
 .lang button:focus-visible { outline: 1px solid var(--primary);
                              outline-offset: 2px; }
 /* Четыре подписи дублировали цифры и линейки рядом с собой словами — человек,
@@ -244,20 +277,34 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
    Текст остаётся в словаре целиком (его читает /what и снимок состояния),
    просто не печатается вторым слоем на самой панели. */
 #tasksrub, #eta, #etanote, #barnote, #tasksline { display: none; }
+/* У законченного прогона счетчик этапов повторял бы «11 из 11» рядом,
+   а пояснение «почему так решено» — сам заголовок. */
+html.done .ticks, html.done #why, html.done .who-line { display: none; }
+html.done .rulers { margin-top: 2.6rem; }
 /* Адаптивность: три точки, а не одна. На узком экране рельс станций уходит
    наверх горизонтальной лентой вместо второй колонки, четыре числа сжимаются
    в 2×2 и затем в столбик, а ведомость из двух колонок становится строкой
    обещания над строкой подтверждения — иначе меньший экран сминает то, что
    было рассчитано на 1440px, и ничего не остаётся читаемым. */
-@media (max-width: 62.5rem) { .prog { grid-template-columns: repeat(2, 1fr); } }
+/* Два на два: вторая строка чисел начинается у того же края, что и первая,
+   а правая колонка не тянет черту в пустоту. */
+@media (max-width: 62.5rem) {
+  .prog { grid-template-columns: repeat(2, 1fr); }
+  .pg:nth-child(odd) { padding-left: 0; }
+  .pg:nth-child(even) { border-right: 0; }
+}
 @media (max-width: 37.5rem) {
   .main { padding: 1.4rem 1.1rem 2.4rem; }
   .rail { padding: 1.4rem 1.1rem; }
-  .prog { grid-template-columns: 1fr; }
-  .pg { border-right: 0; border-bottom: 1px solid var(--border-subtle);
-        padding: 1rem 0; }
-  .pg:last-child { border-bottom: 0; }
-  .pg + .pg { padding-left: 0; }
+  .topright { top: 1.55rem; right: 1.1rem; }
+  /* Цели касания на телефоне не меньше 44 px (правило из скиллов Эмиля Ковальски). */
+  .topright .lang button { min-height: 44px; min-width: 44px; }
+  .topright .theme { width: 44px; height: 44px; }
+  .product { min-height: 44px; }
+  /* Подпись под названием на телефоне уступает место переключателям. */
+  .product small { display: none; }
+  .pg { padding-top: 1rem; padding-bottom: .9rem; }
+  .pg .v { font-size: 1.8rem; }
   .rl { grid-template-columns: 6rem 1fr 3.5rem; gap: .6rem; }
   .gap { padding-left: 0; }
   .ev { grid-template-columns: 1fr; gap: .15rem; }
@@ -265,6 +312,10 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
 }
 @media (max-width: 68.75rem) {
   .rail { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+  /* Переключатели языка и темы — в строку логотипа: справа от него пусто,
+     а отдельная строка с ними отодвигала заголовок вниз. */
+  .panel-shell { position: relative; }
+  .topright { position: absolute; top: 2.25rem; right: 1.7rem; }
   /* Десять станций вертикальным рельсом не помещаются рядом с контентом —
      здесь они переносятся в несколько строк горизонтальной лентой, а не
      разрывают страницу на вечно длинную первую колонку. Перенос (flex-wrap),
@@ -272,20 +323,202 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
      неотличим от обрезанного текста — «Оп…» на срезе виден, стрелки или
      полосы прокрутки нет, а сама прокрутка требует жеста, которого снимок
      не покажет. */
-  ol.phases { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; width: 100%;
-              max-width: 100%; padding: .3rem 0 .7rem 1.35rem; }
+  /* Точка станции стоит внутри своей станции, а не висит слева от нее:
+     в ленте слева от станции стоит соседняя, и точка, вынесенная за край,
+     прилипала к ее слову. Текущая станция той же высоты, что и остальные,
+     иначе строка ленты скачет. */
+  ol.phases { display: flex; flex-wrap: wrap; gap: .35rem 1.6rem; width: 100%;
+              max-width: 100%; padding: .3rem 0 .7rem 0; }
   ol.phases::before { display: none; }
-  ol.phases li { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  ol.phases li, ol.phases li[data-state="now"] {
+    flex: 0 1 auto; min-width: 0; max-width: 100%; padding: .3rem 0 .3rem 1.15rem; }
+  ol.phases li::before { left: 0; top: .72rem; }
+  /* Лента в узком окне не съедает первый экран: пройденные и будущие
+     станции — точками, словами подписана только текущая. */
+  ol.phases { flex-wrap: nowrap; gap: 0 .55rem; align-items: flex-start; }
+  ol.phases li:not([data-state="now"]) { font-size: 0; padding: .3rem 0 .3rem .62rem;
+    flex: 0 0 auto; }
+  ol.phases li:not([data-state="now"]) .t { display: none; }
+  ol.phases li[data-state="now"] { flex: 1 1 auto; padding-left: 1.15rem; }
+  .main { padding-left: 1.7rem; padding-right: 1.7rem; }
+  /* Шапка рельса в узком окне — плотными строками: рубрика с именем
+     проекта, лента этапов с чипом размера. */
+  .rail { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9rem; }
+  .rail > * { flex: 1 1 100%; }
+  .rail > .eyebrow { flex: 0 0 auto; margin: 0; }
+  /* Имя проекта добирает строку до конца, чтобы лента этапов не вставала
+     рядом с ним, а начиналась своей строкой. */
+  .rail > .proj { flex: 1 1 calc(100% - 15rem); margin: 0; }
+  .rail > .product { margin-bottom: .9rem; }
+  .rail > ol.phases { flex: 0 1 auto; width: auto; margin-top: .6rem; }
+  .rail > ol.phases li[data-state="now"] { flex: 0 1 auto; min-width: 0; }
+  /* Подпись текущей станции («идет уже…») в узкой ленте не помещается
+     и выталкивала будущие станции за край; то же время стоит строкой ниже. */
+  .rail > ol.phases li .t { display: none; }
+  .rail > .badges:last-child { flex: 0 0 auto; margin: .6rem 0 0; }
+  .rail > .detail:empty, .rail > .since:empty { display: none; }
 }
 @media (max-width: 45rem) {
+  /* Ширины ниже перекрывают общие правила, объявленные дальше по файлу. */
+  .rulers .gap { padding-left: 0; }
+  /* Подпись линейки над полосой: в одну строку с ней она не помещается
+     и уходит под полосу. */
+  .rulers .rl { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .9rem; }
+  .rulers .rl .k { grid-column: 1 / -1; }
+  /* Короткое «Готово.» крупнее; длинная фраза хода остается своего кегля,
+     иначе на узком она растягивается на пять строк. */
+  html.done .sayline { font-size: 32px; }
+  .saysub { font-size: 1.06rem; }
+  /* Законченный прогон: призыв несет плашка под заголовком, шапка его
+     не повторяет и не съедает первый экран. */
+  html.done .who-line, html.done #why { display: none; }
   .vh, .vr { grid-template-columns: 1fr; }
-  .vr .r { border-left: 0; padding-left: 0; margin-top: .6rem;
-           padding-top: .6rem; border-top: 1px solid var(--border-subtle); }
+  /* Подтверждение — строкой под обещанием в той же записи, а не второй
+     записью со своей чертой: две черты на одно требование читались как
+     пустые строки через одну. */
+  .vr > div { padding-bottom: 0; }
+  .vr .r { border-left: 0; padding: .3rem 0 1rem; margin-top: 0; border-top: 0;
+           font-size: .8rem; }
+  .vh span + span { display: none; }
 }
+/* --- светлая тема ------------------------------------------------------- */
+/* Те же переменные, другие значения: панель целиком читает цвета из них, и
+   вторая тема не требует второй разметки. Белые свечения у светлой темы
+   становятся мягкой тенью, иначе на кости они не видны вовсе. */
+/* Мелкий моноширинный текст (номера требований, рубрики, итог) на родном
+   --muted не дотягивал до контраста 4.5:1 ни в одной теме. */
+html:not([data-theme="light"]) { --muted: rgba(255,255,255,.58); }
+html[data-theme="light"] {
+  --bg: #F6F5F1; --bg-alt: #EFEDE7; --surface: #FFFFFF;
+  --glass: rgba(17,17,17,.03); --glass-strong: rgba(17,17,17,.05);
+  --primary: #111111; --secondary: rgba(17,17,17,.72); --muted: rgba(17,17,17,.62);
+  --faint: rgba(17,17,17,.26); --border: rgba(17,17,17,.14);
+  --border-subtle: rgba(17,17,17,.08); color-scheme: light; }
+/* Панель держит ровный фон и сплошной заголовок: ореол и градиентный текст
+   общих стилей отчета ловит своя же проверка дизайна (craft_check). */
+body, html[data-theme="light"] body { background-image: none; }
+html .sayline, html[data-theme="light"] .sayline { background: none; color: var(--primary);
+  -webkit-text-fill-color: currentColor; }
+html[data-theme="light"] ol.phases li[data-state="now"]::before,
+html[data-theme="light"] .ticks i.n { box-shadow: 0 0 1rem rgba(17,17,17,.22); }
+html[data-theme="light"] .you.on { box-shadow: 0 0 1.5rem rgba(17,17,17,.12); }
+html[data-theme="light"] .rl .b { background: rgba(17,17,17,.04); }
+html[data-theme="light"] .brand-mark .dot { box-shadow: 0 0 8px rgba(17,17,17,.25); }
+/* Штриховка «со слов» — смысл, а не украшение: названное готовым, но не
+   доказанное. Проверка дизайна отмечает ее советом, и так и задумано. */
+html[data-theme="light"] .rl.said .b i { background: repeating-linear-gradient(135deg,
+                rgba(17,17,17,.42) 0 5px, transparent 5px 10px); }
+/* Смена темы кругом от кнопки: новый снимок страницы раскрывается
+   окружностью из ее центра. Стандартный переход браузера здесь выключен,
+   иначе он наложит свое затухание поверх круга. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none; mix-blend-mode: normal; }
+.topright { display: flex; align-items: center; gap: .55rem; }
+.theme { width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center;
+         justify-content: center; border-radius: 999px; cursor: pointer;
+         border: 1px solid var(--border-subtle); background: transparent;
+         color: var(--secondary); padding: 0; transition: color .2s, border-color .2s; }
+@media (hover: hover) and (pointer: fine) {
+  .theme:hover { color: var(--primary); border-color: var(--border); }
+}
+.theme:focus-visible { outline: 1px solid var(--primary); outline-offset: 2px; }
+.theme svg { width: .95rem; height: .95rem; }
+.theme .ic { display: none; }
+.theme.turn .ic { animation: themeIn .33s ease both; }
+/* В темной теме кнопка показывает солнце (куда переключит), в светлой луну. */
+html[data-theme="dark"] .theme .sun, html[data-theme="light"] .theme .moon {
+  display: inline-flex; }
+@keyframes themeIn { from { opacity: 0; transform: scale(.55) rotate(25deg); }
+                     to { opacity: 1; transform: none; } }
+/* --- название инструмента ---------------------------------------------- */
+.product { display: flex; align-items: center; gap: .7rem; text-decoration: none;
+           color: var(--primary); margin: 0 0 1.4rem; }
+.product .mark { width: 2.3rem; height: 2.3rem; flex: none; }
+.product .mark-light { display: none; }
+html[data-theme="light"] .product .mark-dark { display: none; }
+html[data-theme="light"] .product .mark-light { display: block; }
+.product .pname { display: flex; flex-direction: column; line-height: 1.1; }
+.product b { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem;
+             letter-spacing: .08em; }
+.product small { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .04em;
+                 text-transform: uppercase; color: var(--muted); margin-top: .3rem;
+                 white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .product:hover b { color: #D9785A; } }
+.product:focus-visible { outline: 1px solid var(--primary); outline-offset: 4px;
+                         border-radius: .4rem; }
+/* --- доводка после рецензии --------------------------------------------- */
+.saysub.quiet { font-size: var(--step--1); color: var(--muted); }
+.means { max-width: 68ch; }
+.needyou { display: block; margin: 1rem 0 0; padding: .75rem 1rem;
+           border: 1px solid rgba(217,120,90,.45); border-radius: .75rem;
+           background: rgba(217,120,90,.07); color: var(--primary);
+           font-family: var(--font-head); font-weight: 600;
+           font-size: var(--step-0); max-width: 68ch; }
+.needyou[hidden] { display: none; }
+.needyou:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline;
+  column-gap: .9rem; row-gap: .35rem; }
+.needyou .also { flex-basis: 100%; font-family: var(--font-body, inherit);
+  font-weight: 400; font-size: var(--step--1); color: var(--secondary); }
+.needyou .also a { margin: 0; }
+.needyou a { display: inline-block; color: #D9785A;
+             text-decoration: none; border-bottom: 1px solid currentColor; }
+html[data-theme="light"] .needyou a { color: #9A4424; }
+@media (hover: hover) and (pointer: fine) { .needyou a:hover { opacity: .8; } }
+.pg .v.none { font-weight: 300; opacity: .3; }
+.ticks { display: grid; grid-template-columns: repeat(11, 1fr); max-width: 65rem; }
+.ticks i { width: auto; }
+.rl { grid-template-columns: 11rem 1fr 4.5rem; }
+.rl .k { white-space: nowrap; }
+.gap { padding-left: 12.1rem; }
+.lang button { color: var(--muted); }
+ol.phases li[data-state="now"]::before { background: #D9785A; border-color: #D9785A;
+  box-shadow: 0 0 0 .22rem rgba(217,120,90,.22); }
+html[data-theme="light"] ol.phases li[data-state="now"]::before {
+  box-shadow: 0 0 0 .22rem rgba(201,100,63,.18); }
+.who[data-owner="человек"] { color: #D9785A; }
+html[data-theme="light"] .who[data-owner="человек"] { color: #B4552F; }
+/* --- линия работы: где сейчас короб заказа ------------------------------ */
+/* Фигура та же, что на витрине: проверочная линия, короб едет по станциям.
+   Здесь он стоит у станции ТЕКУЩЕГО этапа и переезжает, когда этап сменился.
+   Это не украшение: одним взглядом видно, сколько линии позади. */
+.line { max-width: 65rem; margin: 1.6rem 0 .4rem; }
+.line-fig { background: transparent; padding: .2rem 0 0; }
+/* Темная тема фигуры чуть светлее родной: на чистом черном панели графитовые
+   грани иначе сливаются с фоном. */
+#linefig:not([data-theme="light"]) { --anatomy-mid:#7c7c7c; --anatomy-lo:#4c4c4c;
+  --anatomy-top:#232323; --anatomy-face:#1e1e1e; --anatomy-faint:#323232; }
+.line-fig svg { display: block; width: 100%; max-width: 46rem; height: auto;
+                margin: 0 auto; }
+.linecap { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .16em;
+           text-transform: uppercase; color: var(--muted); margin: .7rem 0 0;
+           display: flex; justify-content: flex-start; gap: .9rem; }
+.linecap b { color: var(--primary); font-weight: 600; }
+.line-fig [data-part="parcelA"], .line-fig [data-part="parcelB"],
+.line-fig [data-part="stamp"], .line-fig [data-part="spindle"],
+.line-fig [data-part="probe"], .line-fig [data-part="gate"] { will-change: transform; }
+#linefig .acc>.iso-fill{fill:#C9643F}#linefig .acc>.iso-top{fill:#EA9271}
+#linefig .acc>.iso-shade[data-shade="0"]{fill:#D9785A}#linefig .acc>.iso-shade[data-shade="1"]{fill:#C2603F}
+#linefig .acc>.iso-shade[data-shade="2"]{fill:#AE5334}#linefig .acc>.iso-shade[data-shade="3"]{fill:#97462B}
+#linefig .acc>.iso-edge{stroke:#F6C9B4}
+#linefig[data-theme="light"] .acc>.iso-edge{stroke:#6E2E18}
+/* Ход на человеке: короб дышит. Единственное движение на экране, которое
+   зовет, а не сообщает. */
+.line-fig.wait .acc { animation: callYou 2.4s ease-in-out infinite; }
+@keyframes callYou { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  .line-fig.wait .acc, .theme .ic { animation: none; } }
+__ISO_CSS__
 </style></head>
 <body>
 <div class="panel-shell">
   <aside class="rail">
+    <!-- Чей это экран: название инструмента с его знаком. Человек открывает
+         панель рядом с чатом и должен понять, что за программа ему пишет. -->
+    <a class="product" href="https://github.com/edvardgrishin27/superstack-plugin"
+       target="_blank" rel="noopener">
+      <svg class="mark mark-dark" aria-hidden="true" viewBox="0 4 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mk-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA9271"/><stop offset="1" stop-color="#CB6440"/></linearGradient></defs><path d="M14 81 L60 104 L60 113 L14 90 Z" fill="#2E2B27"/><path d="M60 104 L106 81 L106 90 L60 113 Z" fill="#25221F"/><path d="M60 58 L106 81 L60 104 L14 81 Z" fill="#4A453E"/><path d="M14 61 L60 84 L60 93 L14 70 Z" fill="#5A544B"/><path d="M60 84 L106 61 L106 70 L60 93 Z" fill="#4A453E"/><path d="M60 38 L106 61 L60 84 L14 61 Z" fill="#7C7468"/><path d="M14 41 L60 64 L60 73 L14 50 Z" fill="#B4553A"/><path d="M60 64 L106 41 L106 50 L60 73 Z" fill="#94442C"/><path d="M60 18 L106 41 L60 64 L14 41 Z" fill="url(#mk-dark)"/><path d="M46 41 L56 47 L75 35" fill="none" stroke="#FFF8F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mark mark-light" aria-hidden="true" viewBox="0 4 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mk-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA9271"/><stop offset="1" stop-color="#CB6440"/></linearGradient></defs><path d="M14 81 L60 104 L60 113 L14 90 Z" fill="#B3AA9C"/><path d="M60 104 L106 81 L106 90 L60 113 Z" fill="#A2998B"/><path d="M60 58 L106 81 L60 104 L14 81 Z" fill="#CFC7BA"/><path d="M14 61 L60 84 L60 93 L14 70 Z" fill="#7F776B"/><path d="M60 84 L106 61 L106 70 L60 93 Z" fill="#6E675D"/><path d="M60 38 L106 61 L60 84 L14 61 Z" fill="#9C9387"/><path d="M14 41 L60 64 L60 73 L14 50 Z" fill="#B4553A"/><path d="M60 64 L106 41 L106 50 L60 73 Z" fill="#94442C"/><path d="M60 18 L106 41 L60 64 L14 41 Z" fill="url(#mk-light)"/><path d="M46 41 L56 47 L75 35" fill="none" stroke="#FFF8F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="pname"><b id="productname"></b><small id="producttag"></small></span>
+    </a>
     <p class="eyebrow" id="eyebrow"></p>
     <p class="proj" id="proj"></p>
     <ol class="phases" id="phases"></ol>
@@ -302,15 +535,26 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
   <main class="main">
     <div class="topbar">
       <span id="updated"></span>
-      <span class="lang" id="lang">
-        <button type="button" data-lang="ru" aria-pressed="true">__LANG_RU__</button>
-        <button type="button" data-lang="en" aria-pressed="false">__LANG_EN__</button>
+      <span class="topright">
+        <span class="lang" id="lang">
+          <button type="button" data-lang="ru" aria-pressed="true">__LANG_RU__</button>
+          <button type="button" data-lang="en" aria-pressed="false">__LANG_EN__</button>
+        </span>
+        <button type="button" class="theme" id="theme">
+          <span class="ic sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span>
+          <span class="ic moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg></span>
+        </button>
       </span>
     </div>
     <h1 class="sayline"><span id="say"></span> <span id="sayleft"></span></h1>
     <p class="saysub" id="saysub"></p>
     <p class="means" id="means"></p>
+    <p class="needyou" id="needyou" hidden></p>
     <p class="panelwarn" id="mismatch" hidden></p>
+    <section class="line" id="line">
+      <div class="iso line-fig" id="linefig">__LINE_SVG__</div>
+      <p class="linecap"><span id="linerub"></span><b id="linestation"></b></p>
+    </section>
     <div class="prog">
       <div class="pg"><div class="k" id="donerub"></div>
         <div class="v" id="donev"></div><div class="n" id="donenote"></div></div>
@@ -356,8 +600,9 @@ h2 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .18em;
       <div class="k" id="yourub"></div>
       <div class="v" id="youv"></div>
     </div>
-    <div class="fine">
+    <div class="fine" id="fine">
       <p><b id="finerub"></b> <span id="finev"></span></p>
+      <ul class="finelist" id="finelist"></ul>
       <p id="checkline"></p>
       <p id="snapsline"></p>
       <p id="finenote"></p>
@@ -376,6 +621,10 @@ const STALE_RUN_MS = __STALE_RUN__ * 60000;
 // о ней отдельно — а он и так уже попросил дважды.
 const WORDS = __WORDS__;
 const BUILD_PHASE = __BUILD_PHASE__;
+// Позы фигуры по этапам, посчитанные при сборке той же камерой, что рисовала
+// фигуру. Здесь только смещения, без геометрии: страница не пересчитывает
+// изометрию, а двигает готовые части.
+const LINE = __LINE_JSON__;
 // Прочерк вместо числа. Пустое место с прочерком — это «нечего показать»;
 // ноль на его месте был бы утверждением, которого никто не измерял.
 const DASH = '—';
@@ -439,6 +688,11 @@ function bigSmall(id, big, small) {
 
 // Час и минуты отметки времени. Показываются только там, где отметку поставил
 // код: у доказанного — конец проверки, у снимка — момент снимка.
+// «заглушек 0 · решений 4» → «решений 4»: нули в перечне — шум.
+function nonzero(phrase) {
+  return String(phrase || '').split(' · ').filter(x => !/(^|\s)0$/.test(x.trim())).join(' · ');
+}
+
 function hhmm(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -483,7 +737,12 @@ function drawEta(tasks) {
     .sort((a, b) => a - b);
   const left = tasks.filter(t => t.status === 'running' ||
                                  t.status === 'waiting').length;
-  if (!left) { $('eta').textContent = W.copy.eta_done; return null; }
+  if (!left) {
+    // Все части сданы: ждать нечего, и это число, а не прочерк.
+    bigSmall('etav', '0', W.copy.unit_min);
+    $('eta').textContent = W.copy.eta_done;
+    return null;
+  }
   if (!spans.length) { $('eta').textContent = W.copy.eta_none; return null; }
   const typical = spans[Math.floor(spans.length / 2)];
   const rest = minutes(typical * left);
@@ -519,9 +778,15 @@ function drawCoverage(s) {
     return;
   }
   const live = Math.max(0, (R.total || 0) - (R.dropped || 0));
-  $('cov').textContent = W.copy.coverage_known
+  const всё = live > 0 && R.covered >= live && W.copy.coverage_all;
+  $('cov').textContent = (всё ? W.copy.coverage_all : W.copy.coverage_known)
     .replace('{done}', R.covered).replace('{live}', live);
-  $('covnote').textContent = W.copy.coverage_note;
+  // Пояснение про разницу с полосой нужно, пока числа расходятся; при полном
+  // счёте оно спорит с «Готово.».
+  $('covnote').textContent = всё ? '' : W.copy.coverage_note;
+  // У законченного прогона то же число уже сказано итогом ведомости.
+  const спрятать = !!всё && document.documentElement.classList.contains('done');
+  for (const id of ['covrub', 'cov', 'covnote']) $(id).hidden = спрятать;
 }
 
 // Долг — что нужно ОТ МЕНЯ, посчитанный без вывода на экран: заглушки и
@@ -556,8 +821,10 @@ function drawPhases(s, current) {
     if (stages[name]) facts.push(stages[name]);
     // «идёт N мин» перед подписью части: сначала сколько уже длится, потом
     // что именно длится — так читает эту строку глаз, сверху вниз по важности.
-    if (i === at && ph.since) facts.push(W.copy.here_for + ' ' + ago(ph.since));
-    if (i === at && ph.detail && !stages[name]) facts.push(ph.detail);
+    if (i === at && ph.since && !(ph.name === 'Отчёт' && ph.owner === 'человек'))
+      facts.push(W.copy.here_for + ' ' + ago(ph.since));
+    if (i === at && ph.detail && !stages[name] && !(ph.name === 'Отчёт' && ph.owner === 'человек'))
+      facts.push(ph.detail);
     if (facts.length) {
       const t = document.createElement('span');
       t.className = 't';
@@ -589,17 +856,31 @@ function drawSay(s, tasks, rest) {
   // как подпись после надписи — и первая буква тогда идёт строчной, как у
   // любого продолжения предложения.
   const what = running.join(', ');
-  $('say').textContent = running.length
+  const готово = ph.name === 'Отчёт' && ph.owner === 'человек';
+  $('say').textContent = готово && W.copy.say_done ? W.copy.say_done
+    : running.length
     ? fill('say_building', { what: what.charAt(0).toLowerCase() + what.slice(1) })
     : fill('say_phase', { what: label(ph.name) || W.copy.not_started });
+  // Все части сданы — оставшегося нет, и «сколько еще» не спрашивается:
+  // иначе на этапе отчета панель говорит, что ей не с чем сравнить конец.
+  const open = tasks.some(t => t.status === 'running' || t.status === 'waiting');
   $('sayleft').textContent = rest ? fill('say_left', { rest: rest })
-                                  : (tasks.length ? W.copy.say_left_unknown : '');
+                                  : (open ? W.copy.say_left_unknown : '');
   const at = tasks.findIndex(t => t.status === 'running');
-  $('saysub').textContent = tasks.length
+  // Ни одна часть не начата и не сдана: «часть 0 из 3» — не номер, а пустота.
+  const начато = at >= 0 || (p.proven || 0) + (p.claimed || 0) > 0;
+  $('saysub').textContent = готово && tasks.length && W.copy.say_sub_done
+    ? fill('say_sub_done', { total: p.total || tasks.length })
+    : tasks.length && !начато
+    ? fill('say_sub_not_started', { total: p.total || tasks.length })
+    : tasks.length
     ? fill('say_sub', { n: (at < 0 ? p.proven || 0 : at + 1),
                         total: p.total || tasks.length,
                         proven: p.proven || 0, claimed: p.claimed || 0 })
     : W.copy.say_sub_no_parts;
+  // Без частей подстрочник — пустое состояние, а не главная новость этапа:
+  // он уходит в тень и не спорит с описанием того, что сейчас делается.
+  $('saysub').classList.toggle('quiet', !tasks.length);
 }
 
 // Четыре числа в ряд. Каждое — пересчёт того, что лежит в файлах; ни одно не
@@ -616,9 +897,15 @@ function drawNumbers(s) {
   $('donenote').textContent = p.total
     ? fill('n_done_note', { proven: p.proven, total: p.total })
     : W.copy.n_done_none;
-  $('runrub').textContent = W.copy.n_running;
+  const всеСданы = (s.phase || {}).name === 'Отчёт' && (s.phase || {}).owner === 'человек';
+  $('runrub').textContent = всеСданы && W.copy.n_took ? W.copy.n_took : W.copy.n_running;
+  // Законченный прогон: время работы до последней записи, а не до «сейчас»,
+  // иначе через сутки у часового прогона «в работе 24 ч».
+  const ph = s.phase || {};
+  const конец = ph.name === 'Отчёт' && ph.owner === 'человек' && s.updated
+    ? new Date(s.updated) : Date.now();
   if (f.started) {
-    const parts = minutesParts(Date.now() - new Date(f.started));
+    const parts = minutesParts(конец - new Date(f.started));
     bigSmall('runv', parts.big, parts.small);
   } else {
     bigSmall('runv', DASH, '');
@@ -725,14 +1012,29 @@ function drawLedger(s) {
   const f = s.facts || {}, rows = f.ledger || [], t = f.totals || {};
   const box = $('ledger');
   box.replaceChildren();
-  for (const r of rows) box.append(ledgerRow(r));
+  let выведено = false;
+  for (const r of rows) {
+    // Выведенное системой — не слова человека: своя подрубрика, иначе оно
+    // стоит под «обещано — твоими словами».
+    if (r.inferred && !выведено && W.copy.ledger_inferred) {
+      выведено = true;
+      const h = document.createElement('p');
+      h.className = 'vsub'; h.textContent = W.copy.ledger_inferred;
+      box.append(h);
+    }
+    box.append(ledgerRow(r));
+  }
   if (!rows.length) {
     const p = document.createElement('p');
     p.className = 'more';
     p.textContent = W.copy.ledger_empty;
     box.append(p);
   }
-  $('ledgertotal').textContent = rows.length ? fill('ledger_total', {
+  const хвост = (t.claimed || 0) + (t.running || 0) + (t.waiting || 0) +
+                (t.dropped || 0) + (t.deferred || 0);
+  $('ledgertotal').textContent = rows.length && !хвост && W.copy.ledger_total_clean
+    ? fill('ledger_total_clean', { proven: t.proven || 0 })
+    : rows.length ? fill('ledger_total', {
     proven: t.proven || 0, said: t.claimed || 0, running: t.running || 0,
     waiting: t.waiting || 0,
     dropped: (t.dropped || 0) + (t.deferred || 0) }) : '';
@@ -747,7 +1049,10 @@ function drawFeed(s) {
   $('feedrub').textContent = W.copy.feed_rubric;
   const box = $('feed');
   box.replaceChildren();
-  const events = (s.facts || {}).events || [];
+  // Сохранения и проверки приходят разными списками; на странице это одна
+  // лента, новые сверху, иначе поздняя проверка оказывалась в самом низу.
+  const events = [...((s.facts || {}).events || [])]
+    .sort((a, b) => (new Date(b.at) - new Date(a.at)) || 0);
   if (!events.length) {
     const p = document.createElement('p');
     p.className = 'more';
@@ -757,7 +1062,8 @@ function drawFeed(s) {
   }
   for (const e of events) {
     const row = document.createElement('div');
-    row.className = 'ev' + (e.key === 'proven' ? ' proven' : '');
+    row.className = 'ev' + (e.key === 'proven' ? ' proven' : '') +
+      (e.key === 'asked' ? ' asked' : '');
     const t = document.createElement('span');
     t.className = 't';
     t.textContent = hhmm(e.at);
@@ -784,7 +1090,12 @@ function drawYou(s) {
   const debt = debtTotal(s);
   const mine = ph.owner === 'человек';
   let phrase;
-  if (mine) {
+  const кончено = ph.name === 'Отчёт' && mine;
+  if (кончено) {
+    // Призыв открыть продукт уже стоит в плашке под заголовком; здесь —
+    // только то, что еще нужно от человека.
+    phrase = debt.total ? nonzero(debt.phrase) : W.copy.you_nothing;
+  } else if (mine) {
     // Ход у человека — самое срочное; незакрытый долг дописывается следом,
     // а не отдельной строкой, если он вообще есть.
     phrase = W.copy.you_turn + (ph.detail ? ': ' + ph.detail : '') +
@@ -797,7 +1108,10 @@ function drawYou(s) {
     phrase = W.copy.you_nothing;
   }
   $('youv').textContent = phrase;
-  $('you').className = 'you' + (mine || debt.total ? ' on' : '');
+  $('you').className = 'you' + ((mine && !кончено) || debt.total ? ' on' : '');
+  // У законченного прогона и призыв, и долг уже стоят в плашке под
+  // заголовком: карточка внизу повторяла бы их или спорила с ними.
+  $('you').hidden = кончено;
 }
 
 // Мелкий шрифт: оговорки поимённо, последняя проверка, снимки и напоминание,
@@ -805,9 +1119,33 @@ function drawYou(s) {
 // узнаёт слишком поздно, если об этом не написать.
 function drawFine(s) {
   const f = s.facts || {}, d = s.debt || {};
-  const items = [...(d.stub || []), ...(d.env || []), ...(d.assumption || [])];
+  const kinds = [['stub', d.stub], ['env', d.env], ['assumption', d.assumption]];
+  const items = [], kindOf = [];
+  for (const [k, list] of kinds) for (const it of (list || [])) { items.push(it); kindOf.push(k); }
   $('finerub').textContent = fill('fine_rubric', { n: items.length });
-  $('finev').textContent = items.length ? items.join(' · ') : W.copy.fine_none;
+  // Оговорки списком: название — жирным, пояснение — следом. Склеенные
+  // через «·», они читались сплошной серой простыней.
+  const fl = $('finelist');
+  fl.replaceChildren();
+  $('finev').textContent = items.length ? '' : W.copy.fine_none;
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    const tag = W.copy['fine_kind_' + kindOf[i]];
+    if (tag) {
+      const k = document.createElement('span');
+      k.className = 'kind'; k.textContent = tag;
+      li.append(k);
+    }
+    const m = String(it).match(/^([^:]{1,60}):\s*(.+)$/s);
+    if (m) {
+      const b = document.createElement('b'); b.textContent = m[1] + ':';
+      li.append(b, ' ' + m[2]);
+    } else li.append(String(it));
+    fl.append(li);
+  });
+  // Оговорок нет у законченного прогона — блоку нечего сказать.
+  $('finerub').parentElement.hidden =
+    !items.length && document.documentElement.classList.contains('done');
   const v = f.verify;
   $('checkline').textContent = v
     ? fill('check_last', { code: v.exit_code }) +
@@ -831,18 +1169,24 @@ function draw(s, live) {
 
   const ph = s.phase || {};
   $('proj').textContent = s.project || W.copy.project_unnamed;
+  // Законченный прогон не «идёт» и не «ждёт давно»: работа кончилась, и
+  // счетчик времени на нем читался бы как зависание.
+  const кончено = ph.name === 'Отчёт' && ph.owner === 'человек';
+  document.documentElement.classList.toggle('done', кончено);
   $('who').textContent = ph.owner ? (W.roles[ph.owner] || ph.owner)
                                   : W.copy.turn_unknown;
   $('who').dataset.owner = ph.owner || '';
-  $('means').textContent = W.phases[ph.name] || '';
-  $('detail').textContent = ph.detail || '';
+  // У законченного прогона описание этапа повторяло бы заголовок «Готово.».
+  $('means').textContent = кончено ? '' : (W.phases[ph.name] || '');
+  // У законченного прогона подпись стоит один раз — в плашке под «Готово.».
+  $('detail').textContent = кончено ? '' : (ph.detail || '');
   // Основание вывода. Панель, объявляющая этап без причины, — оракул: угадала
   // или нет, проверить нечем. С причиной человек видит, из чего это следует.
   $('why').textContent = ph.why ? W.copy.why_prefix + ' ' + ph.why : '';
-  $('since').textContent = ph.since ? W.copy.here_for + ' ' + ago(ph.since) : '';
+  $('since').textContent = ph.since && !кончено ? W.copy.here_for + ' ' + ago(ph.since) : '';
   // Долгое ожидание на человеке — не «идёт», а «забыли». В монохроме это
   // делается яркостью: строка становится белой вместо приглушённой.
-  $('since').className = 'since' + (ph.owner === 'человек' && ph.since &&
+  $('since').className = 'since' + (!кончено && ph.owner === 'человек' && ph.since &&
     (Date.now() - new Date(ph.since)) > STALE_MS ? ' stale' : '');
   // Держатели «система» и «исполнитель»: тот же обрыв — упавшая сессия,
   // уснувший ноутбук — раньше тревогу не поднимал вовсе, она умела
@@ -868,6 +1212,38 @@ function draw(s, live) {
   $('depthbadge').textContent = dw ? W.copy.depth_rubric + ': ' + dw : '';
 
   drawPhases(s, ph.name);
+  drawLine(ph);
+  // Ход на человеке — единственное состояние страницы с цветом, и оно видно
+  // без всякой анимации: плашкой под заголовком, а не мерцанием одной детали.
+  const need = ph.owner === 'человек';
+  $('needyou').hidden = !need;
+  const призыв = кончено && W.copy.need_done ? W.copy.need_done : ph.detail;
+  $('needyou').replaceChildren();
+  if (need) {
+    const span = document.createElement('span');
+    span.textContent = (W.copy.need_you_now || '') + (призыв ? ' · ' + призыв : '');
+    $('needyou').append(span);
+  }
+  // Отчёт лежит рядом со страницей: и в снимке, и на сервере панели это одна
+  // папка .superstack. Призыв «открой» без ссылки оставлял человека искать.
+  if (need && кончено && W.copy.open_report) {
+    const a = document.createElement('a');
+    a.href = 'report.html'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = W.copy.open_report;
+    $('needyou').append(a);
+    // Решения, принятые за человека, и пустые настройки — тоже его ход,
+    // поэтому стоят здесь, а не только в самом низу страницы.
+    const долг = debtTotal(s);
+    if (долг.total && W.copy.need_also) {
+      const also = document.createElement('span');
+      also.className = 'also';
+      also.textContent = fill('need_also', { what: nonzero(долг.phrase) }) + ' ';
+      const to = document.createElement('a');
+      to.href = '#fine'; to.textContent = W.copy.need_also_link || '';
+      also.append(to);
+      $('needyou').append(also);
+    }
+  }
 
   const tasks = Object.values(s.waves || {}).flat();
   const running = tasks.filter(t => t.status === 'running').length;
@@ -887,8 +1263,25 @@ function draw(s, live) {
     ? fill('size_chip', { size: W.copy[p.size], n: p.total }) : '';
 
   drawNumbers(s);
+  for (const v of document.querySelectorAll('.pg .v')) {
+    v.classList.toggle('none', v.textContent === DASH);
+  }
   drawRulers(s, tasks);
   const rest = drawEta(tasks);
+  // Законченный прогон: «ждать 0 мин» и «этап 11 из 11» повторяли бы
+  // заголовок. Вместо них — когда закончили и сколько обещаний подтверждено.
+  if (кончено) {
+    $('etarub').textContent = W.copy.n_finished;
+    bigSmall('etav', hhmm(s.updated) || DASH, '');
+    $('etahow').textContent = '';
+    const tt = (s.facts || {}).totals || {};
+    const всего = (tt.proven || 0) + (tt.claimed || 0) + (tt.running || 0) + (tt.waiting || 0);
+    if (всего) {
+      $('stagerub').textContent = W.copy.n_promises;
+      bigSmall('stagev', String(tt.proven || 0), fill('n_stage_of', { total: всего }));
+      $('stagenote').textContent = W.copy.n_promises_note;
+    }
+  }
   drawSay(s, tasks, rest);
   drawLedger(s);
   drawCoverage(s);
@@ -897,17 +1290,114 @@ function draw(s, live) {
   drawFine(s);
   $('updated').textContent =
     (s.updated ? W.copy.updated.replace('{ago}', ago(s.updated)) : '') +
-    (live ? '' : W.copy.from_snapshot);
+    (live ? '' : (LOST ? W.copy.connection_lost : W.copy.from_snapshot));
 }
 
 // Снимок состояния, вписанный в саму страницу. Ради него панель и переживает
 // смерть сервера: файл, открытый двойным кликом через месяц, показывает то,
 // что было в последнюю запись, а не пустые полосы.
+// --- линия работы ----------------------------------------------------------
+const LINEPARTS = {};
+for (const n of ['parcelA', 'parcelB', 'stamp', 'spindle', 'probe', 'gate', 'lamp']) {
+  LINEPARTS[n] = document.querySelector('#linefig [data-part="' + n + '"]');
+}
+const LABELS = document.querySelectorAll('#linefig [data-part="label"]');
+let LNOW = null, LGOAL = null, LFRAME = 0, LLAST = 0, LBUSY = 0;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+
+function shift(x, z) {
+  return [x * LINE.AX[0] + z * LINE.AZ[0], x * LINE.AX[1] + z * LINE.AZ[1]];
+}
+function place(el, xy) {
+  if (el) el.setAttribute('transform', 'translate(' + xy[0].toFixed(2) + ' ' + xy[1].toFixed(2) + ')');
+}
+function paintLine(p, t) {
+  const past = p.x > LINE.gateX;
+  if (LINEPARTS.parcelA) LINEPARTS.parcelA.style.display = past ? 'none' : '';
+  if (LINEPARTS.parcelB) LINEPARTS.parcelB.style.display = past ? '' : 'none';
+  const at = shift(p.x, p.z);
+  place(LINEPARTS.parcelA, at); place(LINEPARTS.parcelB, at);
+  // Шпиндель исполнителя работает, пока этап «пишем код»: короткие ходы вниз.
+  const arm = p.arm ? (0.55 + 0.45 * Math.abs(Math.sin(t * 2.2))) : 0;
+  place(LINEPARTS.stamp, shift(0, -LINE.drop.stamp * p.stamp));
+  place(LINEPARTS.spindle, shift(0, -LINE.drop.arm * arm));
+  place(LINEPARTS.probe, shift(0, -LINE.drop.probe * p.probe));
+  place(LINEPARTS.gate, shift(0, LINE.drop.gate * p.gate));
+  for (const l of LABELS) l.setAttribute('opacity', p.label > .5 ? '1' : '0');
+  if (LINEPARTS.lamp) for (const q of LINEPARTS.lamp.querySelectorAll('path')) {
+    q.style.fill = p.lamp > .5 ? 'var(--anatomy-lit)' : '';
+  }
+}
+function lineTick(now) {
+  const dt = LLAST ? Math.min((now - LLAST) / 1000, 1 / 20) : 1 / 60;
+  LLAST = now;
+  let moving = false;
+  for (const k in LGOAL) {
+    const d = LGOAL[k] - LNOW[k];
+    if (Math.abs(d) > 0.002) { LNOW[k] += d * (1 - Math.exp(-dt / 0.45)); moving = true; }
+    else LNOW[k] = LGOAL[k];
+  }
+  paintLine(LNOW, now / 1000);
+  const busy = LGOAL.arm > 0 && !CALM.matches && document.visibilityState === 'visible';
+  LFRAME = (moving || busy) ? requestAnimationFrame(lineTick) : 0;
+}
+function drawLine(ph) {
+  const name = ph && ph.name;
+  const goal = (name && LINE.poses[name]) || LINE.poses[PHASES[0]];
+  if (!goal) return;
+  $('linerub').textContent = W.copy.line_rubric || '';
+  const st = (name && LINE.station[name]) || 'request';
+  $('linestation').textContent = W.copy['station_' + st] || '';
+  $('linefig').classList.toggle('wait', !!ph && ph.owner === 'человек');
+  LGOAL = Object.assign({}, goal);
+  if (!LNOW || CALM.matches) LNOW = Object.assign({}, goal);
+  if (!LFRAME) { LLAST = 0; LFRAME = requestAnimationFrame(lineTick); }
+}
+
+// --- тема -------------------------------------------------------------------
+// Выбор помнится там, где хранилище есть; с диска его нет, и тогда тема
+// берется из настройки системы. Смена идет кругом от кнопки, если браузер
+// умеет переходы между снимками страницы, и мгновенно, если нет.
+function firstTheme() {
+  const asked = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
+  if (asked) return asked;
+  try {
+    const kept = localStorage.getItem('superstack-theme');
+    if (kept === 'light' || kept === 'dark') return kept;
+  } catch (e) { /* хранилище недоступно — не поломка */ }
+  return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  $('linefig').dataset.theme = mode;
+  const b = $('theme');
+  b.setAttribute('aria-label', mode === 'dark' ? (W.copy.theme_to_light || '') : (W.copy.theme_to_dark || ''));
+  b.title = b.getAttribute('aria-label');
+}
+async function toggleTheme() {
+  $('theme').classList.add('turn');
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('superstack-theme', next); } catch (e) { /* см. выше */ }
+  if (!document.startViewTransition || CALM.matches) { applyTheme(next); return; }
+  const r = $('theme').getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+  const tr = document.startViewTransition(() => applyTheme(next));
+  try { await tr.ready; } catch (e) { return; }
+  document.documentElement.animate(
+    { clipPath: ['circle(0px at ' + cx + 'px ' + cy + 'px)',
+                 'circle(' + far + 'px at ' + cx + 'px ' + cy + 'px)'] },
+    { duration: 700, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+}
+$('theme').addEventListener('click', toggleTheme);
+
 function snapshot() {
   const el = $('snapshot');
   if (!el) return null;
   try { return JSON.parse(el.textContent); } catch (e) { return null; }
 }
+
+let LOST = false;
 
 async function tick() {
   // Живое состояние ложится ПОВЕРХ снимка, а не вместо него. Сервер жив —
@@ -916,7 +1406,11 @@ async function tick() {
   let fresh = null;
   try { fresh = await (await fetch('state.json?' + Date.now())).json(); }
   catch (e) { fresh = null; }
-  if (fresh) { draw(fresh, true); return; }
+  if (fresh) { LOST = false; draw(fresh, true); return; }
+  // Сервер был жив и пропал: последнее живое состояние свежее снимка в файле,
+  // и показывается оно, с честной пометкой. Опрос идет дальше: сторож
+  // поднимет сервер на том же адресе, и вкладка подхватит его сама.
+  if (SEEN && (SEEN.live || LOST)) { LOST = true; draw(SEEN.s, false); return; }
   const kept = snapshot();
   if (kept) { draw(kept, false); return; }
   $('updated').textContent = W.copy.unreadable;
@@ -952,6 +1446,9 @@ function setLang(code) {
   // Надстрочник собирается здесь, а не стоит в разметке: иначе название
   // страницы осталось бы на языке сборки, каким бы ни был выбор читателя.
   $('eyebrow').textContent = BRAND + ' · ' + W.copy.title;
+  $('productname').textContent = W.copy.product_name || '';
+  $('producttag').textContent = W.copy.product_tagline || '';
+  applyTheme(document.documentElement.dataset.theme || firstTheme());
   for (const b of document.querySelectorAll('#lang button')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === code));
   }
@@ -967,6 +1464,7 @@ for (const b of document.querySelectorAll('#lang button')) {
 
 // Первый кадр — из снимка и СРАЗУ, не дожидаясь ответа сервера: иначе файл,
 // открытый с диска, стоял бы пустым до первого промаха запроса.
+applyTheme(firstTheme());
 const kept = snapshot();
 if (kept) draw(kept, false);
 setLang(LANG);

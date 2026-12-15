@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "merge.gate-hook-unwired",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "python3 \\\"${CLAUDE_PLUGIN_ROOT}/hooks/verify-gate.py\\\"",
+   "replace": "true \\\"${CLAUDE_PLUGIN_ROOT}/hooks/verify-gate.py\\\"",
+   "why": "гейт верификации потерян при сведении трёх hooks.json в один: файл на месте, код рабочий, набор зелёный — и ход закрывается без единой проверки. Ровно этот отказ слияние и могло внести молча"
+  },
+  {
+   "id": "merge.jargon-check-silently-off",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        return mod.find_jargon(text)",
+   "replace": "        return []",
+   "why": "вычитка подписи этапа выключена, но отвечает «жаргона нет» — человек весь прогон читает на панели рабочий язык модели, и ни один счётчик этого не покажет"
+  },
+  {
+   "id": "merge.unreadable-dictionary-stays-quiet",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        print(f\"НЕ СМОГ ПРОВЕРИТЬ подпись на жаргон ({p.name}: {e}) — \"",
+   "replace": "        _ = (lambda *a, **k: None)(f\"НЕ СМОГ ПРОВЕРИТЬ ({p.name}: {e}) — \"",
+   "why": "«не смог проверить» снова становится неотличимо от «нашёл, что всё чисто» — именно это молчание выключило проверку при слиянии и продержалось до первого теста, смотревшего на результат"
+  },
+  {
+   "id": "merge.sum-not-compared",
+   "file": "tools/gauntlet.py",
+   "find": "    if выполнено + len(объявлено) != реестр:",
+   "replace": "    if выполнено + len(объявлено) > реестр:",
+   "why": "сведение перестаёт сверять сумму выполненных с числом зарегистрированных: пятнадцать долей из шестнадцати складываются в зелёный итог"
+  },
+  {
+   "id": "merge.torn-shard-reads-as-passing",
+   "file": "tools/gauntlet.py",
+   "find": "    if оборванные:",
+   "replace": "    if False:",
+   "why": "оборванная доля перестаёт ронять сведение и называться по имени: снятое по таймауту задание читается как «остальные прошли»"
+  },
+  {
+   "id": "merge.missing-shard-is-summed-away",
+   "file": "tools/gauntlet.py",
+   "find": "    пропали = [i for i in range(1, из + 1) if i not in номера]",
+   "replace": "    пропали = []",
+   "why": "пропавшая доля перестаёт называться номером: артефакт не доехал, и недостача видна только косвенно, через числа, которые никто не читает"
+  }
+ ]
+}

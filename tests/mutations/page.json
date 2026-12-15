@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "page.frame-passes-as-a-page",
+   "file": "plugins/superstack/tools/page_check.py",
+   "find": "    caркас = len(seen) > PLACEHOLDER_LIMIT",
+   "replace": "    caркас = False",
+   "why": "каркас из заглушек показывается человеку как готовая страница: он открывает её, видит форму для ввода своих данных вместо сайта и решает, что работа не сделана вовсе"
+  },
+  {
+   "id": "page.tests-counted-as-the-page",
+   "file": "plugins/superstack/tools/page_check.py",
+   "find": "if \".test.\" not in f.name]",
+   "replace": "if True]",
+   "why": "тестовые файлы считаются страницей: их вхождения удваивают счёт заглушек, и нормальная наполненная страница объявляется каркасом — проверке перестают верить"
+  },
+  {
+   "id": "page.verdict-without-questions",
+   "file": "plugins/superstack/tools/page_check.py",
+   "find": "    v[\"ask\"] = what_to_ask(v)",
+   "replace": "    v[\"ask\"] = []",
+   "why": "человек получает отказ «это каркас» без единого вопроса: он видит запрет и не знает, что именно от него нужно, чтобы страница ожила"
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "mutations": [
+  {
+   "id": "verify.absent-is-pass",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        state = \"empty\" if r.empty else (\"fail\" if r.code != 0 else \"pass\")",
+   "replace": "        state = \"fail\" if r.code != 0 else \"pass\"",
+   "why": "прогон без единого теста перестаёт отличаться от провала и от успеха: гейт начинает мотивировать удаление тестов"
+  },
+  {
+   "id": "verify.empty-markers-blind",
+   "file": "plugins/superstack/tools/verify_report.py",
+   "find": "    return any(rx.search(out) for rx in EMPTY_MARKERS)",
+   "replace": "    return False  # маркеры пустоты не читаются",
+   "why": "самая тихая форма ложного зелёного: инструмент отработал, тестов ноль, код успешный"
+  },
+  {
+   "id": "verify.runner-report-ignored",
+   "file": "plugins/superstack/tools/verify_report.py",
+   "find": "    if _is_pytest(check):\n        if code == 5:\n            return REPORT_EMPTY\n        if code == 0:\n            return REPORT_RAN\n    report = _pytest_report(out)\n    if report is not None:\n        return report\n    if _is_pytest(check):\n        return REPORT_UNCLEAR\n    return REPORT_EMPTY if _nothing_was_checked(code, out) else REPORT_RAN",
+   "replace": "    return REPORT_EMPTY if _nothing_was_checked(code, out) else REPORT_RAN",
+   "why": "отчёт прогонщика перестаёт перевешивать признаки пустоты: честно упавший тест, в чьём теле попалась фраза вроде «no tests ran», снова читается как «проверять было нечего» — гейт отдаёт 2 вместо 1, и красный набор закрывает ход «без доказательства»"
+  },
+  {
+   "id": "verify.unclear-report-counts-as-green",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        if state == \"pass\" and r.unclear:\n            state = \"unclear\"",
+   "replace": "        if False:\n            state = \"unclear\"",
+   "why": "прогон, отчёт которого разобрать не вышло, снова выдаётся за зелёный: «не смог прочитать» молча превращается в доказательство"
+  },
+  {
+   "id": "verify.zero-passing-substring",
+   "file": "plugins/superstack/tools/verify_report.py",
+   "find": "    re.compile(r\"(?<!\\d)0 passing\", re.I),",
+   "replace": "    re.compile(r\"0 passing\", re.I),",
+   "why": "снята граница перед нулём: «0 passing» снова находится внутри «10 passing», и зелёный mocha-прогон на 10, 20, 100 тестах объявляется пустым — гейт для такого проекта не зеленеет никогда"
+  },
+  {
+   "id": "verify.npm-stub-read-as-failure",
+   "file": "plugins/superstack/tools/verify_report.py",
+   "find": "    if any(rx.search(out) for rx in STUB_MARKERS):\n        return True",
+   "replace": "    if False:\n        return True",
+   "why": "заглушка `npm init` («no test specified» + код 1) снова читается как красные тесты: ход блокируется требованием починить тесты, которых в проекте нет — «не нашёл» подменяется на «провалилось»"
+  },
+  {
+   "id": "verify.test-dir-by-name-only",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        if sub.is_dir() and next(sub.rglob(\"*.py\"), None) is not None:",
+   "replace": "        if sub.is_dir():",
+   "why": "каталог test/ снова выдумывает необъявленный прогон pytest: Go- и JS-репозиторий с золотыми файлами блокируется на машине без pytest, а инструмент нарушает собственное правило «запускается только то, что проект объявил»"
+  },
+  {
+   "id": "verify.missing-runner-called-failure",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    if check.cmd[:3] == (\"python3\", \"-m\", \"pytest\") and not _pytest_available():\n        return \"нечем запустить: python3 есть, модуля pytest нет\"",
+   "replace": "    if False:\n        return \"нечем запустить: python3 есть, модуля pytest нет\"",
+   "why": "отсутствие прогонщика перестаёт отличаться от красных тестов: `python3 -m pytest` падает с «No module named pytest», и модели приказывают чинить несуществующие тесты в чужом проекте"
+  },
+  {
+   "id": "verify.unverified-counts-as-green",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    elif unrunnable:",
+   "replace": "    elif False:",
+   "why": "непроверенное перестаёт гасить вердикт: одна прошедшая проверка закрывает ход за ту, которую никто не запускал"
+  },
+  {
+   "id": "verify.attempts-no-ceiling",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "    v[\"gave_up\"] = attempt >= MAX_ATTEMPTS",
+   "replace": "    v[\"gave_up\"] = False",
+   "why": "потолок попыток снят: гейт вечно говорит «почини ещё раз» одним и тем же текстом, цикл ревью-фикс за ночь сжигает подписку и никогда не сдаётся"
+  },
+  {
+   "id": "verify.attempts-not-persisted",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "    state[key] = entry\n    _save_attempts(state_path, state)",
+   "replace": "    state[key] = entry",
+   "why": "счётчик попыток не пишется на диск: гейт перезапускается новым процессом на каждый вызов, и без персистентности серия провалов забывается сразу же, потолок никогда не срабатывает"
+  },
+  {
+   "id": "verify.attempts-reset-on-absent",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "    if v[\"status\"] == \"pass\":",
+   "replace": "    if v[\"status\"] != \"fail\":",
+   "why": "сброс серии провалов расширен с «зелёный прогон» на «любой не-провал»: временно недоступный прогонщик (pytest пропал на минуту, статус absent) прячет реальную серию провалов вместо того, чтобы оставить её нетронутой"
+  },
+  {
+   "id": "verify.exit-two-read-as-failure",
+   "file": "plugins/superstack/tools/verify_report.py",
+   "find": "    re.compile(r\"тестов не найдено\", re.I),",
+   "replace": "    re.compile(r\"НИКОГДА-НЕ-СОВПАДЁТ\", re.I),",
+   "why": "прогонщик, честно печатающий «тестов не найдено», перестаёт опознаваться — пустой набор снова читается как провал, и человека отправляют чинить работающий код"
+  },
+  {
+   "id": "verify.empty-among-greens-is-a-failure",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        status = \"absent\"\n        nxt = f\"{empty[0]['label']}: прогон был, но проверять нечего — завести тест\"",
+   "replace": "        status = \"fail\"\n        nxt = f\"{empty[0]['label']}: прогон был, но проверять нечего — завести тест\"",
+   "why": "пустая проверка снова объявляется провалом — диагноз «чини код» вместо «заведи тест», и человек ищет поломку там, где её нет"
+  },
+  {
+   "id": "verify.series-key-ignores-signature",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "    if series.get(\"sig\") != signature:",
+   "replace": "    if False:",
+   "why": "смена поломки перестаёт сбрасывать серию: сборка, упавшая дважды, и следующий за ней красный линт считаются одной серией — система сдаётся на поломке, для которой это первый заход"
+  },
+  {
+   "id": "verify.fingerprint-dedup-disabled",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "series.get(\"fp\") == fingerprint",
+   "replace": "False",
+   "why": "повтор на непочиненном дереве снова тратит попытку — один цикл починки съедает две-три, и потолок «сдаюсь» берётся раньше, чем человек успел что-то исправить"
+  },
+  {
+   "id": "verify.fingerprint-cache-noise-unfiltered",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "        if any(part in _FINGERPRINT_SKIP for part in Path(name).parts):",
+   "replace": "        if False:",
+   "why": "кэш, который проверка создаёт первым же прогоном, читается вторым вызовом как правка дерева — дедуп не срабатывает ни в одном проекте без .gitignore на кэш"
+  },
+  {
+   "id": "verify.reuse-blind-to-ignored-inputs",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "_INPUT_GLOBS = (\".env\", \".env.*\")",
+   "replace": "_INPUT_GLOBS = ()",
+   "why": "игнорируемые git входы выпадают из отпечатка переиспользования — смена значения в `.env.local` снова читается как «дерево не тронуто», Stop-хук молча закрывает ход результатом прошлого прогона, а свежий прогон в этом состоянии падает. Ровно тот отказ, который нашла внешняя проверка"
+  },
+  {
+   "id": "verify.reuse-ignores-declared-inputs",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        шаблоны += объявлено",
+   "replace": "        pass",
+   "why": "объявленные проектом входы выпадают из отпечатка: проект, честно назвавший, от чего зависит его прогон, всё равно переиспользует зелёное поверх изменившегося входа"
+  },
+  {
+   "id": "verify.reuse-unknown-inputs-read-as-empty",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    входы = _inputs_digest(project)\n    if входы is None:\n        return None",
+   "replace": "    входы = _inputs_digest(project) or \"\"",
+   "why": "неизвестный набор входов перестаёт гасить переиспользование: «не знаю» подаётся как «не менялось» — нераспознанное объявление входов и нечитаемый файл молча превращаются в утверждение о равенстве состояний"
+  },
+  {
+   "id": "verify.reuse-ignores-the-verifier",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    кто = _verifier_identity()\n    if кто is None:\n        return None",
+   "replace": "    кто = \"\"",
+   "why": "обновление плагина и правка самой проверки перестают обесценивать прошлое зелёное: набор, прогнанный ДРУГИМ кодом, засчитывается за доказательство нового — после апдейта система молчит там, где обязана перепроверить"
+  },
+  {
+   "id": "verify.reuse-drops-the-check-commands",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "raw = \"\\x1e\".join([_REUSE_SCHEMA, дерево, _declared_commands(project),",
+   "replace": "raw = \"\\x1e\".join([_REUSE_SCHEMA, дерево, \"\",",
+   "why": "список и текст объявленных проверок выпадают из отпечатка: команда проверки сменилась, а прошлое зелёное всё ещё засчитывается — доказательством считается прогон другой команды"
+  },
+  {
+   "id": "verify.identity-signs-only-the-gate",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "_ЧАСТИ = (verify_attempts, verify_report, atomic_store, host)",
+   "replace": "_ЧАСТИ = ()",
+   "why": "подпись проверяющего снова покрывает только гейт: правка адаптера отчёта или потолка попыток перестаёт обесценивать прошлое зелёное — набор, прогнанный ДРУГИМ кодом, засчитывается за доказательство нового"
+  },
+  {
+   "id": "verify.identity-reads-only-the-gate",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "        for исходник in (я, *(Path(ч.__file__).resolve() for ч in _ЧАСТИ)):",
+   "replace": "        for исходник in (я,):",
+   "why": "список частей на месте, а читается только гейт: подпись выглядит полной и покрывает треть кода, которым считается вердикт — самая тихая форма отказа, потому что механизм виден глазами"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "W7.S8": {
+  "mutations": [
+   "chain.meta-name-split"
+  ],
+  "tests": [
+   "tests/test_chain_run.py"
+  ],
+  "files": [
+   "tools/chain_stages/wave7.py",
+   "tools/chain_run.py",
+   "tests/test_chain_run.py"
+  ]
+ }
+}

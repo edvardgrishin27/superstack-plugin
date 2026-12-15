@@ -1,0 +1,40 @@
+{
+ "mechanisms": [
+  {
+   "id": "L0.version",
+   "layer": "L0 рантайм",
+   "mechanism": "активная версия движка определяется, а не угадывается",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "def probe_runtime"
+   }
+  },
+  {
+   "id": "L0.model-routing-floor",
+   "layer": "L0 рантайм",
+   "mechanism": "порог маршрутизации субагентов по модели: ниже него проверка молча деградирует",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "MODEL_ROUTING_FLOOR"
+   }
+  },
+  {
+   "id": "L0.kill-switch",
+   "layer": "L0 рантайм",
+   "mechanism": "тормоз-файл, работающий, когда агент не отвечает",
+   "evidence": {
+    "file": "plugins/superstack/tools/pause.py",
+    "contains": "return host.флаг_паузы()"
+   }
+  },
+  {
+   "id": "L0.kill-switch-needs-no-shell",
+   "layer": "L0 основание",
+   "mechanism": "аварийная остановка не зависит от оболочки: она обязана срабатывать и там, где sh нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/pause.sh",
+    "contains": "exec python3"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "PANEL5": {
+  "mutations": [
+   "panel5.round-not-logged",
+   "panel5.ok-not-logged",
+   "panel5.answer-not-logged",
+   "panel5.panel-ignores-questions"
+  ],
+  "tests": [
+   "tests/test_interview_rounds.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/interview.py",
+   "plugins/superstack/tools/panel_facts.py",
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

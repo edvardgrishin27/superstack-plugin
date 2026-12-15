@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "w11s3.shard-without-map",
+   "file": "tools/accept_wave.py",
+   "find": "    if карта.is_file():\n        (dst / \"data\").mkdir(parents=True, exist_ok=True)",
+   "replace": "    if False:\n        (dst / \"data\").mkdir(parents=True, exist_ok=True)",
+   "why": "доли полной планки идут без карты «поломка → тесты»: каждая поломка гоняет весь набор, приемка часами вместо минут"
+  }
+ ]
+}

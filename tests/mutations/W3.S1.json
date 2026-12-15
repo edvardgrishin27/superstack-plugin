@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "launch.no-wait-for-address",
+   "file": "plugins/superstack/tools/launch.py",
+   "find": "            if отвечает(url):",
+   "replace": "            if True:",
+   "why": "«поднялся» засчитывается без ответа адреса: человеку открывают страницу, которая не отвечает, а отчёт пишет «открыл»"
+  },
+  {
+   "id": "launch.kills-only-leader",
+   "file": "plugins/superstack/tools/launch.py",
+   "find": "            os.killpg(pgid, sig)",
+   "replace": "            os.kill(pgid, sig)",
+   "why": "гасится один номер вместо группы: внуки сервера разработки живут дальше и держат порт после «погасил»"
+  },
+  {
+   "id": "launch.open-before-answer",
+   "file": "plugins/superstack/tools/launch.py",
+   "find": "        if итог[\"ok\"] and url:",
+   "replace": "        if url:",
+   "why": "адрес открывается человеку до ответа: первым, что он видит о своём продукте, становится «не удаётся подключиться»"
+  },
+  {
+   "id": "memory.commands-unmarked-pass",
+   "file": "plugins/superstack/tools/memory_file.py",
+   "find": "        if not isinstance(z, dict) or not z.get(\"ok\"):",
+   "replace": "        if False:",
+   "why": "проверка памяти перестаёт читать журнал: команда, которую никто не запускал, снова стоит в памяти «проверенной» со слов помощника"
+  },
+  {
+   "id": "report.command-shown-after-success",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        return out + [\"  \" + языки.t(\"launch_opened\", язык, address=подъём[\"url\"])]",
+   "replace": "        return out + [f\"  {пуск.get('command')}\", \"  \" + языки.t(\"report_arrow\", язык)]",
+   "why": "после удачного подъёма отчёт снова печатает команду со стрелкой: человеку дают выполнить то, чего ему нечем выполнить"
+  }
+ ]
+}

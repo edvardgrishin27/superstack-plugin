@@ -1,0 +1,20 @@
+{
+ "W12.S10": {
+  "mutations": [
+   "w12s10.agy-without-licenses",
+   "w12s10.dsh-without-notice",
+   "w12s10.notice-blocks-release",
+   "w12s10.exception-too-wide"
+  ],
+  "tests": [
+   "tests/test_craft_check.py",
+   "tests/test_sync_public.py"
+  ],
+  "files": [
+   "plugins/superstack/NOTICE.md",
+   "plugins/superstack/tools/agy_package.py",
+   "plugins/superstack/tools/dsh_package.py",
+   "tools/sync_public.py"
+  ]
+ }
+}

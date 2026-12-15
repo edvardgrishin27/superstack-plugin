@@ -1,0 +1,21 @@
+{
+ "W12.S2": {
+  "mutations": [
+   "w12s2.gradient-text-missed",
+   "w12s2.side-tab-missed",
+   "w12s2.ease-in-out-flagged",
+   "w12s2.hover-always-flagged",
+   "w12s2.input-zoom-threshold",
+   "w12s2.reduced-motion-missed",
+   "w12s2.empty-src-missed",
+   "w12s2.viewport-missed"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/skills/go/phases/5.5-глазами.md"
+  ]
+ }
+}

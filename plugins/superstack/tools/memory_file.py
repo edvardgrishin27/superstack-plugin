@@ -31,6 +31,13 @@
   python3 memory_file.py set    <корень> --section "Команды" --body "..."
   python3 memory_file.py get    <корень> --section "Команды"
   python3 memory_file.py check  <корень>
+  python3 memory_file.py run    <корень> --cmd "<команда>" [--timeout N]
+
+  run — запустить завершающуюся команду (тесты, сборку) и самому записать
+  дату и код в журнал проверенных команд `.superstack/verified-commands.json`.
+  Отметку «проверено» аргументом передать нельзя: её ставит только запуск.
+  Сервер в журнал пишет `launch.py`, когда его адрес ответил. Строка раздела
+  «Команды» без удачной записи журнала делает `check` красным.
 
   код 0 — чисто, 1 — нарушено, 2 — не смог проверить, 3 — ошибка вызова,
   4 — у `init`: наш блок уже есть, ничего не тронуто (см. --fresh)
@@ -221,6 +228,73 @@ def get_section(root: Path, section: str) -> dict:
             "found": bool(body), "body": body}
 
 
+#: Журнал проверенных команд. Пишут его только инструменты (`run` здесь и
+#: `launch.py`): раздел «Команды» пишет модель словами, и без журнала
+#: «проверено» значило бы «так сказал помощник».
+ЖУРНАЛ = "verified-commands.json"
+
+
+def _журнал(root: Path) -> Path:
+    return Path(root) / ".superstack" / ЖУРНАЛ
+
+
+def проверенные(root: Path) -> dict:
+    """Записи журнала по тексту команды. Нет файла или он битый — пусто."""
+    try:
+        d = json.loads(_журнал(root).read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    cmds = d.get("commands") if isinstance(d, dict) else None
+    return cmds if isinstance(cmds, dict) else {}
+
+
+def записать_проверку(root: Path, команда: str, вид: str, итог: str,
+                      ok: bool = True, код: "int | None" = None) -> None:
+    """Запись журнала: команда, вид, дата и итог живого запуска."""
+    from datetime import datetime, timezone
+    path = _журнал(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with atomic_store.Lock(path):
+        cmds = dict(проверенные(root))
+        cmds[команда] = {"kind": вид, "ok": bool(ok), "result": итог,
+                         "exit_code": код,
+                         "at": datetime.now(timezone.utc)
+                         .isoformat(timespec="seconds")}
+        atomic_store.записать_json(path, {"schema": "superstack.verified.v1",
+                                          "commands": cmds}, indent=1)
+
+
+def запустить_и_записать(root: Path, команда: str, timeout: float) -> int:
+    """Запустить завершающуюся команду в корне проекта и записать итог."""
+    import subprocess
+    try:
+        p = subprocess.run(команда, shell=True, cwd=str(root),
+                           capture_output=True, text=True, timeout=timeout)
+        код = p.returncode
+        итог = f"код возврата {код}"
+    except subprocess.TimeoutExpired:
+        код, итог = None, f"не завершилась за {timeout:g} с"
+    записать_проверку(root, команда, "завершается", итог, ok=(код == 0), код=код)
+    return 0 if код == 0 else 1
+
+
+def непроверенные_команды(root: Path, ours: str) -> list:
+    """Команды раздела «Команды» без удачной записи в журнале.
+
+    Команды раздела разбирает тот же код, что читает их для отчёта: свой
+    разбор разошёлся бы с ним молча.
+    """
+    import report  # отчёт сам импортирует этот модуль, поэтому — здесь
+    команды = report._команды(read_section(ours, report.РАЗДЕЛ_КОМАНД))
+    журнал = проверенные(root)
+    out = []
+    for c in команды:
+        z = журнал.get(c)
+        if not isinstance(z, dict) or not z.get("ok"):
+            out.append(c)
+    return out
+
+
 _PATH = re.compile(r"`([\w./-]+\.[\w]{1,6}|[\w./-]+/)`")
 _SECRETISH = re.compile(
     r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}"
@@ -252,6 +326,9 @@ def check(root: Path, name: str) -> dict:
         if not (root / rel).exists():
             broken.append(f"путь `{rel}` не существует — файл памяти разошёлся "
                           "с кодом, а выглядит источником правды")
+    for c in непроверенные_команды(root, ours):
+        broken.append(f"команда `{c}` не проверена живым запуском — в журнале "
+                      "нет удачной записи, и в памяти она стоит со слов")
     if _SECRETISH.search(ours):
         broken.append("в блоке похоже на значение ключа — имена переменных, "
                       "никогда значения")
@@ -264,15 +341,12 @@ def check(root: Path, name: str) -> dict:
                        else "маркеры целы, пути на месте")}
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
-_TAKES = {"--project", "--about", "--section", "--body"}
+_TAKES = {"--project", "--about", "--section", "--body", "--cmd", "--timeout"}
 
 
 def _one(argv, name, default=""):
@@ -307,14 +381,26 @@ def main() -> int:
         elif not a.startswith("--"):
             plain.append(a)
     if len(plain) != 2 or plain[0] not in ("detect", "init", "set", "get",
-                                           "check"):
-        print("вызов: memory_file.py detect|init|set|get|check <корень> ...",
+                                           "check", "run"):
+        print("вызов: memory_file.py detect|init|set|get|check|run <корень> ...",
               file=sys.stderr)
         return 3
     cmd, root = plain[0], Path(plain[1])
     if not root.is_dir():
         print(f"НЕ УДАЛОСЬ: нет каталога {root}", file=sys.stderr)
         return 3
+
+    if cmd == "run":
+        команда = _one(argv, "--cmd").strip()
+        try:
+            timeout = float(_one(argv, "--timeout", "600"))
+        except ValueError:
+            timeout = -1
+        if not команда or timeout <= 0:
+            print("НЕ УДАЛОСЬ: нужны --cmd и число секунд в --timeout",
+                  file=sys.stderr)
+            return 3
+        return запустить_и_записать(root, команда, timeout)
 
     d = detect(root)
     if cmd == "detect":

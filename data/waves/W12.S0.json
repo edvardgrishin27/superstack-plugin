@@ -1,0 +1,17 @@
+{
+ "W12.S0": {
+  "mutations": [
+   "w12s0.ignore-without-words",
+   "w12s0.ignore-not-applied",
+   "w12s0.blocks-do-not-block",
+   "w12s0.nothing-checked-is-clean"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/data/design-checks.json"
+  ]
+ }
+}

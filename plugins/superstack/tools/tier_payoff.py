@@ -149,6 +149,10 @@ def выборы(состояние: dict) -> list:
     for з in журнал:
         if not isinstance(з, dict) or not з.get("task"):
             continue
+        # Заход, который шёл на другой модели, о выбранном тире ничего не
+        # говорит: окупился ли он, по такому заходу судить нельзя.
+        if з.get("ran_ok") is False:
+            continue
         try:
             заход = int(з.get("attempt") or 0)
         except (TypeError, ValueError):
@@ -386,12 +390,9 @@ def человеку(v: dict) -> str:
     return "\n".join(строки)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _flag(argv: list, name: str, default=None):

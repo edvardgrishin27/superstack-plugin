@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "scope.verify-gate-runs-everywhere",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if not позвали_здесь(корень):\n        корень = папка_из_входа(вход)",
+   "replace": "    if False:\n        корень = папка_из_входа(вход)",
+   "why": "гейт верификации снова работает в чужих проектах — самый дорогой случай: он может НЕ ДАТЬ ЗАКРЫТЬ ХОД там, где нет ни тестов, ни плана"
+  },
+  {
+   "id": "scope.precompact-runs-everywhere",
+   "file": "plugins/superstack/hooks/precompact.py",
+   "find": "    if not позвали_здесь(корень):\n        if папка_из_входа(сырое) is None:",
+   "replace": "    if False:\n        if папка_из_входа(сырое) is None:",
+   "why": "снимки транскриптов снова сохраняются из любого проекта на машине, включая те, где систему не звали"
+  },
+  {
+   "id": "hooks.gate-ignores-input-folder",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "        корень = папка_из_входа(вход)",
+   "replace": "        корень = None",
+   "why": "чат в домашней папке, проект в подпапке: проверка хода молчит весь сеанс, и красные тесты не мешают закрыть ход"
+  },
+  {
+   "id": "hooks.precompact-ignores-input-folder",
+   "file": "plugins/superstack/hooks/precompact.py",
+   "find": "        if папка_из_входа(сырое) is None:",
+   "replace": "        if True:",
+   "why": "чат в домашней папке, проект в подпапке: перед сжатием разговор не сохраняется, и детали теряются"
+  },
+  {
+   "id": "fix.enabled-link-missing",
+   "file": "plugins/superstack/tools/fix.py",
+   "find": "    (\"enabled\", \"проверки в этой папке\", _link_enabled,\n     \"здесь проверки не включены; скажи «начнём» — я включу\"),\n",
+   "replace": "",
+   "why": "на жалобу «ничего не происходит» система не говорит, что проверки в этой папке не включены"
+  }
+ ]
+}

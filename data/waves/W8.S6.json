@@ -1,0 +1,20 @@
+{
+ "W8.S6": {
+  "mutations": [
+   "w8s6.measure-crashes-on-codex",
+   "w8s6.measure-reads-claude-on-codex",
+   "w8s6.codex-called-checked",
+   "w8s6.stop-guard-gap-silent",
+   "w8s6.design-canvas-gap-silent",
+   "w8s6.design-phase-waits-for-canvas"
+  ],
+  "tests": [
+   "tests/test_host_codex_limits.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/measure_run.py",
+   "plugins/superstack/tools/platform_check.py",
+   "plugins/superstack/skills/go/phases/direction.md"
+  ]
+ }
+}

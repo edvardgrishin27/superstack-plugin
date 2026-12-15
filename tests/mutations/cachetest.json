@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "cachetest.inherits-ambient-setting",
+   "file": "tests/test_gauntlet.py",
+   "find": "        sys.dont_write_bytecode = False\n        self.addCleanup(setattr, sys, \"dont_write_bytecode\", was_off)",
+   "replace": "        pass",
+   "why": "тест кэша снова наследует настройку среды: под PYTHONDONTWRITEBYTECODE=1 он доказывает не свойство кода, а окружение — прямой прогон зелёный, прогон из планки красный"
+  }
+ ]
+}

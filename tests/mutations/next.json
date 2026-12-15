@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "next.zero_rows_gate",
+   "file": "plugins/superstack/tools/render_html.py",
+   "find": "        if not n:\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "Снимает главный механизм блока — «показывать только те классы, что реально есть в данных». Возвращает отказ «пустой прогон показывает четыре нуля», то есть интерфейс, который четыре раза сообщает «пусто». Проверено запуском: краснеют 4 теста — test_no_findings_means_no_numbers_at_all, test_class_absent_from_data_is_not_shown, test_counts_and_order_come_from_the_data, test_empty_run_distinguishes_not_found_from_not_checked."
+  },
+  {
+   "id": "next.unknown_class_dropped",
+   "file": "plugins/superstack/tools/render_html.py",
+   "find": "    if counts.get(None):",
+   "replace": "    if False and counts.get(None):",
+   "why": "Возвращает молчаливую потерю данных: находка с классом вне набора (опечатка в правиле, новый класс) исчезает из блока, и сумма строк перестаёт сходиться с числом находок — блок начинает врать спокойным тоном. Проверено запуском: краснеет test_nothing_disappears_silently (сумма 2 вместо 4)."
+  },
+  {
+   "id": "next.phrase_ignores_data",
+   "file": "plugins/superstack/tools/render_html.py",
+   "find": "    phrase = SAY_PLAN if actionable else SAY_AGAIN",
+   "replace": "    phrase = SAY_PLAN",
+   "why": "Превращает фразу продолжения в украшение вместо следующего шага: система зовёт смотреть план даже когда применять нечего (одни INFORM или пусто). Проверено запуском: краснеет test_phrase_follows_the_data_not_the_template."
+  }
+ ]
+}

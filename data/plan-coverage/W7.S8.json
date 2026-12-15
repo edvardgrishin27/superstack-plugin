@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "Q.chain-covers-wave7",
+   "layer": "качество",
+   "mechanism": "цепочка волны 7 на фикстурах журналов: ведущий и помощники, роли, модели, цены, бюджет, потолок и вопрос человеку",
+   "evidence": {
+    "file": "tools/chain_stages/wave7.py",
+    "contains": "def stage_budget_ceiling_asks_the_human"
+   }
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "mechanisms": [
+  {
+   "id": "DIST.first-run",
+   "layer": "дистрибуция",
+   "mechanism": "вход для того, кто не знает про команды: система заговаривает первой, но спрашивает",
+   "evidence": {
+    "file": "plugins/superstack/hooks/first-run.py",
+    "contains": "\"hookEventName\": \"SessionStart\""
+   }
+  },
+  {
+   "id": "DIST.offer-ceiling",
+   "layer": "дистрибуция",
+   "mechanism": "потолок напоминаний и выключатель по отказу",
+   "evidence": {
+    "file": "plugins/superstack/hooks/first-run.py",
+    "contains": "ПОТОЛОК = 3"
+   }
+  },
+  {
+   "id": "DIST.sync-is-a-mechanism",
+   "layer": "дистрибуция",
+   "mechanism": "выкладка — скрипт, который ОТКАЗЫВАЕТСЯ: утечка, красный набор и неизмеренные числа останавливают публикацию, а не сопровождают её",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "def audit"
+   }
+  },
+  {
+   "id": "DIST.marketplace-crosscheck",
+   "layer": "L0 рантайм",
+   "mechanism": "объявленное в маркетплейсе сверяется с существующим в обе стороны",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def marketplace_crosscheck"
+   }
+  },
+  {
+   "id": "DIST.every-package-validated",
+   "layer": "L0 рантайм",
+   "mechanism": "схема проверяется у каждого пакета, а не только у корневого манифеста",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "\"plugin\", \"validate\", str(d)"
+   }
+  },
+  {
+   "id": "DIST.no-manifest-dependencies",
+   "layer": "L0 рантайм",
+   "mechanism": "соседние инструменты лежат в том же каталоге: поля dependencies движок не знает, а раскладку искать больше не у кого — пакет один",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "sys.path.insert(0, str(Path(__file__).resolve().parent))"
+   }
+  },
+  {
+   "id": "DIST.readme-ships",
+   "layer": "L0 рантайм",
+   "mechanism": "витрина выкладывается вместе с кодом и не отстаёт от него — обе её половины, русская и английская",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "\"README.md\", \"README.en.md\", \"assets\")"
+   }
+  },
+  {
+   "id": "DIST.single-package",
+   "layer": "L0 рантайм",
+   "mechanism": "весь набор ставится одной записью маркетплейса; межпакетной адресации нет, потому что нет второго пакета",
+   "evidence": {
+    "file": "tests/test_distribution.py",
+    "contains": "test_the_set_ships_as_exactly_one_package"
+   }
+  },
+  {
+   "id": "DIST.calls-checked-literally",
+   "layer": "L0 рантайм",
+   "mechanism": "каждый вызов инструмента написан полным путём и сверяется с диском — сокращение переменной сделало бы его невидимым для ворот",
+   "evidence": {
+    "file": "tests/test_wiring.py",
+    "contains": "test_every_called_tool_exists_in_the_package"
+   }
+  },
+  {
+   "id": "DIST.import-is-a-call",
+   "layer": "L0 рантайм",
+   "mechanism": "достижимость считается и по пути к файлу, и по питоновскому импорту, но не по голому упоминанию имени",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "(?<![\\w.-])"
+   }
+  },
+  {
+   "id": "DIST.readme-checked-against-manifests",
+   "layer": "L0 рантайм",
+   "mechanism": "ключ установки в витрине сверяется с именами из маркетплейса, а инструкция покрывает машину с прошлой установкой",
+   "evidence": {
+    "file": "tests/test_distribution.py",
+    "contains": "test_the_install_key_in_the_readme_matches_the_manifests"
+   }
+  },
+  {
+   "id": "DIST.publication-is-a-fresh-clone",
+   "layer": "дистрибуция",
+   "mechanism": "публикация состоялась — это зелёный прогон в СВЕЖЕМ клоне, а не код возврата push",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "def verify_published"
+   }
+  },
+  {
+   "id": "DIST.broken-publish-blocks",
+   "layer": "дистрибуция",
+   "mechanism": "красный клон роняет выкладку: у автора зелено, у скачавшего нет — и узнаёт об этом скачавший",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "проверка[\"status\"] == \"fail\""
+   }
+  },
+  {
+   "id": "DIST.showcase-cannot-fail-silently",
+   "layer": "дистрибуция",
+   "mechanism": "витрина не обновилась — выкладка стоит: ни одна из подстановок не совпала, и это отказ с честной строкой, а не тихое «обновлено»",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "if not заменено:"
+   }
+  },
+  {
+   "id": "DIST.showcase-version-is-measured",
+   "layer": "дистрибуция",
+   "mechanism": "версия в витрине переписывается ИЗМЕРЕНИЕМ при выкладке: бейдж в шапке и первая строка раздела «Статус» в обеих половинах берут значение из манифеста приватного дерева, а не из текста витрины и не из аргумента. Подставить некуда — выкладка стоит и называет причину отдельным словом; иначе витрина уверенно показывает версию прошлого релиза, и это молчаливо",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "ВЕРСИЯ_В_ВИТРИНЕ = ("
+   }
+  },
+  {
+   "id": "DIST.every-showcase-number-is-measured",
+   "layer": "дистрибуция",
+   "mechanism": "выкладка спрашивает не «сколько чисел я переписал», а «какое число осталось непереписанным»: любое число о мутациях, до которого подстановки не дотянулись, останавливает публикацию. Строку сравнения с чужими инструментами не переписывал никто — и опубликованная страница утверждала 577 в шапке и 576 в продающей таблице, со ссылкой на файл, где можно проверить",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "чужие_числа_мутаций(t, nums[\"mutations\"])"
+   }
+  },
+  {
+   "id": "DIST.no-attribution-ships",
+   "layer": "дистрибуция",
+   "mechanism": "в публичное дерево не уезжает утверждение о том, откуда взят приём, и ищется это по ФОРМЕ — слово о заимствовании рядом со ссылкой на чужой репозиторий, — а не по перечню имён. Перечень отвечает только про то, что вспомнили: он уже дал ноль находок на дереве, где такая строка жила с версии 0.3.x. Источники ФАКТОВ (CVE, документация хоста, чужой багрепорт) под правило не попадают: они обосновывают проверку, а не выдают происхождение приёма",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "for фраза in заимствования(text):"
+   }
+  },
+  {
+   "id": "DIST.chopping-reaches-nested-tests",
+   "layer": "дистрибуция",
+   "mechanism": "разбиение длинных литералов и осмотр перед выкладкой ходят по ОДНОЙ области — рекурсивно по всему дереву тестов. Обход был плоским, а осмотр рекурсивным; пока тесты лежали одной папкой, разница ничего не значила, а в день появления tests/external/ разбиение перестало до него доходить и выкладка встала на литерале, который сама же должна была разбить",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "sorted(tests_dir.rglob(\"*.py\"))"
+   }
+  },
+  {
+   "id": "DIST.hero-ships",
+   "layer": "L0 рантайм",
+   "mechanism": "картинки витрины (assets/) выкладываются вместе с README — обложка в публичном дереве не битая",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "\"README.en.md\", \"assets\")"
+   }
+  },
+  {
+   "id": "DIST.stale-files-leave-the-public-tree",
+   "layer": "дистрибуция",
+   "mechanism": "выкладка называет файлы публичного дерева, которых больше нет в списке переноса, и убирает их при --push: переименованная витрина иначе остаётся лежать прошлой редакцией рядом с новой",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "def подмести("
+   }
+  }
+ ]
+}

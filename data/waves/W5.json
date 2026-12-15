@@ -1,0 +1,83 @@
+{
+ "W5.S1": {
+  "mutations": [
+   "fix.product-not-checked",
+   "product.red-is-ok",
+   "product.gave-up-ignored",
+   "product.system-word-in-answer",
+   "product.launch-not-probed"
+  ],
+  "tests": [
+   "tests/test_product_check.py"
+  ]
+ },
+ "W5.S2": {
+  "mutations": [
+   "resume.running-not-reset",
+   "resume.compact-resets-running",
+   "resume.hook-without-what",
+   "precompact.copy-returns",
+   "stop.continue-word-returns"
+  ],
+  "tests": [
+   "tests/test_resume.py",
+   "tests/test_precompact.py"
+  ]
+ },
+ "W5.S3": {
+  "mutations": [
+   "said.handoff-without-consent",
+   "said.drop-any-quote",
+   "close.accept-quote-unchecked",
+   "said.key-kept",
+   "said.da-inside-word",
+   "said.agent-answers-count",
+   "said.yes-before-plan",
+   "autonomy.note-when-not-earned"
+  ],
+  "tests": [
+   "tests/test_said.py",
+   "tests/test_handoff.py",
+   "tests/test_close_run.py",
+   "tests/test_first_task.py"
+  ]
+ },
+ "W5.S4": {
+  "mutations": [
+   "interview.round-without-answer",
+   "interview.round-without-cap",
+   "interview.ok-closes-nothing",
+   "interview.ok-without-his-word",
+   "interview.rounds-unbounded",
+   "said.hook-in-any-project",
+   "resume.hook-in-any-project"
+  ],
+  "tests": [
+   "tests/test_interview_rounds.py",
+   "tests/test_said.py",
+   "tests/test_resume.py",
+   "tests/test_notify.py",
+   "tests/test_output_discipline.py"
+  ]
+ },
+ "W5.S5": {
+  "mutations": [
+   "bench.false-ready-not-counted",
+   "bench.hash-not-checked",
+   "bench.public-output-names-third-system",
+   "bench.runs-without-owner-word"
+  ],
+  "tests": [
+   "tests/test_bench.py"
+  ]
+ },
+ "W5.S6": {
+  "mutations": [
+   "chain.said-journal-path-split",
+   "chain.resume-matcher-split"
+  ],
+  "tests": [
+   "tests/test_chain_run.py"
+  ]
+ }
+}

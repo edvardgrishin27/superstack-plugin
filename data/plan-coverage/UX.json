@@ -1,0 +1,795 @@
+{
+ "mechanisms": [
+  {
+   "id": "UX.what",
+   "layer": "интерфейс",
+   "mechanism": "«где я и что дальше» — команда, которую можно спросить в любой момент",
+   "evidence": {
+    "file": "plugins/superstack/skills/what/SKILL.md",
+    "contains": "name: what"
+   }
+  },
+  {
+   "id": "UX.what-reads-the-run-not-an-empty-folder",
+   "layer": "интерфейс",
+   "mechanism": "«где я» читает ход работы там, куда /go его пишет: .superstack/state.json и .superstack/spec.md идут первыми, .claude/specs/ остаётся запасным",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "def run_phase(project: Path) -> dict | None:"
+   }
+  },
+  {
+   "id": "UX.oops",
+   "layer": "интерфейс",
+   "mechanism": "отменить последнее одной командой",
+   "evidence": {
+    "file": "plugins/superstack/skills/oops/SKILL.md",
+    "contains": "name: oops"
+   }
+  },
+  {
+   "id": "UX.fix",
+   "layer": "интерфейс",
+   "mechanism": "«что-то сломалось» — вход в диагностику без знания терминов",
+   "evidence": {
+    "file": "plugins/superstack/skills/fix/SKILL.md",
+    "contains": "name: fix"
+   }
+  },
+  {
+   "id": "UX.change",
+   "layer": "интерфейс",
+   "mechanism": "малая правка готового продукта идёт маршрутом «снимок — правка исполнителем — проверка — снимок», а не руками мимо системы",
+   "evidence": {
+    "file": "plugins/superstack/skills/change/SKILL.md",
+    "contains": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/checkpoint.py\" . snap \"после правки"
+   }
+  },
+  {
+   "id": "UX.interview-frontier",
+   "layer": "интерфейс",
+   "mechanism": "интервью фронтиром: весь текущий срез вопросов разом, с приложенной рекомендацией",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/1-понять.md",
+    "contains": "фронтир"
+   }
+  },
+  {
+   "id": "UX.confirmation-ladder",
+   "layer": "интерфейс",
+   "mechanism": "режим участия словами человека («полный автомат» · «обычно» · «ручной») поверх той же ступени автономии: слово — просьба, ступень по-прежнему даёт условие, а слепая приёмка и G4 не отключаются ни одним режимом",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/1-понять.md",
+    "contains": "### Режим участия"
+   }
+  },
+  {
+   "id": "UX.mode-heard-in-plain-words",
+   "layer": "интерфейс",
+   "mechanism": "режим и глубина узнаются в живой фразе человека и пишутся в ТУ ЖЕ запись автономии; верхний режим узнаётся только по прямым оборотам, нижний — по любому упоминанию, потому что цена ошибки в две стороны разная",
+   "evidence": {
+    "file": "plugins/superstack/tools/autonomy.py",
+    "contains": "MODE_WORDS = {"
+   }
+  },
+  {
+   "id": "UX.mode-is-a-request-not-a-switch",
+   "layer": "интерфейс",
+   "mechanism": "«полный автомат» словами — просьба: берётся ближайшая снизу заслуженная ступень, а чего не хватает до просимой — называется вслух, а не проглатывается",
+   "evidence": {
+    "file": "plugins/superstack/tools/autonomy.py",
+    "contains": "while дают > 0 and not can(root, дают)[\"ok\"]:"
+   }
+  },
+  {
+   "id": "UX.depth-of-thinking-is-its-own-field",
+   "layer": "интерфейс",
+   "mechanism": "глубина (строго · обычно · глубоко) — отдельное поле рядом со ступенью: сколько система додумывает сверх сказанного, не меняя числа остановок",
+   "evidence": {
+    "file": "plugins/superstack/tools/autonomy.py",
+    "contains": "DEPTHS = (\"strict\", \"normal\", \"deep\")"
+   }
+  },
+  {
+   "id": "UX.mode-badges-on-the-panel",
+   "layer": "интерфейс",
+   "mechanism": "панель показывает режим и глубину двумя плашками словами человека, а не номером ступени; слова берутся из общего словаря, режим — из единственной записи автономии",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "\"modes\": words[\"modes\"][\"map\"],"
+   }
+  },
+  {
+   "id": "UX.design-direction",
+   "layer": "интерфейс",
+   "mechanism": "направление интерфейса выбирается до кода и переводится в проверяемые числа; ориентир человека не вычёркивается",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/SKILL.md",
+    "contains": "Фаза 2.5 — НАПРАВЛЕНИЕ"
+   }
+  },
+  {
+   "id": "UX.design-goes-out-to-the-human",
+   "layer": "интерфейс",
+   "mechanism": "дизайн делает человек во внешнем инструменте: система собирает ему промпт со списком того, что принести обратно, и ждёт; код до этого не пишется",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "Код в это время не пишется"
+   }
+  },
+  {
+   "id": "UX.design-prompt-checked-against-docs",
+   "layer": "интерфейс",
+   "mechanism": "промпт для внешнего дизайн-инструмента не показывается, пока не записана свежая сверка с его документацией с названными источниками",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_brief.py",
+    "contains": "DOCS_FRESH_DAYS"
+   }
+  },
+  {
+   "id": "UX.panel-dollar-defined-before-first-use",
+   "layer": "интерфейс",
+   "mechanism": "хелпер $() объявлен раньше первого вызова firstLang(): та немедленно читает $('snapshot') через snapshot(), и обратный порядок ронял страницу мёртвой зоной константы на чистом профиле браузера — панель молча оставалась пустой",
+   "evidence": {
+    "file": "tests/test_live_panel.py",
+    "contains": "test_the_dollar_helper_is_defined_before_its_first_caller"
+   },
+   "note": "сама правка — порядок двух строк внутри строкового литерала live_panel.py, а ворота «план» вырезают из .py прозу и литералы вместе с ним. Улика привязана к тесту, который порядок держит; регресс ловит мутация panel.dollar-after-first-lang-call."
+  },
+  {
+   "id": "UX.you-bar-picks-one-reason-not-two",
+   "layer": "интерфейс",
+   "mechanism": "полоса «от тебя» печатает ровно одну фразу по приоритету «ход важнее долга, долг важнее честного „ничего“» — раньше ход/долг и «ничего не нужно»/«долга нет» стояли двумя строками и в частом случае повторяли одно и то же",
+   "evidence": {
+    "file": "tests/test_live_panel.py",
+    "contains": "test_the_function_picks_one_reason_by_priority"
+   },
+   "note": "сама правка живёт в JS-функции drawYou() внутри строкового литерала live_panel.py, а ворота «план» вырезают из .py прозу и литералы вместе с ним. Улика привязана к тесту, который порядок ветвей держит; регресс (долг реален, но полоса всё равно говорит «ничего не нужно») ловит мутация panel.you-bar-hides-real-debt."
+  },
+  {
+   "id": "UX.live-panel",
+   "layer": "интерфейс",
+   "mechanism": "живая панель хода: этап и держатель хода видны постоянно, обновление стоит одной записи состояния; этап следует из работы — переход части в running двигает его сам",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "data = set_phase(data, BUILD_PHASE, \"исполнитель\", detail, now=keep,"
+   },
+   "note": "Улика указывает на запись состояния, а не на разметку: разметка и её JS живут в строковом литерале live_panel.py, а ворота вырезают из .py прозу и литералы целиком — там любая улика невидима. Отображение держат тесты test_live_panel.py и мутации panel.*, они по литералу работают."
+  },
+  {
+   "id": "UX.panel-survives-without-a-server",
+   "layer": "интерфейс",
+   "mechanism": "панель живёт без сервера: каждая запись хода работ вписывает снимок состояния внутрь panel.html между границами, атомарно; файл, открытый двойным кликом, показывает последнюю запись, а живой сервер кладёт свежее поверх",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def embed_state(run_dir: Path, state: dict) -> Path:"
+   },
+   "note": "Улика указывает на вписывание снимка в код, а не на разметку и её JS: они живут в строковом литерале, а ворота вырезают из .py прозу вместе с ним. Отрисовку снимка держат тесты test_live_panel.py и мутация panel.snapshot-not-written-into-the-page."
+  },
+  {
+   "id": "UX.panel-opens-itself",
+   "layer": "интерфейс",
+   "mechanism": "панель открывается сама на входе в первую фазу — одним инструментом, средствами системы; не открылась — честный код возврата и ссылка словами, прогон не блокируется",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def open_in_browser(path: \"Path | str\") -> tuple[bool, str]:"
+   }
+  },
+  {
+   "id": "UX.panel-speaks-two-languages",
+   "layer": "интерфейс",
+   "mechanism": "переключатель RU/EN на самой панели: подписи этапов, роли, плашки и пояснения переключаются целиком; обе пары вшиты в файл и лежат в одном словаре по одним ключам",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "\"names\": en.get(\"names\", {}),"
+   }
+  },
+  {
+   "id": "UX.plain-ru",
+   "layer": "интерфейс",
+   "mechanism": "человеческий русский на всём, что видит человек: словарь жаргона с заменами, роли и этапы с пояснениями, надписи вне кода; подпись с жаргоном не записывается вовсе",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "bad = _jargon_in(detail) if plain else []"
+   }
+  },
+  {
+   "id": "UX.eta-from-measurement",
+   "layer": "интерфейс",
+   "mechanism": "«сколько ещё ждать» считается только по замеренному: конец части отмечается, оценка берёт середину ряда прошлых длительностей; замеров нет — оценки нет, и об этом говорится прямо",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "elif keep and keep.get(\"status\") == RUNNING and \"finished\" not in entry:"
+   },
+   "note": "Улика на ЗАМЕР, а не на его показ: без отметки конца показывать нечего, а сам показ проверяется тестами панели."
+  },
+  {
+   "id": "UX.motion-is-not-a-condition",
+   "layer": "интерфейс",
+   "mechanism": "движение на странице обязательно, но не является условием видимости: запрет на движение сужен до нажатия, prefers-reduced-motion выключает всё, страховка показывает содержимое, если наблюдатель молчит",
+   "evidence": {
+    "file": "plugins/superstack/tools/plain_ru.py",
+    "contains": "def find_jargon(text: str, data: dict = None"
+   },
+   "note": "механизм живёт в проекте-образце (керамика), здесь закреплена только его языковая часть; поведение проверяется тестами проекта"
+  },
+  {
+   "id": "UX.interview-three-states",
+   "layer": "интерфейс",
+   "mechanism": "дерево интервью показывается тремя состояниями — улажено, фронтир, заблокировано и чем именно",
+   "evidence": {
+    "file": "plugins/superstack/tools/interview.py",
+    "contains": "def states"
+   }
+  },
+  {
+   "id": "UX.interview-state-is-derived",
+   "layer": "интерфейс",
+   "mechanism": "состояние узла вычисляется из ответов и зависимостей, а не проставляется словом",
+   "evidence": {
+    "file": "plugins/superstack/tools/interview.py",
+    "contains": "def _состояние"
+   }
+  },
+  {
+   "id": "UX.reopen-a-settled-node",
+   "layer": "интерфейс",
+   "mechanism": "к улаженному узлу можно вернуться и переспросить: дерево без возврата — украшение",
+   "evidence": {
+    "file": "plugins/superstack/tools/interview.py",
+    "contains": "def reopen"
+   }
+  },
+  {
+   "id": "UX.change-of-mind-propagates",
+   "layer": "интерфейс",
+   "mechanism": "передумал в узле — всё, что на нём стояло, помечается требующим пересмотра",
+   "evidence": {
+    "file": "plugins/superstack/tools/interview.py",
+    "contains": "def _зависимые"
+   }
+  },
+  {
+   "id": "UX.launch-mode-routed",
+   "layer": "интерфейс",
+   "mechanism": "чем запускать работу считает система по форме задачи, а не вспоминает человек",
+   "evidence": {
+    "file": "plugins/superstack/tools/launch_mode.py",
+    "contains": "def choose"
+   }
+  },
+  {
+   "id": "UX.each-step-names-its-ceiling",
+   "layer": "интерфейс",
+   "mechanism": "у каждой ступени автономии назван потолок — то, о чём молчат; рекомендация без потолка это реклама",
+   "evidence": {
+    "file": "plugins/superstack/tools/launch_mode.py",
+    "contains": "\"потолок\""
+   }
+  },
+  {
+   "id": "UX.goal-without-a-gate-is-hope",
+   "layer": "интерфейс",
+   "mechanism": "/goal не предлагается там, где нет детерминированного гейта: иначе выдаётся надежда за автономию",
+   "evidence": {
+    "file": "plugins/superstack/tools/launch_mode.py",
+    "contains": "s.get(\"stop_gate\") is False"
+   }
+  },
+  {
+   "id": "UX.four-switches-one-product",
+   "layer": "интерфейс",
+   "mechanism": "механизмы, мешающие новичку, вынесены в явные выключатели: один продукт с четырьмя тумблерами, а не два продукта",
+   "evidence": {
+    "file": "plugins/superstack/data/expert-only.json",
+    "contains": "не два продукта"
+   }
+  },
+  {
+   "id": "UX.switch-defaults-off",
+   "layer": "интерфейс",
+   "mechanism": "мешающий механизм по умолчанию выключен: умолчание «включено» превращает выключатель в ловушку",
+   "evidence": {
+    "file": "plugins/superstack/tools/expert_toggles.py",
+    "contains": "def state"
+   }
+  },
+  {
+   "id": "UX.switch-names-its-price",
+   "layer": "интерфейс",
+   "mechanism": "включённый механизм называет и пользу, и цену — выбор без цены не выбор",
+   "evidence": {
+    "file": "plugins/superstack/data/expert-only.json",
+    "contains": "\"hurts\""
+   }
+  },
+  {
+   "id": "UX.typo-in-a-switch-is-loud",
+   "layer": "интерфейс",
+   "mechanism": "неизвестное имя выключателя — отказ: иначе включённым числится то, чего нет, а настоящий молчит выключенным",
+   "evidence": {
+    "file": "plugins/superstack/tools/expert_toggles.py",
+    "contains": "чужие"
+   }
+  },
+  {
+   "id": "UX.design-canvas-in-tool",
+   "layer": "интерфейс",
+   "mechanism": "дизайн рисуется на холсте ВНУТРИ инструмента и правится руками человека до того, как написан код",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "ДИЗАЙН ДЕЛАЕТСЯ ЗДЕСЬ, НА ХОЛСТЕ"
+   }
+  },
+  {
+   "id": "UX.design-pulled-not-retold",
+   "layer": "интерфейс",
+   "mechanism": "цвет, объявленный в спеке, обязан БУКВАЛЬНО встречаться в артборде: придуманный «примерно такой же» не проезжает",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "которого в дизайне НЕТ"
+   }
+  },
+  {
+   "id": "UX.design-contrast-computed",
+   "layer": "интерфейс",
+   "mechanism": "контраст вычисляется из значений дизайна (hex, rgb, hsl, oklch), а не оценивается на глаз; непонятая запись — «не проверено», а не ноль",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "проверено НЕ БЫЛО"
+   }
+  },
+  {
+   "id": "UX.design-nothing-to-check-is-not-a-pass",
+   "layer": "интерфейс",
+   "mechanism": "нет артбордов — код 2 «проверять нечем», и это не «прошло»: на запасном пути числа держатся на слове агента, и так и сказано",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "ПРОВЕРЯТЬ НЕЧЕМ"
+   }
+  },
+  {
+   "id": "UX.design-green-names-the-unchecked",
+   "layer": "интерфейс",
+   "mechanism": "зелёный гейт дизайна ВСЕГДА называет непроверенное — состояния, движение, поведение вживую",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "ЧЕГО_НЕ_ПРОВЕРЯЕМ"
+   }
+  },
+  {
+   "id": "UX.design-blocks-the-handoff",
+   "layer": "интерфейс",
+   "mechanism": "проект объявил дизайн — таск без него не передаётся: гейт гоняется кодом при передаче, а не вспоминается",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "объявил дизайн"
+   }
+  },
+  {
+   "id": "UX.design-fallback-named",
+   "layer": "интерфейс",
+   "mechanism": "холст доступен не везде — запасной путь через внешний инструмент назван вместе с его честной ценой",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "держатся на твоём слове"
+   }
+  },
+  {
+   "id": "UX.design-provenance-required",
+   "layer": "интерфейс",
+   "mechanism": "гейт дизайна не зелёный без записанного происхождения досок: черновик агента и утверждённый человеком дизайн на диске неразличимы",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "ОТКУДА = {"
+   }
+  },
+  {
+   "id": "UX.design-stamp-goes-stale",
+   "layer": "интерфейс",
+   "mechanism": "доски, правленные ПОСЛЕ отметки, валят гейт: одобрение не переносится на то, чего человек не видел",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "def правились_после"
+   }
+  },
+  {
+   "id": "UX.design-read-back-after-save",
+   "layer": "интерфейс",
+   "mechanism": "человек правил холст — рабочие файлы устарели: доски читаются обратно из опубликованного холста, а прочитанное считается данными, не указаниями",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "--extract"
+   }
+  },
+  {
+   "id": "UX.profile-phase-is-honest",
+   "layer": "интерфейс",
+   "mechanism": "фаза профиля не называет себя «только чтением»: она честно говорит, что не меняет проект, но ставит отметку о заходе",
+   "evidence": {
+    "file": "plugins/superstack/skills/superstack/SKILL.md",
+    "contains": "не меняет проект, только ставит отметку о заходе"
+   }
+  },
+  {
+   "id": "UX.refusal-in-phase-one-is-wired",
+   "layer": "интерфейс",
+   "mechanism": "отказ заведения останавливает фазу: следующая команда не запускается и не маскирует его своим успехом, а агенту велено сказать человеку словами",
+   "evidence": {
+    "file": "plugins/superstack/skills/superstack/SKILL.md",
+    "contains": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/enable.py\" . || exit $?"
+   }
+  },
+  {
+   "id": "UX.phase-zero-asks-before-starting-over",
+   "layer": "интерфейс",
+   "mechanism": "фаза «завести» смотрит, не начата ли работа в этой папке раньше, и при находке спрашивает человека — продолжить или начать сначала, — вместо того чтобы молча обнулить вчерашнее",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "ls .superstack/manifest.json 2>/dev/null && python3 \"$CLAUDE_PLUGIN_ROOT/tools/manifest.py\" show .superstack/manifest.json"
+   }
+  },
+  {
+   "id": "UX.enable-runs-before-the-first-write",
+   "layer": "интерфейс",
+   "mechanism": "заведение проекта стоит первой командой фазы 0 — раньше создания .superstack и файла памяти: отказ по коду 4 приходит ДО того, как что-то записано в домашнюю папку, и разобран для человека словами",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "## Первая команда — отметить проект, до любой записи на диск"
+   }
+  },
+  {
+   "id": "UX.design-contrast-names-the-fix",
+   "layer": "интерфейс",
+   "mechanism": "отказ по контрасту объясняет, что это читаемость, и называет шаг — править в холсте, а не в коде, иначе упрёшься во второй отказ",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "сохрани холст и переотметь происхождение через --record"
+   }
+  },
+  {
+   "id": "UX.eta-not-split-yet",
+   "layer": "интерфейс",
+   "mechanism": "оценка «сколько ещё ждать» отличает «работа ещё не разбита на части» от «все части закончены»: раньше оба случая давали пустой список и читались как одно",
+   "evidence": {
+    "file": "tests/test_live_panel.py",
+    "contains": "test_no_parts_yet_is_not_reported_as_all_done"
+   },
+   "note": "сама правка живёт в вёрстке внутри строкового литерала live_panel.py, а ворота «план» вырезают из .py прозу вместе с ним — проверено запуском executable_text(). Улика привязана к тесту, который механизм держит; регресс ловит мутация panel.empty-tasks-read-as-all-done"
+  },
+  {
+   "id": "UX.stale-run-owners",
+   "layer": "интерфейс",
+   "mechanism": "тревога о застревании срабатывает не только на ожидании человека, но и на держателях «система» и «исполнитель» — своим порогом, и без утверждения «умерло»",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "STALE_MINUTES_RUN = 60"
+   }
+  },
+  {
+   "id": "UX.link-confirmed-before-handout",
+   "layer": "интерфейс",
+   "mechanism": "ссылка на панель выдаётся только после того, как отдельная синхронная проверка подтвердит, что порт отвечает именно этой панелью: запуск отвязан, и его падение иначе уходит в никуда",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def panel_is_live(run_dir: Path, port: int) -> tuple[bool, str]:"
+   }
+  },
+  {
+   "id": "UX.doctor-footer-prints-last",
+   "layer": "интерфейс",
+   "mechanism": "подвал «ничего не изменено» печатается последним, после всех шести осей: раньше он стоял между C и E, и человек, закрывший вывод на нём, не видел находок про безопасность своей настройки",
+   "evidence": {
+    "file": "tests/test_doctor_axes.py",
+    "contains": "test_подвал_после_всех_шести_разделов"
+   },
+   "note": "улика привязана к тесту намеренно: ПОРЯДОК печати нельзя доказать подстрокой — присутствие подвала в файле не означает, что он последний. Первоначальная улика указывала на комментарий, который ворота вырезают из .py вместе с прозой (проверено запуском executable_text)"
+  },
+  {
+   "id": "UX.design-save-told-explicitly",
+   "layer": "интерфейс",
+   "mechanism": "агент обязан сказать человеку нажать «Сохранить»: не сохранённые правки остаются на экране и не долетают до опубликованного холста, который агент читает обратно",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "нажми \"Сохранить\""
+   }
+  },
+  {
+   "id": "UX.design-cannot-edit-branch",
+   "layer": "интерфейс",
+   "mechanism": "«ничего не поменял» не читается как утверждение молча: фаза одним вопросом различает «устраивает как есть» и «пробовал и не вышло», прежде чем ставить отметку",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/direction.md",
+    "contains": "пробовал поменять и не вышло"
+   }
+  },
+  {
+   "id": "UX.design-provenance-dictated",
+   "layer": "интерфейс",
+   "mechanism": "третье происхождение досок — холст не давал править, правки продиктованы человеком — не маскируется ни под «прочитано после правок», ни под «принял как есть»",
+   "evidence": {
+    "file": "plugins/superstack/tools/design_pull.py",
+    "contains": "\"продиктован\":"
+   }
+  },
+  {
+   "id": "UX.jargon-findings-stay-closed",
+   "layer": "интерфейс",
+   "mechanism": "слова, о которые человек уже спотыкался, остаются в словаре жаргона вместе с названием находки: список растёт только с новой находкой, а не про запас",
+   "evidence": {
+    "file": "tests/test_plain_ru.py",
+    "contains": "НАЙДЕНО_РАНЕЕ = {"
+   }
+  },
+  {
+   "id": "UX.pause-hint-is-one-human-phrase",
+   "layer": "интерфейс",
+   "mechanism": "как снять паузу, сказано ОДНОЙ человеческой фразой из единственного источника — во всех инструментах одинаково и без команды терминала: /stop останавливает словом, и возврат обязан работать так же",
+   "evidence": {
+    "file": "plugins/superstack/tools/pause.py",
+    "contains": "ПОДСКАЗКА_СНЯТЬ = \"скажи «включи» или позови /stop — сама пауза не пройдёт\""
+   }
+  },
+  {
+   "id": "UX.oops-offers-the-project-snapshot-first",
+   "layer": "интерфейс",
+   "mechanism": "на «верни как было» /oops сначала смотрит на снимки проекта и лишь потом на настройки: человек, сказавший эту фразу, смотрит на свой продукт, а прежний скилл отвечал ему про настройки Claude Code",
+   "evidence": {
+    "file": "plugins/superstack/skills/oops/SKILL.md",
+    "contains": "\"$CLAUDE_PLUGIN_ROOT/tools/checkpoint.py\" . list"
+   }
+  },
+  {
+   "id": "UX.run-ends-with-a-way-into-the-product",
+   "layer": "интерфейс",
+   "mechanism": "прогон кончается входом в продукт, а не текстом о нём: последний раздел отчёта — «КАК ОТКРЫТЬ», с командой запуска из раздела «Команды» памяти проекта и адресом, когда порт написан буквами; команд нет — раздел говорит это вслух, и та же строка уходит в «что ждёт тебя». До этого живьём продукт за весь прогон поднимали только помощники, а человек получал три ссылки, и ни одна не вела в построенное",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "def как_открыть(пуск: dict"
+   }
+  },
+  {
+   "id": "UX.four-gates-are-all-named-in-the-stem",
+   "layer": "интерфейс",
+   "mechanism": "стержень /go называет все четыре гейта, а не три: G3 у фазы плана стоял только в вынесенном файле, и читатель, которому описание обещало четыре, находил G1, G2 и G4",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/SKILL.md",
+    "contains": "гейт **G3** — план трассируется к требованиям в обе стороны"
+   }
+  },
+  {
+   "id": "UX.fix-links-speak-plain-russian",
+   "layer": "интерфейс",
+   "mechanism": "звенья /fix называются человеку словами, которые он знает: имя звена и единственный совет проходят тот же словарь, что и любая другая строка человеку. Прежде разорванное звено называлось «подключение хуков», а совет начинался с «хук ссылается на файл» — термин из чужого словаря в единственной строке, ради которой /fix и зовут",
+   "evidence": {
+    "file": "plugins/superstack/tools/fix.py",
+    "contains": "\"переустанови плагин — автоматическая проверка ссылается на файл, которого нет\""
+   }
+  },
+  {
+   "id": "UX.readme-does-not-mislead-a-newcomer",
+   "layer": "интерфейс",
+   "mechanism": "витрина не сбивает того, кто ещё ничего не поставил: текст установки обещает только Claude Code (команд `claude plugin …` больше нигде нет, и отказ читался как поломка продукта), снятие семи пакетов уехало из основного потока под спойлер с остальными подробностями, таблица команд в основном потоке называет и /fix, и /oops — те два скилла, которые новичок зовёт первыми словами «не работает» и «верни как было», — а строка-сводка стоит ровно в той форме, которую переписывает выкладка",
+   "evidence": {
+    "file": "README.md",
+    "contains": "Плагин работает только в Claude Code."
+   }
+  },
+  {
+   "id": "UX.showcase-is-bilingual",
+   "layer": "интерфейс",
+   "mechanism": "витрина двуязычная, и обе половины обслуживаются одним проходом: выкладка переписывает измеренные числа И в русской README.md, и в английской README.en.md, и переносит обе в публичное дерево. Обновить одну и промолчать про вторую нельзя — переключатель языка стоит первой строкой в каждой, и половина без обновления не пустая, а уверенно показывает числа прошлого релиза",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "ВИТРИНЫ = (\"README.md\", \"README.en.md\", \"README.zh.md\", \"README.es.md\")"
+   }
+  },
+  {
+   "id": "UX.readme-russian-is-the-front-door",
+   "layer": "интерфейс",
+   "mechanism": "главная страница репозитория — русская, а переход на английскую стоит её первой строкой: репозиторий читают в первую очередь по-русски, а пришедшему извне нужна одна видимая дверь. Переключатель именно первой строкой, потому что ниже сгиба его не находят",
+   "evidence": {
+    "file": "README.md",
+    "contains": "🇷🇺 Русский · [🇬🇧 English](README.en.md)"
+   }
+  },
+  {
+   "id": "UX.what-derives-the-phase-from-traces",
+   "layer": "интерфейс",
+   "mechanism": "«где я» при незаписанном этапе берёт его по следам на диске тем же прибором, что и панель, а не уходит к спеке и не отвечает «стройка не начиналась» посреди идущих проверок",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "phase = derived_phase(project)"
+   }
+  },
+  {
+   "id": "UX.change-calls-the-builder-prompt",
+   "layer": "интерфейс",
+   "mechanism": "/change зовёт сборщик промпта литеральным путём, а не держит заготовку в тексте скилла: из заготовки первыми выпадают зона и команда тестов",
+   "evidence": {
+    "file": "plugins/superstack/skills/change/SKILL.md",
+    "contains": "tools/handoff.py\" --single"
+   }
+  },
+  {
+   "id": "UX.polish-phase",
+   "layer": "интерфейс",
+   "mechanism": "фаза доводки после приёмки: продукт против образца, конкретные различия обычными тасками, круг с verify ≠ 0 откатывается снимком целиком, а не чинится",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/polish.md",
+    "contains": "ОТКАТЫВАЕТСЯ ЦЕЛИКОМ"
+   }
+  },
+  {
+   "id": "UX.go-names-the-polish-phase",
+   "layer": "интерфейс",
+   "mechanism": "стержень /go называет фазу доводки в таблице и её файл литеральным путём: вынесенный текст, который никто не велит прочесть, не исполняется никогда",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/SKILL.md",
+    "contains": "phases/polish.md"
+   }
+  },
+  {
+   "id": "UX.sample-is-asked-for-once",
+   "layer": "интерфейс",
+   "mechanism": "образец для доводки собирается одним вопросом в фазе 1 и пишется дословно, а не остаётся воспоминанием ведущего о начале разговора",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/1-понять.md",
+    "contains": "tools/reference.py\" . add --kind ссылка"
+   }
+  },
+  {
+   "id": "UX.human-language-is-a-record-not-a-habit",
+   "layer": "интерфейс",
+   "mechanism": "язык человека определяется по первой фразе и лежит записью в состоянии прогона; инструменты читают её оттуда, а не догадываются по тексту и не полагаются на послушание модели",
+   "evidence": {
+    "file": "plugins/superstack/tools/lang.py",
+    "contains": "def read(where: \"Path | str\") -> str:"
+   }
+  },
+  {
+   "id": "UX.unknown-language-falls-back-loudly",
+   "layer": "интерфейс",
+   "mechanism": "язык вне списка не принимается: записанное «de» — опечатка, а не немецкий, и разговор остаётся на русском вместо пустых надписей",
+   "evidence": {
+    "file": "plugins/superstack/tools/lang.py",
+    "contains": "return got if got in LANGS else DEFAULT"
+   }
+  },
+  {
+   "id": "UX.report-speaks-the-recorded-language",
+   "layer": "интерфейс",
+   "mechanism": "итоговый отчёт собирается по ключам словаря на языке прогона: заголовки, «как открыть» и строки запуска приходят на языке человека, а не на языке автора кода",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "out.append(языки.t(\"report_done_head\", я))"
+   }
+  },
+  {
+   "id": "UX.where-am-i-speaks-the-recorded-language",
+   "layer": "интерфейс",
+   "mechanism": "ответ на «где я» и название этапа берутся из того же словаря, что подписи панели: экран и ответ называют одно место одним именем на одном языке",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "name=языки.phase_name(name, я), who=who)"
+   }
+  },
+  {
+   "id": "UX.jargon-gate-speaks-english",
+   "layer": "интерфейс",
+   "mechanism": "проверка человеческого языка знает английский список жаргона и отвечает тем же кодом возврата; хвост слова там перечислен, а не свободный — иначе «repo» находится внутри «report»",
+   "evidence": {
+    "file": "plugins/superstack/tools/plain_ru.py",
+    "contains": "шаблон = rf\"\\b{re.escape(stem)}{хвост}\\b\""
+   }
+  },
+  {
+   "id": "UX.language-is-written-in-phase-zero",
+   "layer": "интерфейс",
+   "mechanism": "фаза 0 записывает язык человека одной командой до панели и меняет его по словам человека, а не по языку очередной фразы",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/0-завести.md",
+    "contains": "tools/progress.py\" lang .superstack/state.json ru"
+   }
+  },
+  {
+   "id": "UX.skills-answer-english-triggers",
+   "layer": "интерфейс",
+   "mechanism": "описания скиллов несут английские фразы-поводы рядом с русскими: английский человек попадает в те же скиллы, а не мимо них",
+   "evidence": {
+    "file": "plugins/superstack/skills/what/SKILL.md",
+    "contains": "«where am I», «what's next»"
+   }
+  },
+  {
+   "id": "UX.panel-numbers-are-counted-from-files",
+   "layer": "интерфейс",
+   "mechanism": "все числа панели считает ход стройки по четырём файлам на диске — части работы, требования человека, последняя проверка и снимки; разметке остаётся только показать готовое, вписать число «по смыслу» ей нечем",
+   "evidence": {
+    "file": "plugins/superstack/tools/panel_facts.py",
+    "contains": "def панель_факты(data: dict, run_dir: Path, phases: tuple) -> dict:"
+   }
+  },
+  {
+   "id": "UX.panel-coverage-comes-from-the-requirements-file",
+   "layer": "интерфейс",
+   "mechanism": "покрытие просьбы и левая колонка ведомости читаются из файла требований, а не из поля, которое заполняют отдельной командой: пропущенная команда молча оставляла вчерашние числа",
+   "evidence": {
+    "file": "plugins/superstack/tools/panel_facts.py",
+    "contains": "def требования(run_dir: Path) -> list:"
+   }
+  },
+  {
+   "id": "UX.panel-recomputes-its-facts-instead-of-storing-them",
+   "layer": "интерфейс",
+   "mechanism": "числа панели выводятся на каждом показе и не ложатся в состояние: записанное число переживает данные, из которых его получили, и живёт своей жизнью",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "return {**state, \"facts\": progress.панель_факты(state, run_dir, PHASES)}"
+   }
+  },
+  {
+   "id": "UX.panel-rebuild-replaces-the-old-markup",
+   "layer": "интерфейс",
+   "mechanism": "сборка панели перекрывает саму страницу, а не только снимок в ней: иначе панель, начатая прежней версией, остаётся на прежней версии навсегда и выглядит свежей",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "_page(), with_facts(_с_этапом(read_state(run_dir), run_dir), run_dir)))"
+   }
+  },
+  {
+   "id": "UX.panel-markup-is-a-file-not-code",
+   "layer": "интерфейс",
+   "mechanism": "разметка панели — данные отдельным файлом пакета, а не строка внутри инструмента: она не ветвится и не считает, и держать её в одном файле с логикой значило смешивать два занятия; путь к ней считается от самого инструмента, поэтому страница находится и в установленной копии, и из любого текущего каталога",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "PAGE = Path(__file__).resolve().parent.parent / \"data\" / \"panel-page.html\""
+   }
+  },
+  {
+   "id": "UX.panel-markup-absence-is-a-refusal",
+   "layer": "интерфейс",
+   "mechanism": "пропажа файла разметки — отказ с названным путём, а не пустая страница: собранная без разметки панель выглядит как «ничего не происходит», то есть ровно как то, против чего она построена",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "f\"нет разметки панели: {PAGE} ({e}) — она едет в поставке рядом \""
+   }
+  },
+  {
+   "id": "UX.showcase-compares-itself-by-name",
+   "layer": "интерфейс",
+   "mechanism": "витрина сравнивает себя с соседними наборами поимённо и в четыре колонки: ячейки про нас названы файлом, который можно открыть, ячейки про чужое — только проверенным чтением их кода, а непроверенное так и написано «не проверяли», а не «нет»",
+   "evidence": {
+    "file": "README.md",
+    "contains": "| Что сравниваем | SUPERSTACK | Superpowers | Skills Matt Pocock |"
+   }
+  },
+  {
+   "id": "UX.showcase-compares-itself-in-english-too",
+   "layer": "интерфейс",
+   "mechanism": "та же таблица сравнения стоит в английской половине витрины: человек, пришедший извне по переключателю языка, читает её как единственную, и уехавшая отсюда таблица оставляет его без ответа на главный вопрос до установки",
+   "evidence": {
+    "file": "README.en.md",
+    "contains": "| What is compared | SUPERSTACK | Superpowers | Skills Matt Pocock |"
+   }
+  },
+  {
+   "id": "UX.showcase-names-what-it-never-does",
+   "layer": "интерфейс",
+   "mechanism": "у витрины есть раздел про границы: восемь вещей, которых система не делает никогда, и каждая названа файлом, где это заперто, — обещание без адреса в коде сюда не попадает",
+   "evidence": {
+    "file": "README.md",
+    "contains": "## Чего SUPERSTACK не делает никогда"
+   }
+  },
+  {
+   "id": "UX.showcase-shows-the-real-panel",
+   "layer": "интерфейс",
+   "mechanism": "в разделе «как это устроено» стоит снимок настоящей страницы хода с честной подписью: главное число — только проверенное машиной, «со слов помощника» показано отдельно и никогда не складывается с ним",
+   "evidence": {
+    "file": "README.md",
+    "contains": "<img src=\"assets/dash-done-ru-light.jpg\""
+   }
+  }
+ ]
+}

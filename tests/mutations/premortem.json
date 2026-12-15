@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "premortem.can-drop-a-requirement",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    if outcome not in OUTCOMES:",
+   "replace": "    if False:",
+   "why": "проход получает право снять требование — становится самым удобным способом тихо избавиться от неудобной работы, прикрывшись анализом; распоряжаться задачей может только человек"
+  },
+  {
+   "id": "premortem.judging-the-person-allowed",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    if _ABOUT_PERSON.search(what) or _ABOUT_PERSON.search(then):",
+   "replace": "    if False:",
+   "why": "«ты уверен, что это кому-то нужно» проходит как находка — она ничего не покупает и обесценивает весь проход в глазах человека"
+  },
+  {
+   "id": "premortem.empty-pass-looks-good",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    elif n < MIN_FINDINGS:",
+   "replace": "    elif False:",
+   "why": "проход с одной находкой объявляется состоявшимся — так выглядит непроведённая работа, и отличить её от безупречной задачи станет нечем"
+  },
+  {
+   "id": "premortem.unrun-reads-as-clean",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    if not data[\"ran\"]:\n        unmeasured.append(\"проход не проводился",
+   "replace": "    if False:\n        unmeasured.append(\"проход не проводился",
+   "why": "непроведённый проход перестаёт отличаться от чистого — единственная проверка, задающая вопрос самой задаче, тихо исчезает"
+  },
+  {
+   "id": "premortem.full-mode-loses-the-assumption",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    return ASSUMPTION if mode == \"full\" else ASK",
+   "replace": "    return ASK",
+   "why": "в полном автомате вопрос остаётся вопросом, который некому задать: решение принимается молча и не попадает в отчёт человеку как принятое за него"
+  },
+  {
+   "id": "premortem.half-a-finding-accepted",
+   "file": "plugins/superstack/tools/premortem.py",
+   "find": "    if not what.strip() or not then.strip():",
+   "replace": "    if False:",
+   "why": "находка без «что делать» не даёт ни вопроса, ни решения — попадает в отчёт наблюдением, с которым никто ничего не сделает"
+  }
+ ]
+}

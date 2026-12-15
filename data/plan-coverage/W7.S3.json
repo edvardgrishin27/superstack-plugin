@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W7.bench-cost",
+   "layer": "качество",
+   "mechanism": "шестой показатель замера: цена прогона по total_cost_usd хоста, цена рабочего прогона, цена принятого требования",
+   "evidence": {
+    "file": "tools/bench.py",
+    "contains": "def цена_лога("
+   }
+  }
+ ]
+}

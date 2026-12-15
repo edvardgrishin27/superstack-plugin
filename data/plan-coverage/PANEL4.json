@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "PANEL4.server-keeper",
+   "layer": "панель",
+   "mechanism": "сервер панели живет под сторожем: упал — поднят на том же порту, падающий в цикле брошен; вкладка при потере связи держит последнее живое состояние и подхватывает сервер сама",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def сторожить(run_dir: Path, port: int, поднять=None, пауза: float = 1.0) -> int:"
+   }
+  }
+ ]
+}

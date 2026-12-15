@@ -1,0 +1,81 @@
+{
+ "mutations": [
+  {
+   "id": "provetests.red-suite-still-measured",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    причина = _baseline(root, cmd)",
+   "replace": "    причина = None",
+   "why": "красный набор до поломок перестаёт останавливать измерение — тогда ЛЮБАЯ мутация «поймана», и отчёт выходит блестящим при полном отсутствии проверки"
+  },
+  {
+   "id": "provetests.zero-mutations-reads-as-strong",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    if not muts:",
+   "replace": "    if False:",
+   "why": "пустой набор поломок начинает выглядеть успехом — «не проверяли» становится неотличимо от «тесты держат», а второе не доказано ничем"
+  },
+  {
+   "id": "provetests.file-not-restored",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "            if orig is not None:",
+   "replace": "            if False:",
+   "why": "поломка остаётся в дереве проекта человека — отравляет все следующие измерения и уезжает в его коммит"
+  },
+  {
+   "id": "provetests.survivor-reported-as-caught",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "        if исход == \"выжила\":",
+   "replace": "        if False:",
+   "why": "выжившая поломка объявляется пойманной — инструмент, чья единственная задача отличать настоящие тесты от зелёных, начинает утверждать обратное"
+  },
+  {
+   "id": "provetests.stub-mode-ignored",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    if \"stub\" in m:",
+   "replace": "    if False:",
+   "why": "режим заглушки перестаёт работать — а именно им ловится молча выключенная интеграция, не зависящий от языка случай, ради которого инструмент и написан"
+  },
+  {
+   "id": "provetests.timeout-looks-like-a-dead-command",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "        return 124, f\"не завершилось за {TIMEOUT} с\"",
+   "replace": "        return 127, f\"не завершилось за {TIMEOUT} с\"",
+   "why": "прогон, не уложившийся в отведённое время, снова неотличим от команды, которой нет: человеку называется не та причина, и чинить он идёт не то"
+  },
+  {
+   "id": "provetests.timeout-counts-as-caught",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "            if rc in НЕ_СОСТОЯЛСЯ:",
+   "replace": "            if False:",
+   "why": "подвешенный и незапустившийся прогон снова числятся пойманной поломкой: человек получает «твои тесты ловят подмену» там, где не выполнилось ни одного теста"
+  },
+  {
+   "id": "provetests.inconclusive-passes-as-a-pass",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    if неясные:",
+   "replace": "    if False:",
+   "why": "несостоявшиеся прогоны перестают гасить вердикт: инструмент отдаёт чистый успех, купленный сорванным запуском вместо проверки"
+  },
+  {
+   "id": "provetests.one-loud-number",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    числа = (f\"зарегистрировано {len(muts)}, выполнено {выполнено}, \"\n             f\"поймано {поймано}, неизвестно {len(неясные)}\")",
+   "replace": "    числа = f\"поломок {len(muts)}\"",
+   "why": "четыре честных числа схлопываются в одно громкое: «столько-то поломок» снова читается как «столько-то проверено», хотя часть прогонов не состоялась"
+  },
+  {
+   "id": "provetests.stale-bytecode-fakes-a-survivor",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "    purge_bytecode(root)\n",
+   "replace": "    pass\n",
+   "why": "кэш байткода не сносится перед прогоном с подменой: подмена того же размера в ту же секунду неотличима для инвалидации, прогон идёт по старому .pyc — и поломка объявляется ВЫЖИВШЕЙ, ни разу не исполнившись, то есть чужие тесты обвиняются в том, чего не было"
+  },
+  {
+   "id": "provetests.runs-write-bytecode-again",
+   "file": "plugins/superstack/tools/prove_tests.py",
+   "find": "\"PYTHONDONTWRITEBYTECODE\": \"1\"",
+   "replace": "\"PYTHONDONTWRITEBYTECODE_OFF\": \"1\"",
+   "why": "прогоны снова пишут .pyc в чужом дереве: появляется то, что устареет под следующей подменой и останется у человека после нас"
+  }
+ ]
+}

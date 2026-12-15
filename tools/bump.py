@@ -43,7 +43,10 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
 def manifests() -> list:
-    return sorted(REPO.glob("plugins/*/.claude-plugin/plugin.json"))
+    # Второй манифест у того же пакета — переносимый plugin.json в его корне:
+    # по нему пакет читает Codex (W8.S5). Версия обязана совпадать в обоих.
+    return sorted([*REPO.glob("plugins/*/.claude-plugin/plugin.json"),
+                   *REPO.glob("plugins/*/plugin.json")])
 
 
 def current() -> "tuple[str | None, dict]":

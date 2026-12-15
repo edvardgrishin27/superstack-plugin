@@ -80,8 +80,9 @@ class TestHowQuestionsAreAsked(unittest.TestCase):
     def setUp(self):
         self.t = GO_ALL
 
-    def test_three_rounds_not_a_questionnaire(self):
-        self.assertIn("Три раунда", self.t)
+    def test_rounds_not_a_questionnaire(self):
+        # Волна 5: до плана два раунда, у каждого вопроса готовый ответ.
+        self.assertIn("Два раунда", self.t)
 
     def test_defaults_are_proposed_not_interrogated(self):
         self.assertIn("Предлагай умолчание", self.t)
@@ -126,11 +127,14 @@ class TestDesignDirectionIsAPhase(unittest.TestCase):
     def test_the_humans_reference_cannot_be_dropped(self):
         self.assertIn("Вычеркнуть\nназванный ориентир нельзя", self.t)
 
-    def test_it_names_which_skill_to_use(self):
+    def test_outside_skills_are_optional_and_the_signs_are_one_list(self):
+        # Волна 4: фаза не обещает внешних навыков, которых у клиента может не
+        # быть; признаки шаблона — один список поставки.
+        self.assertIn("необязательны", self.t)
+        self.assertIn("template-signs.json", self.t)
         for skill in ("frontend-design", "impeccable", "refactoring-ui-skills"):
             with self.subTest(skill=skill):
-                self.assertIn(skill, self.t,
-                              "фаза не говорит, каким скиллом исполнять")
+                self.assertNotIn(skill, self.t)
 
     def test_clean_minimal_is_refused_as_a_direction(self):
         """«Чисто и минималистично» — это отсутствие выбора, а не выбор."""
@@ -190,8 +194,12 @@ class TestConfirmationLevelIsTheHumansChoice(unittest.TestCase):
             with self.subTest(слово=слово):
                 self.assertIn(слово, self.t)
 
-    def test_it_is_asked_not_assumed(self):
-        self.assertIn("сколько подтверждений он хочет", self.t)
+    def test_it_is_said_not_asked(self):
+        # Волна 5: режим не спрашивается. Берётся «обычно», об этом говорится
+        # одной строкой, и человек меняет его своими словами в любой момент.
+        self.assertIn("Режим не спрашивается", self.t)
+        self.assertIn("чтобы\nсменить", self.t)
+        self.assertIn("autonomy.py\" . --words", self.t)
 
     def test_gates_survive_every_mode(self):
         self.assertIn("останавливает работу при любом режиме", self.t)

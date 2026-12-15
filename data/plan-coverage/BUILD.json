@@ -1,0 +1,40 @@
+{
+ "mechanisms": [
+  {
+   "id": "BUILD.handoff-instead-of-lying",
+   "layer": "L4 исполнение",
+   "mechanism": "передача работы при исчерпании контекста: статус HANDOFF, потолок в две передачи, запрет передавать красное, обязательная строка «на чём остановился»",
+   "evidence": {
+    "file": "plugins/superstack/tools/contract.py",
+    "contains": "MAX_HANDOFFS = 2"
+   }
+  },
+  {
+   "id": "BUILD.report-from-files",
+   "layer": "L4 исполнение",
+   "mechanism": "финальный отчёт собирается из файлов прогона, а не по памяти: доказанное отделено от заявленного, закрытые находки не смешиваются с открытыми, «что ждёт человека» идёт раньше готового",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "if f.get(\"blocking\") and not f.get(\"closed\")]"
+   }
+  },
+  {
+   "id": "BUILD.state-lock",
+   "layer": "L4 исполнение",
+   "mechanism": "замок держится всю операцию «прочитал, изменил, записал» и живёт ОДИН на все инструменты, которые пишут одни и те же файлы: волна из двух помощников — два процесса, и без замка второй затирает правку первого молча, с кодом возврата 0",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "class Lock:"
+   }
+  },
+  {
+   "id": "BUILD.expected-failure",
+   "layer": "L4 исполнение",
+   "mechanism": "ненулевой код возврата не всегда провал: гейт, доказавший работу отказом, помечается дословно «ожидаемый отказ», и пометка снимает только тот прогон, рядом с которым стоит",
+   "evidence": {
+    "file": "plugins/superstack/tools/contract.py",
+    "contains": "_EXPECTED = re.compile(r\"ожидаемый отказ\", re.I)"
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "pause.flag-path-wrong",
+   "file": "plugins/superstack/tools/pause.py",
+   "find": "    return host.флаг_паузы()",
+   "replace": "    return Path.home() / \".claude\" / \"PAUSE\"",
+   "why": "путь флага расходится с тем, который читают инструменты: человек жмёт стоп, флаг ложится мимо, система продолжает работать"
+  },
+  {
+   "id": "pause.status-always-green",
+   "file": "plugins/superstack/tools/pause.py",
+   "find": "    if f.is_file():\n        try:\n            с = f.read_text(\"utf-8\").strip()",
+   "replace": "    if False:\n        try:\n            с = f.read_text(\"utf-8\").strip()",
+   "why": "статус всегда отвечает «работает»: человек не может узнать, стоит ли пауза, и снимает её вслепую"
+  },
+  {
+   "id": "pause.confirmation-unverified",
+   "file": "plugins/superstack/tools/pause.py",
+   "find": "    if not (f.is_file() and f.stat().st_size):",
+   "replace": "    if False:",
+   "why": "«ПАУЗА подтверждена» печатается без проверки диска: в аварийной ситуации человек читает «остановлено», а система работает"
+  },
+  {
+   "id": "pause.test-touches-real-home",
+   "file": "tests/test_probes.py",
+   "find": "        self.env = {**os.environ, \"HOME\": self.home.name}",
+   "replace": "        self.env = {**os.environ}",
+   "why": "тест паузы снова пишет флаг в НАСТОЯЩИЙ ~/.claude: убийство прогона между записью и удалением оставляет рабочую систему человека на паузе"
+  },
+  {
+   "id": "pause.off-always-says-removed",
+   "file": "plugins/superstack/tools/pause.py",
+   "find": "    был = f.is_file()",
+   "replace": "    был = True",
+   "why": "«снято» и «нечего было снимать» снова отвечают одинаково — подтверждение снятия перестаёт что-либо подтверждать"
+  },
+  {
+   "id": "pause.hint-not-copyable",
+   "file": "plugins/superstack/tools/pause.py",
+   "find": "    print(f\"Снять: {ПОДСКАЗКА_СНЯТЬ}\")",
+   "replace": "    print(f'Снять: python3 {Path(__file__).resolve()} off')",
+   "why": "тормоз снова диктует человеку команду терминала вместо фразы: путь в каталоге с пробелом не копируется, а целевой человек терминал не открывает вовсе"
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "W2.S1": {
+  "mutations": [
+   "blind.diff-from-head-not-start",
+   "blind.truncated-stays-ready",
+   "blind.lock-files-shown",
+   "coverage.base-is-head",
+   "coverage.zero-lines-pass-with-commits",
+   "checkpoint.start-skips-dirty-snapshot",
+   "checkpoint.start-overwrites-on-resume"
+  ],
+  "tests": [
+   "tests/test_blind_accept.py",
+   "tests/test_diff_coverage.py",
+   "tests/test_checkpoint.py",
+   "tests/test_progress.py"
+  ]
+ },
+ "W2.S2": {
+  "mutations": [
+   "blind.pack-without-answers",
+   "blind.record-matches-by-line-order",
+   "blind.hand-written-blind-accepted",
+   "gates.g4-requires-verdict-for-implied",
+   "blind.unparsed-number-ignored"
+  ],
+  "tests": [
+   "tests/test_blind_accept.py",
+   "tests/test_gates.py",
+   "tests/test_manifest.py",
+   "tests/external/test_blind_completeness.py"
+  ]
+ },
+ "W2.S3b": {
+  "mutations": [
+   "scaffold.bar-skipped-when-occupied",
+   "scaffold.bar-overwrites-existing"
+  ],
+  "tests": [
+   "tests/test_scaffold.py"
+  ]
+ },
+ "W2.S3": {
+  "mutations": [
+   "close.drops-g4-from-reasons",
+   "report.done-from-task-status",
+   "close.result-not-written",
+   "close.reruns-verify-in-bar",
+   "close.counts-only-done-rows",
+   "notify.from-result-ignores-verdict",
+   "report.starts-ready-without-result",
+   "close.implied-row-demands-verdict",
+   "close.stale-result-in-force"
+  ],
+  "tests": [
+   "tests/test_close_run.py",
+   "tests/test_report.py",
+   "tests/test_derive_phase.py",
+   "tests/test_notify.py",
+   "tests/test_lang.py"
+  ]
+ },
+ "W2.S4": {
+  "mutations": [
+   "report.skips-not-included-section",
+   "report.ignores-assumption-debt",
+   "what.stage-branch-before-closed",
+   "report.merges-debt-kinds"
+  ],
+  "tests": [
+   "tests/test_report.py",
+   "tests/test_what_closed.py",
+   "tests/test_progress.py"
+  ]
+ },
+ "W2.S5": {
+  "mutations": [
+   "hook.stop-active-releases-in-build",
+   "hook.ceiling-no-record",
+   "hook.holds-on-unchanged-tree",
+   "hook.holds-after-result",
+   "verify.green-fingerprint-not-written",
+   "hook.budget-above-timeout",
+   "hook.no-test-code-2-silent-in-build",
+   "hooks.gate-silent-on-second-stop",
+   "hooks.gate-silent-on-failure"
+  ],
+  "tests": [
+   "tests/test_gate_build_hold.py",
+   "tests/test_unfixed.py",
+   "tests/test_distribution.py",
+   "tests/test_showcase_honesty.py",
+   "tests/test_novice_skills.py"
+  ]
+ },
+ "W2.S6": {
+  "mutations": [
+   "sync.numbers-from-registry-not-verdict",
+   "sync.no-verdict-gate",
+   "sync.all-caught-hardcoded",
+   "gauntlet.verdict-without-tree-fingerprint",
+   "gauntlet.merge-ignores-tree-mismatch",
+   "sync.tool-count-from-memory"
+  ],
+  "tests": [
+   "tests/test_gauntlet.py",
+   "tests/test_ci_shards.py",
+   "tests/test_sync_public.py",
+   "tests/test_readme.py"
+  ]
+ },
+ "W2.S7": {
+  "mutations": [
+   "chain.blind-record-field-split",
+   "chain.result-file-name-split"
+  ],
+  "tests": [
+   "tests/test_chain_run.py"
+  ]
+ },
+ "W2.S8": {
+  "mutations": [
+   "accept.local-unmeasured-gate-passes",
+   "accept.local-red-gate-passes",
+   "accept.local-tree-edit-ignored",
+   "accept.local-merge-not-required",
+   "accept.local-empty-gates-pass",
+   "accept.background-log-silenced",
+   "accept.quick-unknown-detail-hidden",
+   "accept.sample-unknown-detail-hidden",
+   "accept.local-copy-carries-lock",
+   "accept.waiting-hides-progress",
+   "accept.local-sample-survivor-ignored",
+   "accept.local-sample-count-trusted"
+  ],
+  "tests": [
+   "tests/test_accept_wave_local.py",
+   "tests/test_accept_wave.py"
+  ]
+ }
+}

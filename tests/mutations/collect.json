@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "collect.config-encoding-splits-in-two",
+   "file": "plugins/superstack/tools/probe/collect.py",
+   "find": "CONFIG_ENCODING = \"utf-8-sig\"",
+   "replace": "CONFIG_ENCODING = \"utf-8\"",
+   "why": "сборщик фактов снова читает конфиг не тем чтением, что копирование: JSON с BOM для него не разбирается, список секретов выходит пустым — и «находок нет» опять становится разрешением сохранить файл, в котором секрет есть"
+  }
+ ]
+}

@@ -98,49 +98,35 @@ class PrecompactFixture(unittest.TestCase):
         return p
 
 
-class TestTranscriptIsSavedBeforeItIsGone(PrecompactFixture):
-    """Единственная проверка, которая реально держит обещание файла: копия
-    транскрипта появляется на диске с тем же содержимым, что и оригинал."""
+class TestTranscriptIsNotCopied(PrecompactFixture):
+    """Волна 5: разговор больше не копируется. Журнал хоста после сжатия цел,
+    копия его только дублировала вместе со всем личным; в журнал идёт путь."""
 
-    def test_saves_transcript_with_identical_content(self):
+    def test_no_copy_and_the_host_transcript_path_is_logged(self):
         src = self.make_transcript("t.jsonl", "line-one\nline-two\n")
-        payload = {
-            "session_id": "sess-abc-123",
-            "transcript_path": str(src),
-            "trigger": "auto",
-        }
-        r = self.run_hook(payload)
+        r = self.run_hook({"session_id": "sess-abc-123", "transcript_path": str(src),
+                           "trigger": "auto"})
         self.assertEqual(r.returncode, 0, r.stderr)
-
-        dest = self.precompact_dir / "sess-abc-123.jsonl"
-        self.assertTrue(dest.is_file(),
-                         "копия транскрипта не создана — компакция сотрёт "
-                         "оригинал, и восстановить будет нечего")
-        self.assertEqual(dest.read_text(encoding="utf-8"), src.read_text(encoding="utf-8"),
-                          "копия разошлась с оригиналом")
+        self.assertEqual(list(self.precompact_dir.glob("*.jsonl")), [],
+                         "разговор снова скопирован")
+        self.assertIn(str(src), self.log_path.read_text(encoding="utf-8"))
 
     def test_log_records_metadata_but_not_conversation_content(self):
-        """Журнал — метаданные (кто/когда/статус), а не второй экземпляр
-        разговора: секрет, вставленный пользователем в чат, не должен
-        осесть ещё и в log-файле."""
         secret_line = "user pasted API_KEY=sk-verysecretvalue123"
         src = self.make_transcript("t.jsonl", secret_line + "\n")
-        payload = {"session_id": "sess-secret", "transcript_path": str(src),
-                   "trigger": "manual"}
-        r = self.run_hook(payload)
+        r = self.run_hook({"session_id": "sess-secret", "transcript_path": str(src),
+                           "trigger": "manual"})
         self.assertEqual(r.returncode, 0, r.stderr)
-
-        self.assertTrue(self.log_path.is_file())
         log_text = self.log_path.read_text(encoding="utf-8")
-        self.assertNotIn(secret_line, log_text,
-                         "содержимое разговора попало в журнал метаданных")
+        self.assertNotIn(secret_line, log_text)
         self.assertIn("sess-secret", log_text)
-        self.assertIn("saved", log_text)
 
-        # Копия транскрипта — единственное место, где содержимое разговора
-        # ожидаемо лежит открытым текстом (это и есть цель хука).
-        dest = self.precompact_dir / "sess-secret.jsonl"
-        self.assertIn(secret_line, dest.read_text(encoding="utf-8"))
+    def test_old_copies_are_not_removed_silently(self):
+        self.precompact_dir.mkdir(parents=True)
+        old = self.precompact_dir / "old.jsonl"
+        old.write_text("x", "utf-8")
+        self.run_hook({"session_id": "s", "transcript_path": "", "trigger": "auto"})
+        self.assertTrue(old.exists(), "прежняя копия удалена без спроса")
 
 
 class TestHookNeverBreaksCompaction(PrecompactFixture):
@@ -163,7 +149,7 @@ class TestHookNeverBreaksCompaction(PrecompactFixture):
         self.assertEqual(r.returncode, 0, r.stderr)
         dest = self.precompact_dir / "no-transcript-case.jsonl"
         self.assertFalse(dest.exists())
-        self.assertIn("no-transcript", self.log_path.read_text(encoding="utf-8"))
+        self.assertIn("no-transcript-case", self.log_path.read_text(encoding="utf-8"))
 
     def test_nonexistent_transcript_file_does_not_crash(self):
         payload = {
@@ -203,34 +189,9 @@ class TestSessionIdIsSanitized(PrecompactFixture):
         escaped_target = Path(self.tmp.name) / "escaped.jsonl"
         self.assertFalse(escaped_target.exists(),
                          "копия вышла за пределы каталога состояния")
-        # Файл обязан осесть ВНУТРИ precompact_dir под очищенным именем.
-        saved = list(self.precompact_dir.glob("*.jsonl"))
-        self.assertEqual(len(saved), 1, saved)
-        self.assertTrue(saved[0].parent == self.precompact_dir)
-
-
-class TestOldSnapshotsArePruned(PrecompactFixture):
-    """Каталог не растёт бесконечно: без потолка активный пользователь
-    копит сотни забытых копий транскриптов за годы работы."""
-
-    def test_keeps_only_the_newest_n_sessions(self):
-        env = dict(self.env)
-        env["SUPERSTAC" "K_PRECOMP" "ACT_KEEP"] = "2"
-        src = self.make_transcript("t.jsonl", "x\n")
-
-        for i in range(4):
-            payload = {"session_id": f"sess-{i}", "transcript_path": str(src),
-                       "trigger": "auto"}
-            r = self.run_hook(payload, env=env)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            time.sleep(1.05)  # mtime-разрешение файловой системы
-
-        remaining = sorted(p.stem for p in self.precompact_dir.glob("*.jsonl"))
-        self.assertEqual(len(remaining), 2,
-                         f"потолок KEEP=2 не удержан, на диске: {remaining}")
-        # Выжить обязаны два ПОСЛЕДНИХ по времени вызова — sess-2 и sess-3,
-        # а не случайные два из четырёх.
-        self.assertEqual(remaining, ["sess-2", "sess-3"])
+        # Копий больше нет вовсе; в журнале — очищенное имя сессии.
+        self.assertEqual(list(self.precompact_dir.glob("*.jsonl")), [])
+        self.assertNotIn("../", self.log_path.read_text(encoding="utf-8"))
 
 
 class TestHooksJsonDeclaresPreCompact(unittest.TestCase):
@@ -270,6 +231,16 @@ class TestHooksJsonDeclaresPreCompact(unittest.TestCase):
         cfg = json.loads(HOOKS_JSON.read_text("utf-8"))["hooks"]
         названы = {re.search(r'hooks/([\w.-]+)', h["command"]).group(1)
                    for entries in cfg.values() for e in entries for h in e["hooks"]}
+        # Мост Antigravity зовут хуки его пакета (agy_package.py строит их
+        # hooks.json): объявление там, а не в hooks.json Claude Code.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ss_agy_pc", PKG / "tools" / "agy_package.py")
+        agy = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(agy)
+        названы |= {re.search(r'hooks/([\w.-]+)', о["command"]).group(1)
+                    for группа in agy.хуки().values()
+                    for событие, обработчики in группа.items() if событие != "enabled"
+                    for о in обработчики}
         на_диске = {f.name for f in (PKG / "hooks").glob("*")
                     if f.suffix in (".sh", ".py")
                     # Обёртка — не реализация: она лишь зовёт соседний файл.

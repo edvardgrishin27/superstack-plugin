@@ -27,6 +27,7 @@ import unittest
 from pathlib import Path
 
 from paths import at
+import said_kit  # noqa: E402
 
 HANDOFF = at("tools", "handoff.py")
 _h = importlib.util.spec_from_file_location("superstack_handoff", HANDOFF)
@@ -158,8 +159,10 @@ class TestExitCodes(unittest.TestCase):
     def _run(self, st, tid, *args):
         (self.dir / "s.json").write_text(json.dumps(st, ensure_ascii=False),
                                          encoding="utf-8")
-        env = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
-               "PYTHONDONTWRITEBYTECODE": "1", "NO_COLOR": "1"}
+        env = said_kit.среда({**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
+                              "PYTHONDONTWRITEBYTECODE": "1", "NO_COLOR": "1"})
+        (self.dir / ".superstack").mkdir(exist_ok=True)
+        said_kit.согласиться(self.dir, env)
         return subprocess.run([sys.executable, str(HANDOFF), "s.json", tid, *args],
                               cwd=str(self.dir), capture_output=True, text=True,
                               timeout=120, env=env)
@@ -169,6 +172,18 @@ class TestExitCodes(unittest.TestCase):
                       "--test-cmd", "npm test")
         self.assertEqual(p.returncode, 0, p.stderr[-400:])
         self.assertIn("Тесты — обязательное", p.stdout)
+
+    def test_without_the_yes_on_the_plan_nothing_is_handed_over(self):
+        """Волна 5: согласие на план нужно на любой ступени и берётся из
+        слов человека; без записи передача отказывает с причиной."""
+        (self.dir / "s.json").write_text(json.dumps(state(task()), ensure_ascii=False),
+                                         encoding="utf-8")
+        env = said_kit.среда({**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
+        p = subprocess.run([sys.executable, str(HANDOFF), "s.json", "01", "--interfaces",
+                            "iface.md", "--test-cmd", "npm test"], cwd=str(self.dir),
+                           capture_output=True, text=True, timeout=120, env=env)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("ты ещё не подтвердил план", p.stderr)
 
     def test_incomplete_task_exits_one_and_prints_no_prompt(self):
         """Отказ обязан быть ПУСТЫМ на выходе: напечатанный наполовину промпт
@@ -216,31 +231,38 @@ class TestInterfaceTaskWaitsForTheDesign(unittest.TestCase):
             {"откуда": "extract", "когда": "2026-08-24T10:00:00Z",
              "холст": "https://claude.ai/public/artifacts/пример"},
             ensure_ascii=False), encoding="utf-8")
+        (каталог / "intent.json").write_text(json.dumps(
+            {"reference": "как linear.app", "direction": "тёмная роскошь"},
+            ensure_ascii=False), encoding="utf-8")
         return каталог
 
+    #: Зона интерфейса: гейт дизайна с волны 3 стоит только у таких тасков.
+    ЭКРАН = ["src/components/"]
+
     def _b(self, st, design_dir=None):
-        return ho.blockers(st, task(), "что-то", "", "npm test", None, design_dir)
+        return ho.blockers(st, task(zone=self.ЭКРАН), "что-то", "", "npm test",
+                           None, design_dir)
 
     def test_project_without_a_declared_design_is_untouched(self):
         """Бэкенд и бот не должны спотыкаться о ворота, которых не объявляли."""
-        self.assertEqual(self._b(state(task())), [])
+        self.assertEqual(self._b(state(task(zone=self.ЭКРАН))), [])
 
     def test_declared_design_missing_from_the_handoff_is_refused(self):
-        st = dict(state(task()), design_dir=".superstack/design")
+        st = dict(state(task(zone=self.ЭКРАН)), design_dir=".superstack/design")
         b = self._b(st)
         self.assertTrue(any("объявил дизайн" in x for x in b), b)
 
     def test_pulled_design_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = self.холст(Path(tmp))
-            st = dict(state(task()), design_dir=str(d))
+            st = dict(state(task(zone=self.ЭКРАН)), design_dir=str(d))
             self.assertEqual(self._b(st, d), [])
 
     def test_invented_colour_stops_the_handoff(self):
         """Тот самый отказ: цвет, которого человек не видел, дальше не едет."""
         with tempfile.TemporaryDirectory() as tmp:
             d = self.холст(Path(tmp), dict(ПАЛИТРА, акцент="#ff0055"))
-            st = dict(state(task()), design_dir=str(d))
+            st = dict(state(task(zone=self.ЭКРАН)), design_dir=str(d))
             b = self._b(st, d)
             self.assertTrue(any("дизайн не подтянут" in x for x in b), b)
             self.assertTrue(any("#ff0055" in x for x in b), b)
@@ -248,7 +270,7 @@ class TestInterfaceTaskWaitsForTheDesign(unittest.TestCase):
     def test_nothing_to_check_is_not_a_pass(self):
         """Пустой каталог — это «дизайна нет», а не «дизайн в порядке»."""
         with tempfile.TemporaryDirectory() as tmp:
-            st = dict(state(task()), design_dir=tmp)
+            st = dict(state(task(zone=self.ЭКРАН)), design_dir=tmp)
             b = self._b(st, Path(tmp))
             self.assertTrue(any("дизайн не подтянут" in x for x in b), b)
 

@@ -1,0 +1,18 @@
+{
+ "W10.S2": {
+  "mutations": [
+   "w10s2.deepseek-answers-lost",
+   "w10s2.custom-answer-lost",
+   "w10s2.hook-deaf-to-deepseek",
+   "w10s2.step-text-as-words"
+  ],
+  "tests": [
+   "tests/test_host_deepseek.py",
+   "tests/test_said.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/said.py",
+   "plugins/superstack/hooks/hooks.json"
+  ]
+ }
+}

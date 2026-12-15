@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "said.handoff-without-consent",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        if not said.согласие(корень):",
+   "replace": "        if False and not said.согласие(корень):",
+   "why": "строитель получает задачу без «да» на план: код пишется до согласия, как было, когда это держалось только словами правила"
+  },
+  {
+   "id": "said.drop-any-quote",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            if said.strip() and not _слова_человека(path, said):",
+   "replace": "            if False and not _слова_человека(path, said):",
+   "why": "требование снимается выдуманной цитатой: «человек сказал» снова проверяется только на непустоту"
+  },
+  {
+   "id": "close.accept-quote-unchecked",
+   "file": "plugins/superstack/tools/close_run.py",
+   "find": "        if not said.has(root, принять):",
+   "replace": "        if not принять:",
+   "why": "красный прогон сдаётся «с твоего разрешения» словами, которых человек не говорил"
+  },
+  {
+   "id": "said.key-kept",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "            текст = текст.replace(значение, \"[ключ убран]\")",
+   "replace": "            текст = текст",
+   "why": "ключ из сообщения человека навсегда ложится в журнал реплик, который читают долго"
+  },
+  {
+   "id": "said.da-inside-word",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    шаблон = re.compile(r\"(?<!\\w)\" + re.escape(ц) + r\"(?!\\w)\")",
+   "replace": "    шаблон = re.compile(re.escape(ц))",
+   "why": "«да» находится внутри «когда» и «надо»: согласие записывается на вопрос, а не на ответ"
+  },
+  {
+   "id": "said.agent-answers-count",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    if событие.get(\"tool_name\") == \"AskUserQuestion\" and not событие.get(\"agent_id\"):",
+   "replace": "    if событие.get(\"tool_name\") == \"AskUserQuestion\":",
+   "why": "ответ на вопрос внутри помощника записывается словами человека, хотя человек его не видел"
+  },
+  {
+   "id": "said.yes-before-plan",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "        if not has(Path(argv[1]), argv[2], after=\"plan\"):",
+   "replace": "        if not has(Path(argv[1]), argv[2]):",
+   "why": "«да», сказанное до показа плана (на другой вопрос), записывается согласием на план"
+  },
+  {
+   "id": "autonomy.note-when-not-earned",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "    if out[\"mode\"] == \"auto\" and not out[\"missing\"]:",
+   "replace": "    if out[\"mode\"] == \"auto\":",
+   "why": "человеку обещан полный автомат, когда ступень не заслужена и система работает ниже"
+  }
+ ]
+}

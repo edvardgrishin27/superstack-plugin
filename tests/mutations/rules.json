@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "rules.result-size-unbounded",
+   "file": "plugins/superstack/tools/adjudicate.py",
+   "find": "        if isinstance(значение, (str, bytes, list, tuple)) \\\n                and len(значение) > MAX_REPEAT:",
+   "replace": "        if False:",
+   "why": "предел ставится только на множитель, но не на результат: цепочка из допустимых 9999*9999 даёт сотню мегабайт в обход проверки"
+  }
+ ]
+}

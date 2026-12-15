@@ -51,6 +51,10 @@ HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("_gates_manifest", HERE / "manifest.py")
 mf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mf)
+_spec_b = importlib.util.spec_from_file_location("_gates_blind_answer",
+                                                 HERE / "blind_answer.py")
+ответы = importlib.util.module_from_spec(_spec_b)
+_spec_b.loader.exec_module(ответы)
 
 PASS, FAIL, UNKNOWN = "pass", "fail", "unknown"
 
@@ -64,12 +68,20 @@ BUILT, PARTIAL, ABSENT = "реализовано", "частично", "нет"
 #: одним местом, а не тремя сравнениями, разъезжающимися при первой правке.
 VERDICTS = (BUILT, PARTIAL, ABSENT)
 
+#: Виды строк, у которых есть слова человека. Только их судья видит в списке
+#: и только по ним молчание приёмки считается расхождением. Подразумеваемое,
+#: добавка и находка сборки — слова автора: судить их вслепую не по чему.
+СУДИМЫЕ = (mf.EXPLICIT, mf.ANSWER)
+
+#: Начало отказа, когда запись приёмки не выводится из ответа судьи.
+НЕ_ИЗ_ОТВЕТА = "запись приёмки не прошла через разбор ответа судьи"
+
 
 def _live(data: dict) -> list:
     return [r for r in data["requirements"] if r["status"] != mf.DROPPED]
 
 
-def gate_g1(data: dict, tasks: dict = None) -> dict:
+def gate_g1(data: dict, tasks: dict = None, base: Path = None) -> dict:
     """Ни одного требования, нерешённого МОЛЧА.
 
     Самый дешёвый из четырёх и единственный, который ловит недоспрошенное:
@@ -102,7 +114,7 @@ def gate_g1(data: dict, tasks: dict = None) -> dict:
                       + (f"; {still} ждут спеки с записанной причиной" if still else "")}
 
 
-def gate_g2(data: dict, tasks: dict = None) -> dict:
+def gate_g2(data: dict, tasks: dict = None, base: Path = None) -> dict:
     """Спека покрывает всё — и это подтвердил НЕ ТОТ, кто её писал.
 
     Две половины, и вторая — та, ради которой гейт существует. Первая
@@ -113,6 +125,15 @@ def gate_g2(data: dict, tasks: dict = None) -> dict:
     mine = gate_g1(data)
     if mine["status"] != PASS:
         return {**mine, "half": "своя"}
+
+    # Есть ли у продукта интерфейс, решается здесь один раз и записывается
+    # (`state_fields.py set … has_ui true|false`), а не словом модели по ходу:
+    # от этого признака зависят фаза дизайна, снимки и гейт дизайна у тасков.
+    if tasks is not None and not isinstance(tasks.get("has_ui"), bool):
+        return {"status": FAIL, "half": "своя",
+                "detail": "не объявлено, есть ли у продукта интерфейс: запиши "
+                          "ответ человека через state_fields.py set "
+                          ".superstack/state.json has_ui true|false"}
 
     not_placed = [r["id"] for r in _live(data)
                   if r["status"] not in (mf.IN_SPEC, mf.IN_TICKET, mf.DONE,
@@ -148,7 +169,7 @@ def _task_rows(tasks: dict) -> list:
     return [t for w in (tasks.get("waves") or {}).values() for t in w]
 
 
-def gate_g3(data: dict, tasks: dict = None) -> dict:
+def gate_g3(data: dict, tasks: dict = None, base: Path = None) -> dict:
     """Трассируемость в ОБЕ стороны, и обратная важнее.
 
     Прямая ловит требование, которое никто не построит. Обратная ловит работу,
@@ -267,6 +288,11 @@ def drift(data: dict) -> list:
             # не построено, — и гейт станет непроходимым там, где он стоит.
             if r["status"] != mf.DONE:
                 continue
+            # Молчание судьи требуется только там, где он видел слова
+            # человека. Строки без них ему не показаны вовсе, и требовать по
+            # ним вердикт значит снова звать автора вписать его самому.
+            if r.get("kind") not in СУДИМЫЕ:
+                continue
             out.append({"id": r["id"], "manifest": r["status"], "blind": "—",
                         "why": "манифест утверждает готовность, независимая "
                                "проверка её не выносила"})
@@ -286,7 +312,45 @@ def drift(data: dict) -> list:
     return out
 
 
-def gate_g4(data: dict, tasks: dict = None) -> dict:
+def не_судились(data: dict) -> list:
+    """Готовые строки без слов человека: вслепую их никто не судил."""
+    return [r["id"] for r in data["requirements"]
+            if r["status"] == mf.DONE and r.get("kind") not in СУДИМЫЕ]
+
+
+def _файл_ответа(blind: dict, base: "Path | None") -> Path:
+    p = Path(str(blind.get("answer_file") or ""))
+    return p if p.is_absolute() or base is None else Path(base).parent / p
+
+
+def происхождение(blind: dict, data: dict, base: "Path | None") -> tuple:
+    """(почему запись не выведена из ответа судьи или '', неразобранное).
+
+    Ответ разбирается ЗАНОВО тем же разборщиком, что писал запись. Отпечаток
+    файла отвечает за то, что файл не меняли; повторный разбор — за то, что
+    запись в манифесте не правили после него. Поддельный файл ответа код не
+    отличит: это ограничение названо, а не закрыто.
+    """
+    if not blind.get("answer_sha") or not blind.get("answer_file"):
+        return "в записи нет отпечатка ответа судьи — её вписали руками", []
+    p = _файл_ответа(blind, base)
+    if not p.is_file():
+        return f"файла ответа судьи нет: {p}", []
+    if mf.sha(p) != blind["answer_sha"]:
+        return "файл ответа судьи изменился после разбора", []
+    бриф = ""
+    if base is not None and (bp := mf.brief_path(data, Path(base))) and bp.is_file():
+        бриф = bp.read_text("utf-8", errors="replace")
+    заново = ответы.разобрать(p.read_text("utf-8", errors="replace"),
+                              ответы.ключ_из(blind.get("key")), бриф)
+    было = sorted((c.get("id"), c.get("verdict")) for c in _checked(blind))
+    стало = sorted((c["id"], c["verdict"]) for c in заново["checked"])
+    if было != стало or заново["overall"] != blind.get("overall"):
+        return "вердикты в манифесте не совпадают с ответом судьи", []
+    return "", заново["unparsed"]
+
+
+def gate_g4(data: dict, tasks: dict = None, base: Path = None) -> dict:
     """Слепая приёмка прошла, и манифест с ней не расходится.
 
     Расхождение — не провал прогона, а его работа: ради этого приёмка и
@@ -304,9 +368,11 @@ def gate_g4(data: dict, tasks: dict = None) -> dict:
                           "сверялось со спекой, то есть с твоим же пересказом "
                           "просьбы"}
     if not isinstance(blind, dict) or not blind.get("checked"):
-        return {"status": UNKNOWN,
+        сырое = (blind.get("unparsed") if isinstance(blind, dict) else None) or []
+        return {"status": UNKNOWN, "unparsed": сырое,
                 "detail": "результат приёмки не разобран — ожидается "
-                          "{checked: [{id, verdict, where}]}"}
+                          "{checked: [{id, verdict, where}]}"
+                          + (": " + "; ".join(сырое[:4]) if сырое else "")}
     сырое = blind_unparsed(data)
     if сырое:
         return {"status": UNKNOWN, "unparsed": сырое,
@@ -315,14 +381,28 @@ def gate_g4(data: dict, tasks: dict = None) -> dict:
                           + "; ".join(сырое[:4])
                           + " — дальше: привести приёмку к виду «id требования "
                             "и одно слово из трёх» и пройти гейт заново"}
+    # Ручная запись больше не принимается: вердикт судьи и то, что автор
+    # хотел бы в нём прочитать, иначе неотличимы.
+    подлог, неразобрано = происхождение(blind, data, base)
+    if подлог:
+        return {"status": UNKNOWN,
+                "detail": f"{НЕ_ИЗ_ОТВЕТА}: {подлог} — дальше: сохранить ответ "
+                          "судьи файлом и записать его командой record"}
+    if неразобрано:
+        return {"status": UNKNOWN, "unparsed": неразобрано,
+                "detail": "приёмка не вынесла вердикт: "
+                          + "; ".join(неразобрано[:4])}
+    вне = не_судились(data)
+    хвост = ("; не судились вслепую: " + ", ".join(вне)) if вне else ""
     d = drift(data)
     if d:
-        return {"status": FAIL, "drift": d,
+        return {"status": FAIL, "drift": d, "not_judged": вне,
                 "detail": f"манифест расходится со слепой приёмкой в {len(d)}: "
-                          + "; ".join(f"{x['id']} — {x['why']}" for x in d[:4])}
-    return {"status": PASS,
+                          + "; ".join(f"{x['id']} — {x['why']}" for x in d[:4])
+                          + хвост}
+    return {"status": PASS, "not_judged": вне,
             "detail": f"приёмка сверила {len(blind['checked'])} требований, "
-                      "расхождений с манифестом нет"}
+                      "расхождений с манифестом нет" + хвост}
 
 
 GATES = [("G1", gate_g1), ("G2", gate_g2), ("G3", gate_g3), ("G4", gate_g4)]
@@ -351,7 +431,7 @@ def run(data: dict, base: Path, tasks: dict = None, only: str = None) -> dict:
                         "detail": "одни ворота (--gate): не проверялось"})
             continue
         try:
-            out.append({"gate": name, **fn(data, tasks)})
+            out.append({"gate": name, **fn(data, tasks, base)})
         except Exception as e:  # noqa: BLE001
             out.append({"gate": name, "status": UNKNOWN,
                         "detail": f"ворота не отработали: {e}"})
@@ -383,12 +463,9 @@ def human(v: dict) -> str:
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:

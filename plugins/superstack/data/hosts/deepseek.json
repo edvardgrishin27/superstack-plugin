@@ -1,0 +1,118 @@
+{
+ "schema": "superstack.host.v1",
+ "host": "deepseek",
+ "surfaces": [
+  "настольное приложение",
+  "web",
+  "CLI (dsh)"
+ ],
+ "checked": "2026-12-05",
+ "rule": "строка без источника и даты не используется",
+ "capabilities": [
+  {
+   "id": "plugin-model",
+   "status": "проверено",
+   "value": "плагин — npm-пакет на Cordis (поле dsh.bundle.patch); плагины профиля ставит dsh plugin --profile <имя> add <пакет>",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-bridge",
+   "status": "проверено",
+   "value": "официальный пакет @deepseek-ai/dsh-hooks-claude-code исполняет hooks.json Claude Code; configPath — путь к hooks.json, pluginRoot подставляется вместо ${CLAUDE_PLUGIN_ROOT}",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-events",
+   "status": "проверено",
+   "value": "мост поддерживает SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop, SubagentStart, SubagentStop; PreCompact и остальные события пропускаются",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "stop-guard",
+   "status": "проверено",
+   "value": "блок Stop заставляет сделать еще шаг; stop_hook_active всегда false, предела подряд идущих блоков нет — хук обязан ограничивать себя сам",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-input",
+   "status": "проверено",
+   "value": "вход: session_id, transcript_path (всегда пустой), cwd, hook_event_name и поля события; CLAUDE_PROJECT_DIR задан",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "skills-discovery",
+   "status": "проверено",
+   "value": "навыки ищутся в <проект>/.dsh/skills, <проект>/.agents/skills, customSkillDirs, <dshHome>/skills, <agentsHome>/skills",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "ask-tool",
+   "status": "проверено",
+   "value": "инструмент вопросов человеку — ask_user_question; ответ: answers[{id, selected[], custom}]",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/interaction/tool-ask-user/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "subagent-presets",
+   "status": "проверено",
+   "value": "помощники задаются пресетами профиля (persona и tools), а не файлами agents/*.md",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/subagent/tool-subagent/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "desktop-profile",
+   "status": "проверено",
+   "value": "профиль desktop ведет само приложение; его cordis.patch.yml — слой пользователя поверх пакетов",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "session-journals",
+   "status": "проверено",
+   "value": "журнал сессии сжат Zstandard и хукам не отдается: transcript_path пустой",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "preview",
+   "status": "проверено",
+   "value": "предварительная версия, обещаны несовместимые изменения",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "sandbox",
+   "status": "проверено",
+   "value": "в режиме workspace-write команды пишут только в папку сессии и временные папки; ~/.dsh вне ее закрыт, поэтому данные SUPERSTACK лежат в <проект>/.superstack/host",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sandbox/sandbox-policy/README.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "prompt-hook-mixed",
+   "status": "проверено",
+   "value": "UserPromptSubmit получает текст всего шага: слова человека вместе с напоминаниями оболочки, раундом цели и ответом хука конца хода; источник сообщения в хук не передается. Журнал слов человека на DeepSeek Harness пишет только ответы ask_user_question",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/src/index.ts",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "session-start-in-mode",
+   "status": "проверено",
+   "value": "в настольном приложении мост в режиме (пресете) не получает SessionStart: событие создания агента идет в корне, а не в режиме; UserPromptSubmit, PostToolUse и Stop приходят. Проверено живым прогоном 0.2.2-rc.3",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/compositions.md",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "bridge-peer",
+   "status": "проверено",
+   "value": "мост объявляет @deepseek-ai/dsh-hook-protocol зависимостью-партнером, а профиль ставит пакеты с autoInstallPeers: false: без отдельной установки протокола мост не загружается",
+   "source": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/hooks-claude-code/package.json",
+   "date": "2026-12-05"
+  }
+ ]
+}

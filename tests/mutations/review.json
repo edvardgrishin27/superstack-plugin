@@ -1,0 +1,81 @@
+{
+ "mutations": [
+  {
+   "id": "review.manifest-reviewer-gets-the-spec",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    MANIFEST: (\"diff\", \"requirements\", \"quotes\", \"acceptance\"),",
+   "replace": "    MANIFEST: (\"diff\", \"requirements\", \"quotes\", \"acceptance\", \"spec_sections\"),",
+   "why": "ревьюеру оси «манифест» дают спеку — он сверит пересказ с пересказом и подтвердит потерю требования вместо того, чтобы её найти"
+  },
+  {
+   "id": "review.craft-loses-interfaces",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    CRAFT: (\"diff\", \"interfaces\", \"conventions\", \"craft_rules\"),",
+   "replace": "    CRAFT: (\"diff\", \"conventions\", \"craft_rules\"),",
+   "why": "ревьюер ремесла лишается границ уже построенного — «изобретено заново» становится невидимым целиком, а это самый дорогой дефект параллельной команды"
+  },
+  {
+   "id": "review.wish-accepted-as-a-finding",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if not must.strip():",
+   "replace": "    if False:",
+   "why": "находка-пожелание принимается: её нельзя отправить исполнителю не переписав, а переписать — только прочитав дифф, то есть заплатив тем контекстом, ради экономии которого ревью и вынесено наружу"
+  },
+  {
+   "id": "review.manifest-finding-blamed-on-the-executor",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if finding[\"axis\"] == MANIFEST:",
+   "replace": "    if False:",
+   "why": "находка по оси «манифест» уходит исполнителю — он никогда не видел слов человека, и починка требует от него догадаться о том, чего ему не показывали; ровно здесь ревью винит исполнителя за чужую ошибку"
+  },
+  {
+   "id": "review.followup-ceiling-lifted",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if n < MAX_FOLLOWUPS:",
+   "replace": "    if True:",
+   "why": "потолок дозапросов снят — контекст давно перестал быть тем свежим, ради которого починка была дешёвой, и повтор той же попытки с надеждой выдаётся за попытку"
+  },
+  {
+   "id": "review.reviewer-swap-unnoticed",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if prev and prev.get(\"who\") != who and prev.get(\"wave\") == wave:",
+   "replace": "    if False:",
+   "why": "смена ревьюера внутри волны перестаёт замечаться — теряется перекрёстная память, единственное, чем виден таск 05, противоречащий таску 02"
+  },
+  {
+   "id": "review.axes-merged",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "        \"counts\": {AXIS_RU[a]: len(by[a]) for a in AXES},",
+   "replace": "        \"counts\": {\"всего\": len(data[\"findings\"])},",
+   "why": "оси складываются в одно число — чистое ремесло начинает гасить впечатление от «сделано не то», ради чего оси и разнесены"
+  },
+  {
+   "id": "review.write-returns-the-verdict",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if cmd == \"find\":\n        return 0",
+   "replace": "    if False:\n        return 0",
+   "why": "запись находки снова возвращает вердикт — успешно записанная первая находка выглядит отказом инструмента, и скрипт бросает ревью на середине"
+  },
+  {
+   "id": "review.refusal-gets-followups-like-a-shortfall",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if kind == SHORTFALL and f < MAX_FOLLOWUPS:",
+   "replace": "    if f < MAX_FOLLOWUPS:",
+   "why": "тому, кто не смог, шлют дозапрос за дозапросом: тот же контекст той же дорогой приходит туда же, и три попытки тратятся на повторение уже провалившейся"
+  },
+  {
+   "id": "review.repair-ladder-has-no-end",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    return {\"to\": \"человеку\", \"step\": \"сдача\", \"allowed\": False,",
+   "replace": "    return {\"to\": \"свежий контекст\", \"step\": \"смена подхода\", \"allowed\": True,",
+   "why": "лестница попыток становится бесконечной: неверная нарезка или неверно понятое требование оплачиваются пятой, шестой и седьмой попыткой вместо того, чтобы чиниться"
+  },
+  {
+   "id": "review.closing-without-a-reason",
+   "file": "plugins/superstack/tools/review.py",
+   "find": "    if not by.strip():",
+   "replace": "    if False:",
+   "why": "находку можно снять молча: снятая без основания, она отличается от забытой только словом, и отчёт становится чище ровно настолько, насколько стал неправдивее"
+  }
+ ]
+}

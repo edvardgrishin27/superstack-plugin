@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "pipeline.blockers-not-recorded",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if blocked_by is not None:\n        entry[\"blockedBy\"] = list(blocked_by)",
+   "replace": "    if False:\n        entry[\"blockedBy\"] = list(blocked_by)",
+   "why": "блокеры не доезжают в состояние — расчёт волн теряет исходные данные, кладёт все таски в первую волну и выдаёт ложные пересечения зон вместе с расхождением волн"
+  },
+  {
+   "id": "pipeline.start-stamp-not-recorded",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if started is not None:\n        entry[\"started\"] = started",
+   "replace": "    if False:\n        entry[\"started\"] = started",
+   "why": "отметка старта не пишется — обнаружение последовательного полёта остаётся без данных и вечно отвечает «не смог проверить», то есть механизм есть и слеп"
+  },
+  {
+   "id": "pipeline.rewrite-loses-the-criteria",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        for key in (\"goal\", \"acceptance\", \"quotes\", \"spec_sections\",\n                    \"requirements\", \"zone\", \"blockedBy\", \"started\", \"holdout\",\n                    \"finished\", \"handoffs\", \"concerns\", \"blockers\", \"commit\",\n                    \"commit_note\"):",
+   "replace": "        for key in (\"goal\",):",
+   "why": "перезапись таска теряет критерии приёмки и цитаты — передача становится невозможной со второго вызова, а второй вызов бывает всегда: статус меняют чаще, чем критерии"
+  },
+  {
+   "id": "pipeline.whole-spec-goes-down",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "                   extract_sections(spec, task.get(\"spec_sections\") or []),",
+   "replace": "                   spec,",
+   "why": "исполнителю уезжает вся спека вместо названных разделов — он перестаёт быть исполнителем одного таска и начинает решать за соседние"
+  },
+  {
+   "id": "pipeline.g1-unpassable-at-its-phase",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "            if r[\"status\"] == mf.OPEN\n            and not ((r.get(\"reason\") or \"\") + (r.get(\"basis\") or \"\")).strip()]",
+   "replace": "            if r[\"status\"] == mf.OPEN]",
+   "why": "G1 снова валит любую строку open — гейт становится непроходим в той фазе, где стоит: раскладывает требования спека, а она идёт после него"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "W8.S3": {
+  "mutations": [
+   "w8s3.gate-reads-claude-state-on-codex",
+   "w8s3.guard-claimed-without-proof",
+   "w8s3.event-codex-lacks"
+  ],
+  "tests": [
+   "tests/test_host_codex_hooks.py"
+  ],
+  "files": [
+   "plugins/superstack/hooks/verify-gate.py",
+   "plugins/superstack/tools/host.py",
+   "plugins/superstack/tools/verify.py"
+  ]
+ }
+}

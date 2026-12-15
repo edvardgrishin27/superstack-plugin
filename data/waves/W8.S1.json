@@ -1,0 +1,15 @@
+{
+ "W8.S1": {
+  "mutations": [
+   "host.unverified-marked-verified",
+   "host.required-row-missing"
+  ],
+  "tests": [
+   "tests/test_host_codex.py"
+  ],
+  "files": [
+   "plugins/superstack/data/hosts/codex.json",
+   "tests/test_host_codex.py"
+  ]
+ }
+}

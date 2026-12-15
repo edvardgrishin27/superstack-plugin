@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w12s0.ignore-without-words",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    if not цитата.strip() or not said.has(папка, цитата):\n        return FAILED, (\"таких слов в сообщениях человека нет: исключение пишется \"",
+   "replace": "    if not цитата.strip():\n        return FAILED, (\"таких слов в сообщениях человека нет: исключение пишется \"",
+   "why": "исключение из проверки дизайна пишется без слов человека: модель снимает правило сама"
+  },
+  {
+   "id": "w12s0.ignore-not-applied",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        e = снято(нх, искл)",
+   "replace": "        e = None",
+   "why": "человек попросил оставить градиент, а проверка все равно требует его убрать"
+  },
+  {
+   "id": "w12s0.blocks-do-not-block",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "\"code\": FOUND if уровни[\"blocks\"] else CLEAN}",
+   "replace": "\"code\": CLEAN}",
+   "why": "нечитаемый текст и битые картинки не держат сдачу"
+  },
+  {
+   "id": "w12s0.nothing-checked-is-clean",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        print(\"проверять нечего: в папке нет HTML и CSS\", file=sys.stderr)\n        return FAILED",
+   "replace": "        print(\"проверять нечего: в папке нет HTML и CSS\", file=sys.stderr)\n        return CLEAN",
+   "why": "проверка, которой нечего проверить, отчитывается «чисто»"
+  }
+ ]
+}

@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -168,6 +169,63 @@ class СвойФайлНеЧужой(Проект):
         self.assertIn("## Команды", текст, "память затёрта")
         self.assertIn("Форма записи на стрижку", текст, "конституции нет")
         self.assertIn("Онлайн-оплату в этой версии не делаем", текст)
+
+
+class ПланкаПриЧужомФайле(Проект):
+    """Чужой CLAUDE.md не оставляет проект без планки.
+
+    Планка — служебный файл системы. Если её нет, её никто не писал, и
+    затирать нечего. Без неё сдача прогона не скажет «Готово» никогда.
+    """
+
+    def _занять(self) -> None:
+        self._спека()
+        (self.root / "CLAUDE.md").write_text("моё, писал руками\n", encoding="utf-8")
+
+    def test_планка_кладётся_при_занятом_файле(self):
+        self._занять()
+        код, v, _ = self._прогон()
+        self.assertEqual(код, 1)
+        self.assertIn("CLAUDE.md", v["occupied"])
+        self.assertTrue(v["bar_written"])
+        sys.path.insert(0, str(TOOL.parent))
+        import bar
+        спец, путь, причина = bar.load_bar(self.root)
+        self.assertIsNone(причина, причина)
+        self.assertTrue(спец["gates"])
+        self.assertEqual((self.root / "CLAUDE.md").read_text("utf-8"),
+                         "моё, писал руками\n")
+        self.assertFalse((self.root / "SPEC_TEMPLATE.md").exists())
+
+    def test_своя_планка_остаётся_прежней(self):
+        self._занять()
+        своя = '{"schema": "superstack.bar.v1", "why": "моя", "gates": []}\n'
+        (self.root / ".superstack" / "bar.json").write_text(своя, encoding="utf-8")
+        код, v, _ = self._прогон()
+        self.assertEqual(код, 1)
+        self.assertFalse(v["bar_written"])
+        self.assertEqual((self.root / ".superstack" / "bar.json").read_text("utf-8"),
+                         своя)
+
+    def test_планка_в_claude_тоже_считается_своей(self):
+        self._занять()
+        (self.root / ".claude").mkdir()
+        (self.root / ".claude" / "bar.json").write_text("{}", encoding="utf-8")
+        _, v, _ = self._прогон()
+        self.assertFalse(v["bar_written"])
+        self.assertFalse((self.root / ".superstack" / "bar.json").exists())
+
+    def test_сдача_больше_не_отвечает_планки_нет(self):
+        """Сквозной: настоящая сдача на папке, где scaffold ответил 1."""
+        self._занять()
+        self._прогон()
+        spec = importlib.util.spec_from_file_location(
+            "ss_close_run_s3b", TOOL.parent / "close_run.py")
+        cr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cr)
+        итог = cr.сдать(self.root)
+        коды = [p["code"] for p in итог["reasons"]]
+        self.assertNotIn("bar_missing", коды, коды)
 
 
 class Потолок(Проект):

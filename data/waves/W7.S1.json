@@ -1,0 +1,20 @@
+{
+ "W7.S1": {
+  "mutations": [
+   "measure.helpers-ignored",
+   "measure.role-guessed",
+   "measure.window-ignored",
+   "measure.unread-silent",
+   "measure.model-from-meta-ignored"
+  ],
+  "tests": [
+   "tests/test_measure_helpers.py",
+   "tests/test_measure_run.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/measure_run.py",
+   "plugins/superstack/skills/go/phases/8-отчёт.md",
+   "tests/test_measure_helpers.py"
+  ]
+ }
+}

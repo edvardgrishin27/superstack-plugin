@@ -1,0 +1,116 @@
+{
+ "mutations": [
+  {
+   "id": "bar.partial-run-is-the-whole-bar",
+   "file": "tools/gauntlet.py",
+   "find": "            gates.append({\"gate\": name, \"status\": \"skipped\",\n                          \"detail\": \"одни ворота (--gate): не проверялось\"})\n            continue",
+   "replace": "            continue",
+   "why": "незапущенные ворота снова исчезают из отчёта: `--gate план` печатает «ПЛАНКА ВЗЯТА» с кодом 0 за секунду прогона самого дешёвого из шести ворот — планка проходится словами, ровно тем способом, против которого написана"
+  },
+  {
+   "id": "bar.mutations-not-actually-run",
+   "file": "tools/gauntlet.py",
+   "find": "            elif code == 0:\n                исход = \"survived\"",
+   "replace": "            elif False:\n                исход = \"survived\"",
+   "why": "ворота мутаций объявляют пойманным всё подряд, не глядя на код возврата набора: выжившая мутация перестаёт называться, и единственные ворота, доказывающие, что тесты что-то держат, становятся декорацией"
+  },
+  {
+   "id": "bar.mutation-not-restored",
+   "file": "tools/gauntlet.py",
+   "find": "            target.write_bytes(original)",
+   "replace": "            pass",
+   "why": "мутация остаётся в файле после прогона: она отравляет все следующие ворота и весь дальнейший рабочий день — планка начинает мерить нарочно сломанный код"
+  },
+  {
+   "id": "bar.stale-anchor-silently-skipped",
+   "file": "tools/gauntlet.py",
+   "find": "            broken.append(f\"{m['id']}: якорь не найден в {m['file']}\")",
+   "replace": "            pass",
+   "why": "мутация с устаревшим якорем молча пропускается вместо «не смог проверить»: набор мутаций отваливается по одной, а ворота продолжают отвечать «все пойманы»"
+  },
+  {
+   "id": "bar.plan-missing-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        (present if ok else missing).append(it)",
+   "replace": "        present.append(it)",
+   "why": "ворота плана перестают отличать присутствующий механизм от отсутствующего: любой план объявляется построенным целиком"
+  },
+  {
+   "id": "bar.rules-only-one-package",
+   "file": "tools/gauntlet.py",
+   "find": "    globs = [str(d / \"*.json\") for d in sorted((PLUG / \"plugins\").glob(\"*/rules\"))]",
+   "replace": "    globs = [str(PLUG / \"plugins\" / \"superstack-core\" / \"rules\" / \"*.json\")]",
+   "why": "линт правил снова смотрит один пакет из двух: правила эволюции у brain остаются непроверенными, а ворота печатают «правила целы» — врут тем самым способом, против которого написаны"
+  },
+  {
+   "id": "bar.manifest-wrong-root",
+   "file": "tools/gauntlet.py",
+   "find": "        p = subprocess.run([\"claude\", \"plugin\", \"validate\", \".\"],\n                           cwd=str(PLUG), capture_output=True,",
+   "replace": "        p = subprocess.run([\"claude\", \"plugin\", \"validate\", \".\"],\n                           cwd=str(PLUG.parent.parent), capture_output=True,",
+   "why": "проверка манифеста уходит выше корня репозитория и не находит маркетплейс: ворота падают по причине, к продукту отношения не имеющей"
+  },
+  {
+   "id": "bar.progress-goes-silent",
+   "file": "tools/gauntlet.py",
+   "find": "        print(f\"  мутация {n}/{всего}  {m['id'][:44]:<44}\"",
+   "replace": "        _ = (f\"  мутация {n}/{всего}  {m['id'][:44]:<44}\"",
+   "why": "планка снова печатает всё разом в конце — прогон на 45 минут снаружи неотличим от зависшего, и человек либо ждёт впустую, либо убивает работающий прогон"
+  },
+  {
+   "id": "bar.survivor-waits-until-the-end",
+   "file": "tools/gauntlet.py",
+   "find": "                print(f\"    ВЫЖИЛА: {m['id']} — {m['why'][:100]}\",",
+   "replace": "                _ = (f\"    ВЫЖИЛА: {m['id']} — {m['why'][:100]}\",",
+   "why": "о выжившей мутации становится известно только через сорок минут — всё это время человек принимает решения, считая, что тесты держат"
+  },
+  {
+   "id": "bar.missing-bar-passes",
+   "file": "plugins/superstack/tools/bar.py",
+   "find": "v = {\"status\": \"unknown\", \"gates\": [], \"detail\": отказ,",
+   "replace": "v = {\"status\": \"pass\", \"gates\": [], \"detail\": отказ,",
+   "why": "отсутствие планки засчитано за взятую: проект без планки проходит лучше проекта с ней — ровно тот стимул, который её и убивает"
+  },
+  {
+   "id": "bar.empty-bar-passes",
+   "file": "plugins/superstack/tools/bar.py",
+   "find": "        return {\"status\": \"unknown\", \"gates\": [],",
+   "replace": "        return {\"status\": \"pass\", \"gates\": [],",
+   "why": "ноль ворот выглядит успехом: предъявить нечего и проверено ничего, а вердикт зелёный"
+  },
+  {
+   "id": "bar.unrunnable-passes",
+   "file": "plugins/superstack/tools/bar.py",
+   "find": "        return {**out, \"status\": \"unknown\", \"detail\": нечем}",
+   "replace": "        return {**out, \"status\": \"pass\", \"detail\": нечем}",
+   "why": "ворота, которые нечем запустить, засчитаны взятыми: планка самоопускается там, где сломался прибор, и делает это тихо"
+  },
+  {
+   "id": "bar.grey-not-counted",
+   "file": "plugins/superstack/tools/bar.py",
+   "find": "    if grey:\n",
+   "replace": "    if False:\n",
+   "why": "непроверенные ворота перестали гасить вердикт: «не мерили» снова читается как «хорошо»"
+  },
+  {
+   "id": "bar.red-loses-to-grey",
+   "file": "plugins/superstack/tools/bar.py",
+   "find": "    if red:\n",
+   "replace": "    if False:\n",
+   "why": "красное перестало перебивать серое: упавшие ворота тонут в непроверенных"
+  },
+  {
+   "id": "bar.red-suite-does-not-name-the-tests",
+   "file": "tools/gauntlet.py",
+   "find": "    показаны = names[:_NAMES_SHOWN]",
+   "replace": "    показаны = []",
+   "why": "ворота «набор» снова печатают «упало 1 из 1939» без единого имени: чтобы узнать, ЧТО чинить, набор приходится гонять второй раз — хотя ответ был в выводе первого прогона и выброшен"
+  },
+  {
+   "id": "bar.reconcile-skips-the-plan-that-is-there",
+   "file": "tools/gauntlet.py",
+   "find": "    по_снимку = not p.is_file()",
+   "replace": "    по_снимку = True",
+   "why": "сверка перестаёт читать настоящий план даже там, где он лежит: правка плана после отметки проходит незамеченной, а снимок подтверждает сам себя"
+  }
+ ]
+}

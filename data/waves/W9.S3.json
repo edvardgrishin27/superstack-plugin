@@ -1,0 +1,18 @@
+{
+ "W9.S3": {
+  "mutations": [
+   "w9s3.skills-keep-claude-root",
+   "w9s3.tools-without-host",
+   "w9s3.claude-model-in-helper",
+   "w9s3.hand-edit-unseen",
+   "w9s3.build-over-source"
+  ],
+  "tests": [
+   "tests/test_host_antigravity.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/agy_package.py",
+   "plugins/superstack/hosts/antigravity/INSTALL.md"
+  ]
+ }
+}

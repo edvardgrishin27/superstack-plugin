@@ -1,0 +1,67 @@
+{
+ "mutations": [
+  {
+   "id": "route.retry-not-counted",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    return число + 1, f\"повторы этой задачи: {число}\"",
+   "replace": "    return 1, f\"повторы этой задачи: {число}\"",
+   "why": "повторный заход выглядит первым: провалившаяся задача уходит на второй круг той же моделью той же дорогой и приходит туда же"
+  },
+  {
+   "id": "verify.attempt-record-shape-trusted",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "    return series if isinstance(series, dict) else {}",
+   "replace": "    return series or {}",
+   "why": "старая запись счётчика числом роняет проверку трассировкой, и человек видит ошибку вместо причины"
+  },
+  {
+   "id": "wave.start-no-running",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "        _пуск(\"progress\", \"task\", state, tid, t.get(\"name\") or tid, \"--status\",\n              progress.RUNNING, cwd=root)",
+   "replace": "        _пуск(\"progress\", \"task\", state, tid, t.get(\"name\") or tid, \"--status\",\n              progress.WAITING, cwd=root)",
+   "why": "старт волны не ставит «в работе»: панель показывает «План работ», проверки «гуськом» и «пропал» молчат"
+  },
+  {
+   "id": "wave.start-time-from-state",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "        старт = stall.старт_журнала(j)",
+   "replace": "        старт = t.get(\"started\")",
+   "why": "время старта берётся из записи состояния, а не из журнала строителя: «гуськом» меряется по времени раздачи, а не по настоящему старту"
+  },
+  {
+   "id": "model_route.attempt-ignores-task-ladder",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    for поле in (\"followups\", \"retries\", \"approaches\"):",
+   "replace": "    for поле in ():",
+   "why": "повтор этой задачи не поднимает тир: задача, не поддавшаяся дважды, снова уходит обычной модели"
+  },
+  {
+   "id": "wave.ran-model-assumed",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "        совпала = str(выборы[-1].get(\"tier\") or \"\") in ran.lower()",
+   "replace": "        совпала = True",
+   "why": "исполненная модель считается равной выбранной: дорогой тир «окупается» на заходах, которые шли дешёвой моделью"
+  },
+  {
+   "id": "wave.refusal-writes-state",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "    if отказы:\n        # Ни одной записи",
+   "replace": "    if False:\n        # Ни одной записи",
+   "why": "отказ одной задачи не останавливает старт: вторая остаётся «в работе» без строителя"
+  },
+  {
+   "id": "watchdog.pairs-ignored",
+   "file": "plugins/superstack/tools/watchdog.py",
+   "find": "        f, (пары or {}).get(stall.задача_журнала(f) or \"\", зоны) if пары else зоны)",
+   "replace": "        f, зоны)",
+   "why": "сторож судит по объединению зон: запись в зону соседа по волне не видна"
+  },
+  {
+   "id": "wave.missing-journal-silent",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "        if t is None or j is None:\n            код = RED",
+   "replace": "        if t is None or j is None:\n            continue\n            код = RED",
+   "why": "пропавший исполнитель не называется: задача висит «в работе», и никто не узнаёт, что строитель не вернулся"
+  }
+ ]
+}

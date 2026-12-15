@@ -1,0 +1,17 @@
+{
+ "W6.S3": {
+  "mutations": [
+   "lanes.dir-overlap-ignored",
+   "lanes.pairs-allowed-together",
+   "lanes.undeclared-joins",
+   "lanes.conflict-code-zero"
+  ],
+  "tests": [
+   "tests/test_lanes.py"
+  ],
+  "files": [
+   "tools/lanes.py",
+   "tests/test_lanes.py"
+  ]
+ }
+}

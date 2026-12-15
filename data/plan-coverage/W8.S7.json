@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S7.codex-chain",
+   "layer": "хост",
+   "mechanism": "сквозной прогон ядра в окружении Codex: PLUGIN_ROOT и PLUGIN_DATA вместо подмены каталога состояния, общие поля входа хуков; замер и потолок ждут «не измерено»",
+   "evidence": {
+    "file": "tools/chain_run.py",
+    "contains": "            e.update(PLUGIN_ROOT=str(self.plugin), PLUGIN_DATA=str(self.state),"
+   }
+  }
+ ]
+}

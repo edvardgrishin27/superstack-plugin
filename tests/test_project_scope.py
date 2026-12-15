@@ -393,8 +393,11 @@ class TestTheGateSurvivesASymlinkedPath(unittest.TestCase):
         транскрипт = Path(self.tmp.name) / "т.jsonl"
         транскрипт.write_text('{"role":"user"}\n', encoding="utf-8")
         снимки = self.state / "precompact"
+        # Волна 5: precompact больше не копирует разговор, его след — строка
+        # в журнале `log`. Сбрасываются оба следа.
         for f in снимки.glob("*.jsonl") if снимки.is_dir() else ():
             f.unlink()
+        (снимки / "log").unlink(missing_ok=True)
         # Отметка «когда спрашивали в прошлый раз» делает второй запуск подряд
         # молчаливым: хук не спрашивает про урок, если с прошлого раза ничего
         # не менялось. Без сброса сравнение измеряло бы её, а не гейт — первая
@@ -412,7 +415,8 @@ class TestTheGateSurvivesASymlinkedPath(unittest.TestCase):
             [sys.executable, str(hook)], capture_output=True, text=True, timeout=60,
             env=env, cwd=str(project),
             input='{"session_id":"с1","transcript_path":"%s"}' % транскрипт)
-        оставил = снимки.is_dir() and any(снимки.glob("*.jsonl"))
+        оставил = снимки.is_dir() and (any(снимки.glob("*.jsonl"))
+                                       or (снимки / "log").is_file())
         return (bool(p.stdout.strip()), p.returncode, оставил)
 
     def test_the_gate_opens_through_a_symlink_exactly_as_it_does_directly(self):

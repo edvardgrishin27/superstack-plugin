@@ -1,0 +1,211 @@
+{
+ "mechanisms": [
+  {
+   "id": "L3.spec-before-code",
+   "layer": "L3 проектирование",
+   "mechanism": "вход в стройку через спеку и блокирующий гейт плана",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/3-план.md",
+    "contains": "Код не пишется, пока человек не сказал «да»"
+   }
+  },
+  {
+   "id": "L3.spec-shape",
+   "layer": "L3 проектирование",
+   "mechanism": "структуру спеки проверяет скрипт: агентский markdown гниёт молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/spec_lint.py",
+    "contains": "def has_verifiable_claim"
+   }
+  },
+  {
+   "id": "L3.artifact-graph",
+   "layer": "L3 проектирование",
+   "mechanism": "граф артефактов: циклы, битые ссылки, спека без тестов — с кодом возврата",
+   "evidence": {
+    "file": "plugins/superstack/tools/artifact_graph.py",
+    "contains": "def validate"
+   }
+  },
+  {
+   "id": "L3.manifest",
+   "layer": "L3 проектирование",
+   "mechanism": "требования человека держатся дословно, и цитата обязана находиться в брифе",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "def quote_is_in_brief"
+   }
+  },
+  {
+   "id": "L3.brief-is-the-standard",
+   "layer": "L3 проектирование",
+   "mechanism": "бриф не редактируется — отпечаток сверяется на каждой операции",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "def brief_intact"
+   }
+  },
+  {
+   "id": "L3.init-does-not-erase-a-started-project",
+   "layer": "L3 проектирование",
+   "mechanism": "заведение требований поверх начатого не проходит: непустой файл не перезаписывается, инструмент называет, что в нём лежит, и отдельным кодом отказывается; явное «начать заново» сперва кладёт копию прежнего рядом",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "if занято(path):"
+   }
+  },
+  {
+   "id": "L3.only-human-drops",
+   "layer": "L3 проектирование",
+   "mechanism": "снять требование можно только словами человека, и они сохраняются",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "def drop"
+   }
+  },
+  {
+   "id": "L3.adr-by-tier",
+   "layer": "L3 проектирование",
+   "mechanism": "архитектурные решения обязательны с яруса T2 и только с отвергнутым вариантом",
+   "evidence": {
+    "file": "plugins/superstack/tools/adr.py",
+    "contains": "def check"
+   }
+  },
+  {
+   "id": "L3.adr-staleness",
+   "layer": "L3 проектирование",
+   "mechanism": "решение, чья зона исчезла из кода, протухло и краснеет",
+   "evidence": {
+    "file": "plugins/superstack/tools/adr.py",
+    "contains": "if not (root / z.rstrip(\"/\")).exists():"
+   }
+  },
+  {
+   "id": "L3.premortem",
+   "layer": "L3 проектирование",
+   "mechanism": "семь вопросов к задаче; проход не имеет права ничего вычеркнуть",
+   "evidence": {
+    "file": "plugins/superstack/tools/premortem.py",
+    "contains": "def add"
+   }
+  },
+  {
+   "id": "L3.premortem-floor",
+   "layer": "L3 проектирование",
+   "mechanism": "меньше трёх находок — признак прохода для галочки",
+   "evidence": {
+    "file": "plugins/superstack/tools/premortem.py",
+    "contains": "MIN_FINDINGS"
+   }
+  },
+  {
+   "id": "L3.basis-vs-reason",
+   "layer": "L3 проектирование",
+   "mechanism": "основание требования и причина статуса — разные поля; смена статуса не стирает смысл строки",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "r[\"reason\"] = reason"
+   }
+  },
+  {
+   "id": "L3.layer-guard",
+   "layer": "L3 проектирование",
+   "mechanism": "запрещённый импорт между слоями ловится машиной: когда код пишет модель, границы держат инварианты, а не ревью",
+   "evidence": {
+    "file": "plugins/superstack/tools/layer_guard.py",
+    "contains": "def violations"
+   }
+  },
+  {
+   "id": "L3.boundaries-declared-not-guessed",
+   "layer": "L3 проектирование",
+   "mechanism": "границы объявляет проект, а не угадывает инструмент: неназванная архитектура — «проверять нечего», а не «нарушений нет»",
+   "evidence": {
+    "file": "plugins/superstack/tools/layer_guard.py",
+    "contains": "не объявлены"
+   }
+  },
+  {
+   "id": "L3.scaffold-from-spec",
+   "layer": "L3 проектирование",
+   "mechanism": "конфигурация проекта рождается ИЗ спеки, а не пишется руками: папка приходит настроенной",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "def generate"
+   }
+  },
+  {
+   "id": "L3.scaffold-invents-nothing",
+   "layer": "L3 проектирование",
+   "mechanism": "генератор ничего не выдумывает: нет спеки или в ней нет раздела — отказ, а не правдоподобный текст",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "def _из_спеки"
+   }
+  },
+  {
+   "id": "L3.scaffold-obeys-the-ceiling",
+   "layer": "L3 проектирование",
+   "mechanism": "сгенерированная конституция помещается в тот же потолок, который проверяет правило",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "ПОТОЛОК"
+   }
+  },
+  {
+   "id": "L3.scaffold-never-overwrites",
+   "layer": "L3 проектирование",
+   "mechanism": "чужой файл не перезаписывается молча: работа человека дороже удобства генератора",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "def _занято"
+   }
+  },
+  {
+   "id": "L3.scaffold-appends-its-own-memory-file",
+   "layer": "L3 проектирование",
+   "mechanism": "свой файл памяти генератор дописывает по метке, а не считает занятым: иначе фаза спеки отказывает на каждом прогоне и учит затирать память через --force",
+   "evidence": {
+    "file": "plugins/superstack/tools/scaffold.py",
+    "contains": "def _наш_файл"
+   }
+  },
+  {
+   "id": "L3.idea-before-spec",
+   "layer": "L3 проектирование",
+   "mechanism": "документ идеи отвечает «зачем и кому» до того, как спека ответит «что и как проверить»",
+   "evidence": {
+    "file": "plugins/superstack/tools/idea_lint.py",
+    "contains": "def sections"
+   }
+  },
+  {
+   "id": "L3.pain-needs-a-number",
+   "layer": "L3 проектирование",
+   "mechanism": "боль и мера без числа — ощущение: по ним нельзя понять, стало ли лучше",
+   "evidence": {
+    "file": "plugins/superstack/tools/idea_lint.py",
+    "contains": "нужно_число"
+   }
+  },
+  {
+   "id": "L3.kind-derived-not-asked",
+   "layer": "L3 проектирование",
+   "mechanism": "вид продукта выводится из слов человека и зависимостей, а не спрашивается у того, кто не знает разницы",
+   "evidence": {
+    "file": "plugins/superstack/tools/classify.py",
+    "contains": "def evidence"
+   }
+  },
+  {
+   "id": "L3.weak-signal-is-a-question",
+   "layer": "L3 проектирование",
+   "mechanism": "слабые сигналы дают «не знаю» и честный вопрос: угаданный вид тише пропущенного",
+   "evidence": {
+    "file": "plugins/superstack/tools/classify.py",
+    "contains": "ПОРОГ"
+   }
+  }
+ ]
+}

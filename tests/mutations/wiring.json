@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "wiring.dead-tool-passes",
+   "file": "tools/gauntlet.py",
+   "find": "    if dead:\n        return {\"status\": \"fail\",\n                \"detail\": f\"инструментов не достать ниоткуда:",
+   "replace": "    if False:\n        return {\"status\": \"fail\",\n                \"detail\": f\"инструментов не достать ниоткуда:",
+   "why": "недостижимый инструмент проходит ворота — механизм, который не с чего запустить, неотличим от отсутствующего и хуже его: занимает место в отчёте и в голове, а тесты его не ловят"
+  },
+  {
+   "id": "wiring.path-into-the-void-passes",
+   "file": "tools/gauntlet.py",
+   "find": "    if wrong:\n        return {\"status\": \"fail\",\n                \"detail\": f\"пути в пустоту:",
+   "replace": "    if False:\n        return {\"status\": \"fail\",\n                \"detail\": f\"пути в пустоту:",
+   "why": "скилл, зовущий инструмент соседнего пакета через свой корень, считается подключённым — он падает «нет такого файла», то есть выглядит поломкой окружения, и человек идёт чинить установку"
+  },
+  {
+   "id": "wiring.reachability-not-transitive",
+   "file": "tools/gauntlet.py",
+   "find": "    for _ in range(len(by_name) + 1):",
+   "replace": "    for _ in range(0):",
+   "why": "достижимость перестаёт считаться транзитивно — инструмент, который зовёт другой инструмент, объявляется мёртвым, и ворота начинают требовать фиктивной проводки везде"
+  },
+  {
+   "id": "wiring.stale-entrypoint-silently-allowed",
+   "file": "tools/gauntlet.py",
+   "find": "    if stale:\n        return {\"status\": \"unknown\",",
+   "replace": "    if False:\n        return {\"status\": \"unknown\",",
+   "why": "список точек входа, разошедшийся с деревом, тихо разрешает то, чего нет — и перестаёт быть проверяемым: мёртвый инструмент прикинется намеренно ручным"
+  },
+  {
+   "id": "wiring.import-not-seen-as-a-call",
+   "file": "tools/gauntlet.py",
+   "find": "        return re.search(rf\"^\\s*(?:import|from)\\s+{re.escape(мод)}\\b\",\n                         где, re.M) is not None",
+   "replace": "        return False",
+   "why": "ворота перестают видеть питоновский импорт вызовом — работающий инструмент объявляется мёртвым, и его либо удалят, либо припишут в список ручных «с причиной», которой на самом деле нет"
+  },
+  {
+   "id": "wiring.prose-counts-as-a-call",
+   "file": "tools/gauntlet.py",
+   "find": "            text[f] = executable_text(f)",
+   "replace": "            text[f] = f.read_text(\"utf-8\", errors=\"replace\")",
+   "why": "имя в докстринге и комментарии снова считается вызовом: инструмент, о котором лишь НАПИСАЛИ, числится достижимым. Так lint_rules.py держался на одной строке чужого докстринга и не запускался ниоткуда"
+  },
+  {
+   "id": "wiring.bare-substring-is-a-call",
+   "file": "tools/gauntlet.py",
+   "find": "        if re.search(rf\"(?<![\\w.-]){re.escape(имя)}(?![\\w-])\", где):\n            return True",
+   "replace": "        if имя in где:\n            return True",
+   "why": "вызов ищется вхождением подстроки без границ имени: doctor.py числится достижимым, потому что входит в project_doctor.py, и мёртвый инструмент прикрывается соседним именем"
+  },
+  {
+   "id": "wiring.any-mention-counts-as-a-call",
+   "file": "tools/gauntlet.py",
+   "find": "        мод = имя[:-3]",
+   "replace": "        мод = имя[:-3]\n        return мод in где",
+   "why": "вызовом считается любое упоминание имени — строка справочника и комментарий зеленят ворота, и мёртвый инструмент прикидывается подключённым. Ровно так карта владельцев маскировала derive_phase"
+  }
+ ]
+}

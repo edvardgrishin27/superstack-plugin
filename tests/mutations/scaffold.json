@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "scaffold.invents-missing-section",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "    нет = [р for р in РАЗДЕЛЫ[:2] if р not in разделы]",
+   "replace": "    нет = []",
+   "why": "недостающий раздел спеки перестаёт останавливать генератор — он допишет правдоподобный текст, и человек примет за своё решение то, чего не принимал"
+  },
+  {
+   "id": "scaffold.overwrites-human-work",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "    if занято and not force:\n",
+   "replace": "    if False:\n",
+   "why": "написанное человеком перезаписывается молча: работа человека дешевле удобства генератора"
+  },
+  {
+   "id": "scaffold.ceiling-ignored",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "    if строк > ПОТОЛОК:\n",
+   "replace": "    if False:\n",
+   "why": "генератор кладёт конституцию сверх потолка, который сам же и проверяет, — инструмент спорит сам с собой"
+  },
+  {
+   "id": "scaffold.unsettled-answers-leak",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "            for у in (d.get(\"nodes\") or []) if (у.get(\"answer\") or \"\").strip()]",
+   "replace": "            for у in (d.get(\"nodes\") or [])]",
+   "why": "в конституцию попадают неулаженные узлы интервью — незаданный вопрос выдаётся за принятое решение"
+  },
+  {
+   "id": "scaffold.own-memory-file-read-as-someone-elses",
+   "file": "plugins/superstack/tools/scaffold.py",
+   "find": "    return цель if memory_file.START in текст else None",
+   "replace": "    return None",
+   "why": "метка памяти перестаёт различаться, и свой же CLAUDE.md снова считается чужим: фаза спеки упирается в отказ на КАЖДОМ прогоне, а единственным выходом выглядит --force поверх собственной памяти"
+  }
+ ]
+}

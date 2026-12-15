@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "weight.landing-path-unbounded",
+   "file": "tools/gauntlet.py",
+   "find": "        if путь > ПУТЬ_ПОТОЛОК:\n",
+   "replace": "        if False:\n",
+   "why": "инструкции пути лендинга растут без границы: каждый прогон платит за них, а планка молчит"
+  },
+  {
+   "id": "weight.missing-phase-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        нет = [p for p in ПУТЬ_ЛЕНДИНГА if not (go / p).is_file()]",
+   "replace": "        нет = []",
+   "why": "фаза пути переименована, а вес считается без неё: путь выглядит легче, чем он есть"
+  },
+  {
+   "id": "measure.instruction-reads-ignored",
+   "file": "plugins/superstack/tools/measure_run.py",
+   "find": "                        if b.get(\"name\") == \"Read\" and \"/skills/\" in путь and путь.endswith(\".md\"):",
+   "replace": "                        if False:",
+   "why": "замер не видит, сколько инструкций прочитано за прогон: резать вес фаз не по чему"
+  }
+ ]
+}

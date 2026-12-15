@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "suite.real-profile-leaks-into-the-run",
+   "file": "tests/conftest.py",
+   "find": "    os.environ.pop(ПРОФИЛЬ, None)",
+   "replace": "    pass",
+   "why": "указатель на профиль снова переживает вход в набор: проверки, подменяющие HOME, уводит в НАСТОЯЩИЙ профиль человека, и зелёное становится свойством машины, а не кода"
+  },
+  {
+   "id": "suite.profile-guard-declared-but-not-called",
+   "file": "tests/conftest.py",
+   "find": "    _отвязать_профиль()\n    if os.environ.get(\"SUPERSTACK_MUTATION_RUN\") == \"1\":",
+   "replace": "    if os.environ.get(\"SUPERSTACK_MUTATION_RUN\") == \"1\":",
+   "why": "сторож остался в файле, но со входа в набор снят: код на месте, механизма нет — ровно тот случай, когда «построено» доказывается наличием строки, а не поведением"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "PANEL2": {
+  "mutations": [
+   "panel2.theme-no-fallback",
+   "panel2.light-theme-keeps-white-text",
+   "panel2.theme-flashes",
+   "panel2.line-stands-still",
+   "panel2.turn-on-person-hidden",
+   "panel2.phase-without-pose"
+  ],
+  "tests": [
+   "tests/test_live_panel.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/panel-line.json",
+   "plugins/superstack/data/plain-ru.json",
+   "plugins/superstack/tools/live_panel.py"
+  ]
+ }
+}

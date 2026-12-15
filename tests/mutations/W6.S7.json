@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "changelog.missing-entry-allowed",
+   "file": "tools/release.py",
+   "find": "    if not строки:\n        raise Стоп(1, f\"в журнале изменений нет записи",
+   "replace": "    if False:\n        raise Стоп(1, f\"в журнале изменений нет записи",
+   "why": "версия без записи в журнале выходит: человек обновляется и не знает, что поменялось"
+  },
+  {
+   "id": "changelog.jargon-allowed",
+   "file": "tools/release.py",
+   "find": "        if жаргон:\n",
+   "replace": "        if False:\n",
+   "why": "запись журнала уходит с рабочими словами: человек читает «деплой» и «таск» и не понимает, что изменилось для него"
+  },
+  {
+   "id": "changelog.line-count-unchecked",
+   "file": "tools/release.py",
+   "find": "    if not 3 <= len(строки) <= 5:",
+   "replace": "    if False:",
+   "why": "запись в одну строку или на страницу: первую никто не поймёт, вторую никто не дочитает"
+  },
+  {
+   "id": "whats_new.repeats",
+   "file": "plugins/superstack/tools/whats_new.py",
+   "find": "    if not в or было == в:",
+   "replace": "    if not в:",
+   "why": "«что нового» повторяется на каждом заходе: через три раза его перестают читать"
+  },
+  {
+   "id": "whats_new.fresh-install-talks",
+   "file": "plugins/superstack/tools/whats_new.py",
+   "find": "    return {\"version\": в, \"lines\": запись(в) if было is not None else [], \"from\": было}",
+   "replace": "    return {\"version\": в, \"lines\": запись(в), \"from\": было}",
+   "why": "свежая установка рассказывает «что нового» о том, чего человек ещё не видел"
+  }
+ ]
+}

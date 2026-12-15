@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "launch.goal-without-gate",
+   "file": "plugins/superstack/tools/launch_mode.py",
+   "find": "    if s.get(\"has_bar\") and s.get(\"stop_gate\") is False:",
+   "replace": "    if False:",
+   "why": "/goal предлагается там, где Stop-гейт не подключён — человеку выдаётся надежда под видом автономии"
+  },
+  {
+   "id": "launch.guesses-without-signals",
+   "file": "plugins/superstack/tools/launch_mode.py",
+   "find": "    return {}\n",
+   "replace": "    return {\"mode\": \"plan\", \"why\": \"по умолчанию\"}\n",
+   "why": "пустой проект получает самый популярный ответ вместо «не знаю» — угаданную маршрутизацию выполняют"
+  },
+  {
+   "id": "launch.ceiling-dropped",
+   "file": "plugins/superstack/tools/launch_mode.py",
+   "find": "            \"ceiling\": ст[\"потолок\"],",
+   "replace": "            \"ceiling\": \"\",",
+   "why": "потолок ступени исчезает из вердикта: рекомендация без того, о чём молчат, — реклама"
+  }
+ ]
+}

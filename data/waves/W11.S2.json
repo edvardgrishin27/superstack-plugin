@@ -1,0 +1,24 @@
+{
+ "W11.S2": {
+  "mutations": [
+   "w11s2.done-card-repeats-the-call",
+   "w11s2.open-without-a-link",
+   "w11s2.coverage-said-twice",
+   "w11s2.feed-out-of-order",
+   "w11s2.inferred-under-your-words",
+   "w11s2.total-of-zeros",
+   "w11s2.done-tiles-repeat-title",
+   "w11s2.caveats-as-one-sheet",
+   "w11s2.narrow-controls-own-row",
+   "w11s2.narrow-ribbon-overflows",
+   "w11s2.long-sayline-five-lines"
+  ],
+  "tests": [
+   "tests/test_panel_markup.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

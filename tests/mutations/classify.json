@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "classify.one-hint-is-a-kind",
+   "file": "plugins/superstack/tools/classify.py",
+   "find": "ПОРОГ = 2",
+   "replace": "ПОРОГ = 1",
+   "why": "один намёк объявляется видом продукта: слово «заказ» есть и у сайта с формой заявки, а половину проверок по ложному виду молча не проведут"
+  },
+  {
+   "id": "classify.picks-a-main-kind",
+   "file": "plugins/superstack/tools/classify.py",
+   "find": "    return {\"status\": \"pass\", \"kinds\": виды,",
+   "replace": "    return {\"status\": \"pass\", \"kinds\": виды[:1],",
+   "why": "из двух найденных видов выбирается «главный» — второй набор проверок безопасности пропадает молча"
+  }
+ ]
+}

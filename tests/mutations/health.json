@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "health.dead-hook-invisible",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "                    if not Path(f).expanduser().exists():",
+   "replace": "                    if False:",
+   "why": "хук, указывающий в никуда, перестаёт называться — он падает каждый ход молча, и система выглядит подключённой"
+  },
+  {
+   "id": "health.mcp-runnability-ignored",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "        if ок is False:\n",
+   "replace": "        if False:\n",
+   "why": "MCP без исполнителя объявляется здоровым: сервер не поднимется, а в отчёте он подключён"
+  },
+  {
+   "id": "health.stale-cache-reads-as-collision",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "        if len(места) == len(пачки) and len(set(пачки)) == 1:",
+   "replace": "        if False:",
+   "why": "две версии одной пачки в кэше выдаются за спор двух скиллов — человека отправляют переименовывать вместо уборки кэша"
+  }
+ ]
+}

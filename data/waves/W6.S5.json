@@ -1,0 +1,22 @@
+{
+ "W6.S5": {
+  "mutations": [
+   "changed.selects-everything",
+   "changed.unmapped-test-change-ignored",
+   "changed.registry-file-ignored",
+   "weekly.contradiction-kept",
+   "ci.weekly-uses-map",
+   "ci.push-runs-nothing"
+  ],
+  "tests": [
+   "tests/test_ci_changed.py",
+   "tests/test_ci_shards.py"
+  ],
+  "files": [
+   "tools/gauntlet.py",
+   "tools/ci_minutes.py",
+   ".github/workflows/gates.yml",
+   "tests/test_ci_changed.py"
+  ]
+ }
+}

@@ -397,17 +397,31 @@ def to_md(data: dict) -> str:
     return "\n".join(rows) + "\n"
 
 
+def _слова_человека(path: Path, текст: str) -> bool:
+    """Сказал ли это человек: цитата сверяется с журналом его реплик
+    (`said.py`), а не принимается за слово того, кто её вписал."""
+    корень = path.resolve().parent
+    if корень.name == ".superstack":
+        корень = корень.parent
+    import said
+    return said.has(корень, текст)
+
+
+def _не_его_слова(lock) -> int:
+    lock.__exit__()
+    import said
+    print(f"НЕ УДАЛОСЬ: {said.НЕТ}", file=sys.stderr)
+    return 1
+
+
 def _fail(msg: str) -> int:
     print(f"НЕ УДАЛОСЬ: {msg}", file=sys.stderr)
     return 3
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _flag(argv: list, name: str, default=None):
@@ -465,6 +479,8 @@ def main() -> int:
             elif (b := _flag(rest, "--implied")) is not None:
                 data = add(data, rid, IMPLIED, basis=b)
             elif (a := _flag(rest, "--answer")) is not None:
+                if a.strip() and not _слова_человека(path, a):
+                    return _не_его_слова(lock)
                 data = add(data, rid, ANSWER, quote=a)
             # `--parent` и `--serves` — одно и то же поле. Раньше добавка знала
             # только первый флаг, находка только второй, и ошибка не называла
@@ -525,6 +541,8 @@ def main() -> int:
             said = _flag(rest, "--said")
             if said is None:
                 return _fail("отмена требует --said со словами человека")
+            if said.strip() and not _слова_человека(path, said):
+                return _не_его_слова(lock)
             data = drop(data, rest[0], said)
         elif cmd == "show":
             out = report(data, path)

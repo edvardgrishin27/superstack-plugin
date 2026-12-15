@@ -1,0 +1,20 @@
+{
+ "W10.S1": {
+  "mutations": [
+   "w10s1.deepseek-data-in-claude-home",
+   "w10s1.deepseek-journals-guessed",
+   "w10s1.tier-claimed-on-deepseek",
+   "w10s1.deepseek-gaps-silent",
+   "w10s1.deepseek-words-in-git"
+  ],
+  "tests": [
+   "tests/test_host_deepseek.py"
+  ],
+  "files": [
+   "plugins/superstack/data/hosts/deepseek.json",
+   "plugins/superstack/tools/host.py",
+   "plugins/superstack/tools/model_route.py",
+   "plugins/superstack/tools/platform_check.py"
+  ]
+ }
+}

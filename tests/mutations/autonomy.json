@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "autonomy.level-set-without-proof",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "    if not v[\"ok\"]:",
+   "replace": "    if False:",
+   "why": "ступень поднимается желанием — подтверждения снимаются, проверок не прибавилось, и первый же прогон превращается в «оно само что-то сделало»"
+  },
+  {
+   "id": "autonomy.broken-record-reads-high",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "    if not isinstance(lvl, int) or not 0 <= lvl <= MAX_LEVEL:",
+   "replace": "    if False:",
+   "why": "повреждённая запись читается как заданная ступень — ошибка разбора становится разрешением действовать без человека"
+  },
+  {
+   "id": "autonomy.unmeasured-gate-counts",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "        return json.loads(f.read_text(\"utf-8\")).get(\"exit_code\") in (0, 1)",
+   "replace": "        return \"exit_code\" in json.loads(f.read_text(\"utf-8\"))",
+   "why": "код 2 («проверять нечем») засчитывается за работающий гейт — код начинает писаться без подтверждения там, где проверять нечем в принципе"
+  },
+  {
+   "id": "autonomy.ladder-removed",
+   "file": "plugins/superstack/skills/go/phases/1-понять.md",
+   "find": "### Режим участия",
+   "replace": "### Заметки о согласованиях",
+   "why": "режим участия перестаёт быть выбором человека — одно умолчание на всех дёргает новичка на каждой части либо не спрашивает там, где он хотел посмотреть"
+  },
+  {
+   "id": "autonomy.ladder-can-switch-off-gates",
+   "file": "plugins/superstack/skills/go/phases/1-понять.md",
+   "find": "**слепая приёмка и G4 обязательны всегда**",
+   "replace": "на полном автомате приёмку можно пропустить",
+   "why": "ручка доверия превращается в тумблер «не проверяй» — человек, выбравший меньше вопросов, теряет вместе с ними слепую приёмку и G4, то есть единственную независимую проверку"
+  },
+  {
+   "id": "autonomy.mode-words-not-heard",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "        if any(w in t for w in words):\n            said[\"mode\"] = mode",
+   "replace": "        if False:\n            said[\"mode\"] = mode",
+   "why": "режим, названный словами, перестаёт узнаваться: человек сказал «полный автомат», система молча осталась на своём умолчании — и он узнаёт об этом по первому же вопросу, которого не ждал"
+  },
+  {
+   "id": "autonomy.depth-falls-back-to-default",
+   "file": "plugins/superstack/tools/autonomy.py",
+   "find": "    depth = depth or было[\"depth\"]",
+   "replace": "    depth = DEFAULT_DEPTH",
+   "why": "глубина не записывается: сказанное «строго» и «глубоко» одинаково превращается в умолчание, и система додумывает ровно столько же, сколько без просьбы"
+  }
+ ]
+}

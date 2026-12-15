@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W7.measure-sees-helpers",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "замер читает журналы ведущего и помощников, роль из подписи agentType, модель из подписи или сообщения, окно от run_start, «прочитано N из M», N<M — код 1",
+   "evidence": {
+    "file": "plugins/superstack/tools/measure_run.py",
+    "contains": "def подпись("
+   }
+  }
+ ]
+}

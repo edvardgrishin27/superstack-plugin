@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "w10s1.deepseek-data-in-claude-home",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if хост() == DEEPSEEK:\n        # data/hosts/deepseek.json, sandbox",
+   "replace": "    if False:\n        # data/hosts/deepseek.json, sandbox",
+   "why": "на DeepSeek Harness данные идут в ~/.dsh, куда песочница не пускает: проект не включается, хуки молчат"
+  },
+  {
+   "id": "w10s1.deepseek-journals-guessed",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if хост() in (CODEX, ANTIGRAVITY, DEEPSEEK):",
+   "replace": "    if хост() in (CODEX, ANTIGRAVITY):",
+   "why": "замер на DeepSeek Harness ищет журналы по пути Claude Code и выдает пустоту за расход"
+  },
+  {
+   "id": "w10s1.tier-claimed-on-deepseek",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    if host.хост(окружение) == host.DEEPSEEK:\n",
+   "replace": "    if False:\n",
+   "why": "отчет на DeepSeek Harness говорит, что тир доехал до помощника"
+  },
+  {
+   "id": "w10s1.deepseek-gaps-silent",
+   "file": "plugins/superstack/tools/platform_check.py",
+   "find": "              host.DEEPSEEK: НА_DEEPSEEK_ИНАЧЕ}",
+   "replace": "              }",
+   "why": "на DeepSeek Harness человек не слышит про предварительную версию и сжатие разговора"
+  },
+  {
+   "id": "w10s1.deepseek-words-in-git",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "                (путь / \".gitignore\").write_text(\"*\\n\", \"utf-8\")",
+   "replace": "                pass",
+   "why": "слова человека и реестр с DeepSeek Harness уезжают в снимки проекта и в его git"
+  }
+ ]
+}

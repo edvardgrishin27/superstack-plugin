@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "hook.no-persist-check",
+   "file": "plugins/superstack/hooks/first-run.py",
+   "find": "            if файл.read_text(\"utf-8\").strip() != str(стало):\n                return 0",
+   "replace": "            if False:\n                return 0",
+   "why": "снята пост-проверка записи счётчика: напоминание, которое некому сосчитать, повторяется каждую сессию вечно"
+  },
+  {
+   "id": "hook.garbage-counter-resets",
+   "file": "plugins/superstack/hooks/first-run.py",
+   "find": "    return int(текст) if текст.isdigit() else ПОТОЛОК",
+   "replace": "    return int(текст) if текст.isdigit() else 0",
+   "why": "кривой счётчик обнуляет лимит вместо того, чтобы закрыть предложения: нечитаемое состояние обязано вести к молчанию"
+  },
+  {
+   "id": "hook.no-lock",
+   "file": "plugins/superstack/hooks/first-run.py",
+   "find": "    try:\n        замок.mkdir()\n    except (FileExistsError, OSError):\n        return 0",
+   "replace": "    try:\n        pass\n    except (FileExistsError, OSError):\n        return 0",
+   "why": "снят замок вокруг чтения-изменения-записи: параллельные сессии дают 11-24 предложения вместо трёх"
+  },
+  {
+   "id": "hook.ceiling-removed",
+   "file": "plugins/superstack/hooks/first-run.py",
+   "find": "        if было >= ПОТОЛОК:",
+   "replace": "        if было >= 10_000:",
+   "why": "снят потолок: предложение приходит бесконечно"
+  }
+ ]
+}

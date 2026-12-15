@@ -1,0 +1,121 @@
+{
+ "mechanisms": [
+  {
+   "id": "GAP.970",
+   "layer": "L3 проектирование",
+   "mechanism": "добавка обязана назвать родителя и меру",
+   "evidence": {
+    "file": "plugins/superstack/tools/manifest.py",
+    "contains": "if r[\"kind\"] == ADDITION and not r.get(\"parent\")"
+   }
+  },
+  {
+   "id": "GAP.1036",
+   "layer": "L7 эволюция",
+   "mechanism": "реестр исключений проводки: ручной запуск назван с причиной",
+   "evidence": {
+    "file": "data/entrypoints.json",
+    "contains": "superstack.entrypoints.v1"
+   }
+  },
+  {
+   "id": "GAP.1067",
+   "layer": "L4 исполнение",
+   "mechanism": "сквозной тест конвейера: вход берётся из выхода предыдущего",
+   "evidence": {
+    "file": "tests/test_pipeline.py",
+    "contains": "class Chain(unittest.TestCase)"
+   }
+  },
+  {
+   "id": "GAP.1122",
+   "layer": "планка",
+   "mechanism": "ворота «правила»: каталоги правил линтуются глобом",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def gate_rules"
+   }
+  },
+  {
+   "id": "GAP.1499",
+   "layer": "дистрибуция",
+   "mechanism": "единый подъём версии, откат назад — отказ",
+   "evidence": {
+    "file": "tools/bump.py",
+    "contains": "def newer(a: str, b: str)"
+   }
+  },
+  {
+   "id": "GAP.1565",
+   "layer": "L0 рантайм",
+   "mechanism": "выкладка распространяет удаления",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "def carry(pub: Path)"
+   }
+  },
+  {
+   "id": "GAP.1508",
+   "layer": "интерфейс",
+   "mechanism": "невозможность прочитать словарь объявляется вслух",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "НЕ СМОГ ПРОВЕРИТЬ подпись на жаргон"
+   }
+  },
+  {
+   "id": "GAP.1559",
+   "layer": "L4 исполнение",
+   "mechanism": "два читателя ADR сверяются на одних файлах",
+   "evidence": {
+    "file": "tests/test_adr.py",
+    "contains": "class TestTwoReadersDoNotDrift"
+   }
+  },
+  {
+   "id": "GAP.165",
+   "layer": "L5 гарантии",
+   "mechanism": "хук PreToolUse останавливает запись кода: нет падающего теста — нет правки",
+   "evidence": {
+    "file": "plugins/superstack/tools/base_kit.py",
+    "contains": "base.tdd-gate"
+   }
+  },
+  {
+   "id": "GAP.337",
+   "layer": "интерфейс",
+   "mechanism": "команда «почему» по идентификатору находки",
+   "evidence": {
+    "file": "plugins/superstack/tools/render.py",
+    "contains": "def render_why"
+   }
+  },
+  {
+   "id": "GAP.383",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "подъём детализации одним словом и всегда видимая подсказка про него",
+   "evidence": {
+    "file": "plugins/superstack/tools/render.py",
+    "contains": "Подробный разбор с доказательствами: /more"
+   }
+  },
+  {
+   "id": "GAP.538",
+   "layer": "L2 память",
+   "mechanism": "продвижение личного знания в общее требует подтверждений",
+   "evidence": {
+    "file": "plugins/superstack/tools/learn.py",
+    "contains": "e.get(\"confirmations\", 1) < 2"
+   }
+  },
+  {
+   "id": "GAP.545",
+   "layer": "L7 эволюция",
+   "mechanism": "находка выше порога схожести правит существующую запись, а не плодит вторую",
+   "evidence": {
+    "file": "plugins/superstack/tools/learn.py",
+    "contains": "MERGE_TITLE_THRESHOLD"
+   }
+  }
+ ]
+}

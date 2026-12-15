@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "layers.undeclared-reads-as-clean",
+   "file": "plugins/superstack/tools/layer_guard.py",
+   "find": "        return None, (\"границы слоёв не объявлены: нет \" + СПЕКА +",
+   "replace": "        return [], (\"границы слоёв не объявлены: нет \" + СПЕКА +",
+   "why": "необъявленные границы читаются как «нарушений нет» — проект без архитектуры проходит гейт лучше проекта с ней"
+  },
+  {
+   "id": "layers.relative-import-escapes",
+   "file": "plugins/superstack/tools/layer_guard.py",
+   "find": "    if импорт.startswith(\".\"):\n",
+   "replace": "    if False:\n",
+   "why": "относительный импорт перестаёт считаться: граница, которую обходит `../`, границей не является"
+  },
+  {
+   "id": "layers.violation-without-address",
+   "file": "plugins/superstack/tools/layer_guard.py",
+   "find": "                номер = текст[:m.start()].count(\"\\n\") + 1",
+   "replace": "                номер = 0",
+   "why": "нарушение перестаёт называть строку — находка без адреса это мнение, а не находка"
+  },
+  {
+   "id": "layers.vendor-tree-scanned",
+   "file": "plugins/superstack/tools/layer_guard.py",
+   "find": "        if any(з in \"/\" + отн for з in ПРОПУСК):\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "чужие каталоги считаются архитектурой проекта: node_modules даёт поток ложных нарушений, и гард выключают целиком"
+  }
+ ]
+}

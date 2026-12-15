@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "what.pause-not-first-priority",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "    paused = pause_since()\n    if paused is not None:",
+   "replace": "    paused = pause_since()\n    if False and paused is not None:",
+   "why": "без этой проверки /what показывает обычное состояние проекта, пока система стоит на паузе, и человек продолжает разбираться с тестами вместо того, чтобы узнать про паузу — проверено буквально: тест краснеет (AssertionError: 'verified' != 'paused')"
+  },
+  {
+   "id": "what.reads-only-the-folder-nobody-writes-to",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "    if phase is not None:\n        name = \" \".join(str(phase[\"name\"]).split())",
+   "replace": "    if False and phase is not None:\n        name = \" \".join(str(phase[\"name\"]).split())",
+   "why": "/what снова ищет состояние только в .claude/specs/ — папке, в которую не пишет ни один инструмент системы: после полного прогона /go человек слышит «работа ещё не начата» вместо этапа, на котором остановились"
+  },
+  {
+   "id": "what.phase-not-derived-from-traces",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "    phase = derived_phase(project)\n",
+   "replace": "    phase = None\n",
+   "why": "незаписанный этап перестаёт вычисляться по следам: посреди идущих проверок человек снова слышит, что стройка не начиналась, — и идёт продолжать не оттуда"
+  },
+  {
+   "id": "what.config-dir-built-by-hand-again",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "CLAUDE, CLAUDE_SOURCE = _проба().config_dir()",
+   "replace": "CLAUDE, CLAUDE_SOURCE = HOME / \".claude\", \"домашний каталог\"",
+   "why": "ответ на «где я» заводит второй разбор переменной профиля: два списка оговорок расходятся молча, и первым расходится тот, который никто не правит"
+  },
+  {
+   "id": "what.profile-source-is-guessed",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "итог[\"config_dir_source\"] = CLAUDE_SOURCE",
+   "replace": "итог[\"config_dir_source\"] = \"домашний каталог\"",
+   "why": "ответ называет причину, по которой каталог НЕ выбирался: состояние выглядит проверяемым и указывает не туда"
+  },
+  {
+   "id": "what.brake-follows-the-assigned-profile",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "STATE = HOME / \".claude\" / \"superstack\"",
+   "replace": "STATE = CLAUDE / \"superstack\"",
+   "why": "флаг паузы ищется в назначенном профиле, а кладут его по домашнему адресу: остановленная система получает ответ «работа идёт»"
+  }
+ ]
+}

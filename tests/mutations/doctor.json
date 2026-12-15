@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "doctor.placeholder-counts-as-secret",
+   "file": "plugins/superstack/tools/project_doctor.py",
+   "find": "    return bool(_PLACEHOLDER_WORD.search(value) or _REPEATED.search(value))",
+   "replace": "    return False",
+   "why": "пример из документации снова считается утечкой — осмотр краснеет на README, и его выключают целиком, а вместе с шумом пропадают настоящие находки"
+  },
+  {
+   "id": "doctor.cleanup-read-as-muted-check",
+   "file": "plugins/superstack/tools/project_doctor.py",
+   "find": "    (re.compile(_CHECKY + r\"[^\\n]*\\|\\|\\s*true\", re.I),",
+   "replace": "    (re.compile(r\"\\|\\|\\s*true\", re.I),",
+   "why": "`|| true` в уборке trap снова читается как погашенная проверка — семь ложных провалов на здоровом репозитории, после которых инструменту перестают верить"
+  },
+  {
+   "id": "doctor.fixture-secret-is-a-failure",
+   "file": "plugins/superstack/tools/project_doctor.py",
+   "find": "                    \"level\": WARN if fixture else FAIL,",
+   "replace": "                    \"level\": FAIL,",
+   "why": "секретоподобная фикстура в тестах снова валит осмотр — красное на каждом наборе тестов, где есть хоть одна проверка сканера"
+  },
+  {
+   "id": "doctor.secret-value-printed",
+   "file": "plugins/superstack/tools/project_doctor.py",
+   "find": "                    \"what\": (f\"{why} — похоже на фикстуру, но проверь глазами\"\n                             if fixture else f\"{why} в отслеживаемом файле\"),",
+   "replace": "                    \"what\": f\"{why}: {rx.search(t).group(0)}\",",
+   "why": "отчёт печатает само значение секрета — осмотр размножает то, что нашёл: в вывод, в журнал и в историю чата"
+  },
+  {
+   "id": "doctor.slug-unchecked",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "        if not re.fullmatch(r\"[\\w.-]+/[\\w.-]+\", slug):",
+   "replace": "        if False:",
+   "why": "слаг едет в путь URL без проверки формы: запрос уходит не туда, о чём отчитывается"
+  },
+  {
+   "id": "doctor.footer-removed-from-the-end",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "    out += [\"\", L,\n            \"Ничего не изменено. Доктор только смотрит.\",\n            \"Применить: /superstack apply <id>\", L]",
+   "replace": "    pass",
+   "why": "подвал пропадает из отчёта: человек не узнаёт ни что доктор ничего не менял, ни как применить найденное — а вернуть его на прежнее место между разделами значит снова спрятать за ним находки про безопасность"
+  },
+  {
+   "id": "doctor.pause-hint-diverges-from-the-others",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "  снять: скажи «включи» или позови /stop — сама пауза не пройдёт",
+   "replace": "  снять: tools/pause.sh off",
+   "why": "на одно действие снова два разных совета: один инструмент говорит про путь к .sh, остальные — про фразу, и человек не знает, чему верить"
+  },
+  {
+   "id": "doctor.config-dir-built-by-hand-again",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "CLAUDE, CLAUDE_SOURCE = _collect_module().config_dir()",
+   "replace": "CLAUDE, CLAUDE_SOURCE = HOME / \".claude\", \"домашний каталог\"",
+   "why": "доктор снова собирает каталог настроек литералом: на машине с назначенным профилем весь доклад — разрешения, хуки, скиллы — про СОСЕДНИЙ каталог, и об этом не сказано ни строкой"
+  },
+  {
+   "id": "doctor.global-config-taken-from-home",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "    return _collect().global_config_path()",
+   "replace": "    return HOME / \".claude.json\"",
+   "why": "общий конфиг снова берётся у домашнего профиля: имя каталога в докладе из одного места, MCP-серверы — из другого, и расхождение молчит"
+  },
+  {
+   "id": "doctor.profile-source-is-guessed",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "\"config_dir_source\": CLAUDE_SOURCE,",
+   "replace": "\"config_dir_source\": \"домашний каталог\",",
+   "why": "причина выбора каталога названа неверно: человек не может отличить доклад о своём профиле от доклада о чужом, а неверная причина убедительнее отсутствующей"
+  }
+ ]
+}

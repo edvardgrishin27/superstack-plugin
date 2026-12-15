@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W9.S1.antigravity-host",
+   "layer": "хост",
+   "mechanism": "Antigravity — третий хост: данные в ~/.gemini/superstack, журналов расхода нет, тир помощника «неизвестно», проверка платформы называет различия; все по файлу возможностей с адресом и датой",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "ПРОФИЛИ = {CLAUDE: \".claude\", CODEX: \".codex\", ANTIGRAVITY: \".gemini\", DEEPSEEK: \".dsh\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "why": "Одна закреплённая таблица «роль цвета → имя переменной темы». Строитель зовёт цвета только этими именами, сверка ищет их же. Вторая таблица разошлась бы с первой молча.",
+ "vars": {
+  "фон": "--color-bg",
+  "текст": "--color-text",
+  "приглушённый": "--color-muted",
+  "акцент": "--color-accent",
+  "ошибка": "--color-error",
+  "успех": "--color-success",
+  "предупреждение": "--color-warning",
+  "поверхность": "--color-surface",
+  "рамка": "--color-border",
+  "текст_на_акценте": "--color-on-accent"
+ },
+ "palette": {
+  "source": "Tailwind CSS, документация «Colors» (tailwindcss.com/docs/colors), сверено 2026-12-04",
+  "why": "Класс цвета из готовой палитры библиотеки (bg-red-500) — это цвет, которого человек не утверждал. Семейства и ступени — из документации, не по памяти.",
+  "families": ["red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal",
+               "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink",
+               "rose", "slate", "gray", "zinc", "neutral", "stone", "mauve", "olive",
+               "mist", "taupe"],
+  "shades": ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
+  "utilities": ["bg", "text", "border", "border-x", "border-y", "border-t", "border-r",
+                "border-b", "border-l", "border-s", "border-e", "ring", "ring-offset",
+                "inset-ring", "shadow", "inset-shadow", "fill", "stroke", "from", "via",
+                "to", "outline", "decoration", "divide", "placeholder", "accent", "caret"]
+ }
+}

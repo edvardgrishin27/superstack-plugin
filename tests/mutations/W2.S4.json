@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "report.skips-not-included-section",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "НЕ_ВОШЛО = (\"deferred\", \"dropped\")",
+   "replace": "НЕ_ВОШЛО = ()",
+   "why": "раздел «Что не вошло» не выводится: отложенное и снятое человеком молча пропадает из отчёта"
+  },
+  {
+   "id": "report.ignores-assumption-debt",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "ВИД_РЕШЕНИЙ = \"assumption\"",
+   "replace": "ВИД_РЕШЕНИЙ = \"assumptions\"",
+   "why": "решения, принятые за человека, не попадают в отчёт: раздел «Решил за тебя» пуст"
+  },
+  {
+   "id": "report.merges-debt-kinds",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "ЖДЁТ_ВИДЫ = (\"stub\", \"env\")",
+   "replace": "ЖДЁТ_ВИДЫ = (\"stub\", \"assumption\", \"env\")",
+   "why": "решения за человека склеиваются со списком того, что ждёт его"
+  },
+  {
+   "id": "what.stage-branch-before-closed",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "    закрыто = _закрыто(project, я)",
+   "replace": "    закрыто = None",
+   "why": "ветке этапа возвращён приоритет: после сдачи снова «Остановились на этапе «Отчёт»»"
+  }
+ ]
+}

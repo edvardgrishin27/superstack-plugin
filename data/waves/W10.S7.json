@@ -1,0 +1,13 @@
+{
+ "W10.S7": {
+  "mutations": [
+   "w10s7.claude-not-credited"
+  ],
+  "tests": [
+   "tests/test_sync_public.py"
+  ],
+  "files": [
+   "tools/sync_public.py"
+  ]
+ }
+}

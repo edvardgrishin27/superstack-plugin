@@ -1,0 +1,23 @@
+{
+ "COMMITS1": {
+  "mutations": [
+   "commits1.no-trailers",
+   "commits1.hash-not-checked",
+   "commits1.trailer-not-used",
+   "commits1.other-run-counts",
+   "commits1.panel-keeps-proof",
+   "commits1.report-keeps-proof",
+   "commits1.report-silent-why"
+  ],
+  "tests": [
+   "tests/test_task_commits.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/task_commits.py",
+   "plugins/superstack/tools/task_return.py",
+   "plugins/superstack/tools/panel_facts.py",
+   "plugins/superstack/tools/report.py",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

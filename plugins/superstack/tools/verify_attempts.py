@@ -27,6 +27,10 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+import sys
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 
 # Потолок попыток починки одного и того же провала. Не круглое число ради
@@ -50,7 +54,7 @@ def _state_path() -> Path:
     raw = os.environ.get(STATE_ENV)
     if raw:
         return Path(raw).expanduser()
-    return Path.home() / ".claude" / "superstack" / "verify-attempts.json"
+    return host.данные() / "verify-attempts.json"
 
 
 def _load_attempts(path: Path) -> dict:

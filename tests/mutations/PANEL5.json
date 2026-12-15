@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "panel5.round-not-logged",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    _отметить(d, \"asked\", len(ids))\n",
+   "replace": "",
+   "why": "панель не знает, что система спросила человека: лента молчит, пока он ищет вопрос в чате"
+  },
+  {
+   "id": "panel5.ok-not-logged",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "    if закрыто:\n        _отметить(d, \"answered\", len(закрыто))\n",
+   "replace": "",
+   "why": "«ок» человека не видно в ленте: кажется, что система все еще ждет"
+  },
+  {
+   "id": "panel5.answer-not-logged",
+   "file": "plugins/superstack/tools/interview.py",
+   "find": "        _отметить(d, \"answered\", 1)\n",
+   "replace": "",
+   "why": "ответ на отдельный вопрос пропадает из ленты"
+  },
+  {
+   "id": "panel5.panel-ignores-questions",
+   "file": "plugins/superstack/tools/panel_facts.py",
+   "find": "_события(tasks, снимки_, вопросы(run_dir))",
+   "replace": "_события(tasks, снимки_)",
+   "why": "журнал вопросов пишется, а панель его не читает"
+  }
+ ]
+}

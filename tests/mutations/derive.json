@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "derive.blocking-finding-does-not-hand-over-the-turn",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "        who = HUMAN if f[\"блокирующая находка\"] else SYSTEM\n        return _say(\"Проверяем\", who, f,",
+   "replace": "        who = SYSTEM\n        return _say(\"Проверяем\", who, f,",
+   "why": "панель говорит «работаю я», когда работа упёрлась в находку и ждёт решения человека: обе стороны молчат и каждый ждёт другого — это и есть половина потерянного времени прогона"
+  },
+  {
+   "id": "derive.closed-findings-still-hold-the-turn",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "        if any(x.get(\"blocking\") and not x.get(\"closed\")",
+   "replace": "        if any(x.get(\"blocking\")",
+   "why": "починенная находка продолжает держать ход на человеке: панель говорит «сейчас нужен ты», когда от него ничего не нужно, и после пары таких ложных тревог её перестают читать целиком"
+  }
+ ]
+}

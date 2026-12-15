@@ -27,6 +27,9 @@
     {"webhook": "https://...", "quiet": false}
 
   python3 notify.py <корень> --text «итог» [--json]
+  python3 notify.py <корень> --from-result     конец прогона: текст берётся из
+                                               итога сдачи (tools/close_run.py);
+                                               итога нет — отправлять нечего
   python3 notify.py <корень> --check          проверить, куда пойдёт
   python3 notify.py <корень> --set <ссылка>   записать канал самому — такой
                                                файл человеку не собрать руками
@@ -52,6 +55,7 @@ from pathlib import Path
 # выключенный язык — это русский текст английскому человеку без единого слова
 # о том, что так вышло.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import derive_phase  # noqa: E402
 import lang as языки  # noqa: E402
 
 СПЕКА = ".superstack/notify.json"
@@ -161,6 +165,22 @@ def send(root: Path, текст: str, отправитель=_post) -> dict:
                       (f", вырезано секретов: {вырезано}" if вырезано else "")}
 
 
+def текст_итога(root: Path) -> tuple:
+    """(текст, отказ) для конца прогона — из итога сдачи, а не со слов.
+
+    Слово «готово» в мессенджер уходит только тем, что решила сдача: две
+    строки уведомления она пишет в свой итог сама. Итога нет или он устарел —
+    отправлять нечего, и это говорится, а не заменяется своим текстом.
+    """
+    итог = derive_phase.итог_в_силе(root / ".superstack")
+    if итог is None:
+        return None, языки.t("notify_no_result", языки.read(root))
+    текст = "\n".join(итог.get("notice") or [])
+    if not текст.strip():
+        return None, языки.t("notify_no_result", языки.read(root))
+    return текст, ""
+
+
 def _set_channel(root: Path, сырое: str, выключить: bool) -> dict:
     """Записать решение человека о канале — файлом, который он не составит сам.
 
@@ -183,12 +203,9 @@ def _set_channel(root: Path, сырое: str, выключить: bool) -> dict:
     return {"status": "pass", "detail": деталь}
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:
@@ -205,8 +222,8 @@ def main() -> int:
         elif not a.startswith("--"):
             plain.append(a)
     if len(plain) != 1:
-        print("вызов: notify.py <корень> --text «итог» | --check | "
-              "--set <ссылка> | --off", file=sys.stderr)
+        print("вызов: notify.py <корень> --text «итог» | --from-result | "
+              "--check | --set <ссылка> | --off", file=sys.stderr)
         return 3
     root = Path(plain[0]).resolve()
     if not root.is_dir():
@@ -233,6 +250,12 @@ def main() -> int:
         v = ({"status": "pass", "detail": "канал объявлен: "
               + ("выключен намеренно" if спека.get("quiet") else "ссылка на https")}
              if спека else {"status": "unknown", "detail": отказ})
+    elif "--from-result" in argv:
+        текст, отказ = текст_итога(root)
+        if текст is None:
+            print(f"НЕ ОТПРАВЛЕНО: {отказ}", file=sys.stderr)
+            return 2
+        v = send(root, текст)
     else:
         i = argv.index("--text") if "--text" in argv else -1
         текст = argv[i + 1] if i >= 0 and i + 1 < len(argv) else ""

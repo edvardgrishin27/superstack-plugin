@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "mcp.extra-owner-silent",
+   "file": "plugins/superstack/tools/mcp_routing.py",
+   "find": "        for р in лишние:",
+   "replace": "        for р in []:",
+   "why": "лишний владелец тяжёлого MCP не называется: роль платит контекстом каждый ход за то, чем не пользуется"
+  },
+  {
+   "id": "mcp.missing-oracle-silent",
+   "file": "plugins/superstack/tools/mcp_routing.py",
+   "find": "        if нужна in раздача and нужна not in владеют:",
+   "replace": "        if False:",
+   "why": "оракул без браузера считается нормой — экономия убирает единственный способ посмотреть на результат, и это тихо"
+  }
+ ]
+}

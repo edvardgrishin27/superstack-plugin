@@ -1,0 +1,22 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S3.hooks-on-codex",
+   "layer": "хост",
+   "mechanism": "те же хуки на Codex: одно объявление hooks.json, состояние и пауза через прослойку, ход держится JSON decision block",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "        return host.данные()"
+   }
+  },
+  {
+   "id": "W8.S3.stop-guard-capability",
+   "layer": "хост",
+   "mechanism": "сторож хода назван только там, где файл возможностей хоста его подтвердил",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def сторож_хода() -> bool:"
+   }
+  }
+ ]
+}

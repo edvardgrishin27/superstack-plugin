@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "theme.skips-functional-colors",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "            for шаблон in (design_pull._HEX, design_pull._ФУНК):",
+   "replace": "            for шаблон in (design_pull._HEX,):",
+   "why": "сверка не видит rgb() и oklch(): цвет мимо дизайна, записанный функцией, проходит"
+  },
+  {
+   "id": "theme.skips-vue-svelte",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "РАСШИРЕНИЯ = (\".css\", \".html\", \".jsx\", \".tsx\", \".vue\", \".svelte\", \".astro\")",
+   "replace": "РАСШИРЕНИЯ = (\".css\", \".html\", \".jsx\", \".tsx\", \".astro\")",
+   "why": "сверка не читает .vue и .svelte: в таких проектах цвет мимо дизайна не видит никто"
+  },
+  {
+   "id": "theme.build-drops-role",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "    for роль in роли:\n        строки.append(f\"  {имена[роль]}",
+   "replace": "    for роль in роли[1:]:\n        строки.append(f\"  {имена[роль]}",
+   "why": "тема собирается без одной роли: строитель не находит переменную фона и пишет цвет числом"
+  },
+  {
+   "id": "theme.recolor-without-rebuild",
+   "file": "plugins/superstack/skills/change/SKILL.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/theme.py\" . --build\n",
+   "replace": "",
+   "why": "после перекраски тема не пересобирается: доски новые, а продукт и сверка живут старым цветом"
+  },
+  {
+   "id": "theme.hardcoded-passes",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "                    вид = \"hardcoded\" if design_pull.нормальный(m.group(0)) in свои else \"foreign\"",
+   "replace": "                    if design_pull.нормальный(m.group(0)) in свои:\n                        continue\n                    вид = \"foreign\"",
+   "why": "цвет дизайна, вписанный числом, проходит: после перекраски он останется старым, и сверка этого не увидит"
+  },
+  {
+   "id": "theme.palette-unchecked",
+   "file": "plugins/superstack/tools/theme.py",
+   "find": "            for m in палитра.finditer(строка):",
+   "replace": "            for m in []:",
+   "why": "классы готовой палитры библиотеки не сверяются: bg-red-500 красит продукт мимо дизайна"
+  },
+  {
+   "id": "handoff.theme-section-missing",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if дизайн and тема is not None and тема.is_file():",
+   "replace": "    if False:",
+   "why": "строитель не узнаёт про собранную тему и набирает цвета числами"
+  }
+ ]
+}

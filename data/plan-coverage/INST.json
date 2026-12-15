@@ -1,0 +1,121 @@
+{
+ "mechanisms": [
+  {
+   "id": "INST.backup-first",
+   "layer": "установщик",
+   "mechanism": "бэкап до первого изменения, путь печатается ДО правок",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def make_backup"
+   }
+  },
+  {
+   "id": "INST.quarantine",
+   "layer": "установщик",
+   "mechanism": "удаление запрещено: карантин и возврат одной командой",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "QUARANTINE"
+   }
+  },
+  {
+   "id": "INST.secret-not-in-backup",
+   "layer": "установщик",
+   "mechanism": "секрет не копируется в бэкап: иначе починка удваивает утечку",
+   "evidence": {
+    "file": "plugins/superstack/tools/settings_copy.py",
+    "contains": "def redact"
+   }
+  },
+  {
+   "id": "INST.prove-planted-failure",
+   "layer": "установщик",
+   "mechanism": "система САМА подкладывает падающий тест: зелёное, нарисованное себе, не считается",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove.py",
+    "contains": "planted_failure"
+   }
+  },
+  {
+   "id": "INST.prove-negative-controls",
+   "layer": "установщик",
+   "mechanism": "три негативных контроля: секрет→блок, самоодобрение→блок, красные тесты→блок",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove.py",
+    "contains": "negative_control"
+   }
+  },
+  {
+   "id": "INST.state-machine",
+   "layer": "установщик",
+   "mechanism": "install_state выставляется только скриптами-ассертами, никогда моделью",
+   "evidence": {
+    "file": "plugins/superstack/tools/state.py",
+    "contains": "proven-local"
+   }
+  },
+  {
+   "id": "INST.base-kit",
+   "layer": "установщик",
+   "mechanism": "базовый набор ПРИМЕНЯЕТСЯ, а не только перечисляется: диагностика без применения оставляет человека там же, где нашла",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def act_base_item"
+   }
+  },
+  {
+   "id": "INST.conditional-additions",
+   "layer": "установщик",
+   "mechanism": "добавки сверх базы заданы данными: условие → что ставится, и условие считается по фактам машины",
+   "evidence": {
+    "file": "plugins/superstack/data/conditional-kit.json",
+    "contains": "superstack.conditional-kit.v1"
+   }
+  },
+  {
+   "id": "INST.unevaluable-condition-is-named",
+   "layer": "установщик",
+   "mechanism": "невычислимое условие объявляется пропущенным с причиной: молча пропущенная добавка неотличима от невыполнимой",
+   "evidence": {
+    "file": "plugins/superstack/tools/conditional_kit.py",
+    "contains": "условие не вычислено"
+   }
+  },
+  {
+   "id": "INST.same-grammar-as-rules",
+   "layer": "установщик",
+   "mechanism": "условия добавок считает тот же движок, что и правила: своя копия грамматики разошлась бы молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/conditional_kit.py",
+    "contains": "def _движок"
+   }
+  },
+  {
+   "id": "INST.external-confirmation",
+   "layer": "установщик",
+   "mechanism": "итог сверяется у внешней стороны: единственный шаг, который система не может себе нарисовать",
+   "evidence": {
+    "file": "plugins/superstack/tools/external_check.py",
+    "contains": "def verdict"
+   }
+  },
+  {
+   "id": "INST.literal-conditions",
+   "layer": "установщик",
+   "mechanism": "условия буквальные — открыт и добавленных строк больше нуля: «похоже, что создан» ответом не является",
+   "evidence": {
+    "file": "plugins/superstack/tools/external_check.py",
+    "contains": "состояние != \"open\""
+   }
+  },
+  {
+   "id": "INST.silence-is-not-consent",
+   "layer": "установщик",
+   "mechanism": "молчание внешней стороны не толкуется в свою пользу: нет ответа — «сверить не удалось»",
+   "evidence": {
+    "file": "plugins/superstack/tools/external_check.py",
+    "contains": "if ответ is None"
+   }
+  }
+ ]
+}

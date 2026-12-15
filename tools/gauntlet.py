@@ -41,6 +41,10 @@
   python3 gauntlet.py --gate мутации --shard 3/16 --progress доля.json
                                    -> своя доля поломок, отчёт пишется по ходу
   python3 gauntlet.py --merge <каталог с долями>  -> вердикт по набору целиком
+  python3 gauntlet.py --gate мутации --changed <база>  -> только поломки, которых
+                                   касается правка с базы (их файл, тест карты, запись)
+  python3 gauntlet.py --gate мутации --no-map  -> весь набор на каждую поломку,
+                                   без карты «поломка → тесты» (data/mutation-map.json)
   python3 gauntlet.py --ci <файл отчёта>          -> вердикт сборки по списку
                                                      обязательных ворот
 
@@ -52,7 +56,9 @@
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -79,10 +85,58 @@ from log import event as _log_event  # noqa: E402
 # этим хуже отсутствующей — так уже случилось с вычиткой подписи этапа.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plan_stamp  # noqa: E402
+import registry  # noqa: E402
 
 PLUG = Path(__file__).resolve().parent.parent
-SUITE_TIMEOUT = 900
+SUITE_TIMEOUT = 1800
 MUTATION_TIMEOUT = 600
+
+#: Сколько процессов pytest на прогон ВСЕГО набора (`SUPERSTACK_PYTEST_WORKERS`,
+#: число или `auto`). Пусто — один процесс, как прежде.
+#:
+#: Набор последовательно идёт около 25 минут, а быстрая планка гоняет его трижды
+#: (набор и два прогона герметичности): выпуск ждал больше часа одного процессора
+#: на машине с пятнадцатью. Параллельный прогон включается только явно и только
+#: когда pytest-xdist установлен: без него флаг `-n` уронил бы набор ошибкой
+#: вызова, и ворота прочли бы её как красный набор.
+WORKERS_ENV = "SUPERSTACK_PYTEST_WORKERS"
+
+#: Отпечаток дерева, на котором ВЫЗЫВАЮЩИЙ только что прогнал весь набор
+#: зелёным (`SUPERSTACK_BASELINE_GREEN`). Совпал с отпечатком меряемого дерева —
+#: базовый прогон перед поломками не повторяется: каждая копия-доля гоняла его
+#: заново, и восемь копий давали восемь полных наборов до первой поломки.
+BASELINE_ENV = "SUPERSTACK_BASELINE_GREEN"
+
+
+def _xdist_есть() -> bool:
+    try:
+        import importlib.util as _u
+        return _u.find_spec("xdist") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def pytest_всего(*args: str) -> list:
+    """Команда прогона всего набора: с `-n`, когда параллельность заказана и есть.
+
+    С `-n` флаг `-x` снимается: xdist гасит воркеры после первого падения не
+    сразу, и такой прогон зависал (14.12.2026). Без `-x` набор доходит до
+    конца — дольше на красном, но ответ тот же."""
+    n = os.environ.get(WORKERS_ENV, "").strip()
+    cmd = [sys.executable, "-m", "pytest"]
+    if n and (n == "auto" or n.isdigit()) and _xdist_есть():
+        return cmd + ["-n", n] + [a for a in args if a != "-x"]
+    return cmd + list(args)
+
+
+def _без_заказов(env) -> dict:
+    """Окружение для дочерних прогонов без заказов параллельности и базы.
+
+    Заказ адресован ЭТОЙ планке. Протекая в набор, он доходил до тестов,
+    которые сами запускают планку во временных деревьях, и те гоняли
+    `pytest -n 10 -x` внутри прогона поломки — последняя копия проверки
+    выпуска висела часами (14.12.2026)."""
+    return {k: v for k, v in env.items() if k not in (WORKERS_ENV, BASELINE_ENV)}
 
 #: Коды, которыми `_sh` отвечает «прогон НЕ СОСТОЯЛСЯ»: 124 — не уложился
 #: в таймаут, 127 — процесс не запустился вовсе. Ворота «набор» различали
@@ -99,6 +153,9 @@ MUTATION_TIMEOUT = 600
 #: «проверил всё» — пятнадцать минут против часа. Выборка ОБЯЗАНА помечать себя
 #: в отчёте, иначе три пойманные мутации читаются как взятая планка.
 ONLY_MUTATIONS: set = set()
+#: База сравнения для `--changed`: гонять только поломки, чьи файлы, тесты
+#: карты или записи реестра изменились относительно неё (push в CI).
+CHANGED_BASE: "str | None" = None
 
 #: Доля набора поломок (`--shard i/n`). None — весь набор.
 #:
@@ -146,6 +203,91 @@ def shard_of(muts: list, index: int, of: int) -> list:
     """
     порядок = sorted(muts, key=lambda m: m["id"])
     return [m for k, m in enumerate(порядок) if k % of == index - 1]
+
+
+#: Вердикт полной планки. Лежит в `.gauntlet/` (каталог в .gitignore и в список
+#: переноса выкладки не входит): это свидетельство о ЭТОМ дереве на ЭТОЙ
+#: машине, а не часть продукта.
+ВЕРДИКТ = PLUG / ".gauntlet" / "verdict.json"
+СХЕМА_ВЕРДИКТА = "superstack.verdict.v1"
+
+#: Отпечаток дерева, на котором идёт прогон поломок. Снимается один раз на
+#: ворота: хеш всего переносимого дерева на каждой поломке — минуты впустую.
+#: Каждая доля кладёт его в свой промежуточный отчёт, и сведение по нему
+#: проверяет, что доли мерили одно дерево.
+_ДЕРЕВО: "str | None" = None
+
+
+def _выкладка():
+    """Модуль выкладки: он хранит список того, что уезжает, и отпечаток по нему.
+
+    Отпечаток обязан описывать ровно те файлы, что переносит выкладка, поэтому
+    считает его она, а здесь он только зовётся: второй счёт разошёлся бы с
+    первым при первой же правке списка переноса.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "ss_sync_public_for_gauntlet",
+        Path(__file__).resolve().parent / "sync_public.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def tree_fingerprint(root: Path = None) -> str:
+    return _выкладка().отпечаток_дерева(root or PLUG)
+
+
+def build_verdict(ворота: list, мутации: dict, отпечаток: str,
+                  источник: str) -> dict:
+    """Вердикт: чьё дерево, когда, какие ворота и сколько поломок поймано."""
+    return {"schema": СХЕМА_ВЕРДИКТА,
+            "tree": отпечаток,
+            "at": datetime.datetime.now(datetime.timezone.utc)
+            .isoformat(timespec="seconds"),
+            "source": источник,
+            "gates": [{"gate": g["gate"], "status": g["status"]}
+                      for g in ворота],
+            "mutations": {k: мутации.get(k)
+                          for k in ("registered", "executed", "caught")}}
+
+
+def _записать_вердикт(в: dict, путь: Path = None) -> Path:
+    путь = Path(путь) if путь else ВЕРДИКТ
+    путь.parent.mkdir(parents=True, exist_ok=True)
+    tmp = путь.with_name(путь.name + ".tmp")
+    tmp.write_text(json.dumps(в, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(путь)
+    return путь
+
+
+def issue_verdict(v: dict, отпечаток_до: "str | None", путь: Path = None) -> dict:
+    """Записать вердикт полной планки, если она ДЕЙСТВИТЕЛЬНО взята.
+
+    Не пишется: когда планка не взята, когда прогон был не полным, когда дерево
+    изменилось за время прогона. Последнее — отдельный случай: пока шли часы
+    мутаций, файл могли поправить, и отпечаток «до» описывал бы уже другое
+    дерево.
+    """
+    names = [g["gate"] for g in v["gates"]]
+    if not v.get("done") or names != [n for n, _ in GATES]:
+        return {"written": False, "why": "планка не взята целиком"}
+    if отпечаток_до is None:
+        return {"written": False, "why": "отпечаток дерева не снят"}
+    try:
+        после = tree_fingerprint()
+    except OSError as e:
+        return {"written": False, "why": f"отпечаток дерева не снят: {e}"}
+    if после != отпечаток_до:
+        return {"written": False,
+                "why": "дерево изменилось за время прогона — вердикт не про него"}
+    м = next(g for g in v["gates"] if g["gate"] == "мутации")
+    числа = {"registered": м.get("registry_total"),
+             "executed": м.get("executed"), "caught": м.get("caught")}
+    if not all(isinstance(x, int) for x in числа.values()):
+        return {"written": False, "why": "ворота мутаций не назвали числа"}
+    путь = _записать_вердикт(
+        build_verdict(v["gates"], числа, отпечаток_до, "full"), путь)
+    return {"written": True, "path": str(путь)}
 
 
 def _write_progress(состояние: dict) -> None:
@@ -411,7 +553,7 @@ def _sh(cmd: list, timeout: int, env: dict = None, cwd: Path = None) -> tuple:
                            text=True, timeout=timeout,
                            # Не писать .pyc вовсе: то, чего нет, не может
                            # устареть и подменить измеряемый код.
-                           env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
+                           env={**_без_заказов(os.environ), "SUPERSTACK_IGNORE_PAUSE": "1",
                                 "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1",
                                 **(env or {})})
         return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -444,10 +586,155 @@ def _failed_names(out: str) -> list:
     return names
 
 
+# ------------------------------------------------------------------------
+# Карта «поломка → тесты» (волна 6, шаг 2)
+# ------------------------------------------------------------------------
+#: Где лежит карта. Пишет её только планка: полный прогон записывает, какой
+#: тест поймал каждую поломку; шаги её руками не правят.
+КАРТА_ПОЛОМОК = Path("data") / "mutation-map.json"
+#: Гонять ли поломки по карте. `--no-map` (или SUPERSTACK_NO_MAP=1) — весь
+#: набор на каждую: так идёт недельная честная перепроверка.
+ПО_КАРТЕ = os.environ.get("SUPERSTACK_NO_MAP") != "1"
+_УПАВШИЙ = re.compile(r"^(?:FAILED|ERROR|SUBFAILED(?:\([^)]*\))?) (tests/\S+)", re.MULTILINE)
+
+
+def якорь_поломки(m: dict) -> str:
+    """Отпечаток самой поломки: сменился файл, якорь или замена — запись
+    карты о ней устарела, она говорит о другой поломке."""
+    return hashlib.sha256(json.dumps([m.get("file"), m.get("find"), m.get("replace")],
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def поймавшие(out: str) -> list:
+    """Тесты, упавшие в выводе прогона, — кандидаты в карту."""
+    имена = []
+    for x in _УПАВШИЙ.finditer(out):
+        if x.group(1) not in имена:
+            имена.append(x.group(1))
+    return имена
+
+
+def _тест_есть(корень: Path, nodeid: str) -> bool:
+    файл, _, хвост = nodeid.partition("::")
+    f = корень / файл
+    if not f.is_file():
+        return False
+    имя = re.sub(r"\[.*$", "", хвост.split("::")[-1]) if хвост else ""
+    try:
+        return not имя or f"def {имя}(" in f.read_text("utf-8")
+    except OSError:
+        return False
+
+
+_НЕ_НАЙДЕН = re.compile(r"^ERROR: not found: (\S+?)\s*$", re.MULTILINE)
+
+
+def _не_найдены(out: str, корень: Path) -> set:
+    """Идентификаторы тестов, которых pytest не нашёл (`ERROR: not found:`),
+    относительно корня дерева — в том виде, в каком их пишет карта."""
+    вышло = set()
+    for m in _НЕ_НАЙДЕН.finditer(out):
+        путь, _, хвост = m.group(1).partition("::")
+        try:
+            путь = Path(путь).resolve().relative_to(Path(корень).resolve()).as_posix()
+        except ValueError:
+            pass
+        вышло.add(f"{путь}::{хвост}" if хвост else путь)
+    return вышло
+
+
+def карта_поломок(корень: Path) -> dict:
+    try:
+        d = json.loads((корень / КАРТА_ПОЛОМОК).read_text("utf-8"))
+        return d.get("mutations") if isinstance(d.get("mutations"), dict) else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def свежие_записи(карта: dict, muts: list, корень: Path) -> dict:
+    """id → тесты, где запись карты ещё говорит о ТОЙ ЖЕ поломке и тесты на
+    месте. Остальные поломки гоняют весь набор."""
+    out = {}
+    for m in muts:
+        z = карта.get(m["id"]) or {}
+        тесты = z.get("tests") or []
+        if (z.get("anchor") == якорь_поломки(m) and тесты
+                and all(_тест_есть(корень, t) for t in тесты)):
+            out[m["id"]] = тесты
+    return out
+
+
+def записать_карту(корень: Path, записи: dict) -> None:
+    """Слить новые записи в карту. Запись поломки, которой больше нет в
+    реестре, удаляется: карта не держит знания о том, чего нет."""
+    if not записи:
+        return
+    f = корень / КАРТА_ПОЛОМОК
+    было = карта_поломок(корень)
+    try:
+        есть = {m["id"] for m in registry.прочитать(корень, "мутации")["mutations"]}
+    except registry.Сбой:
+        есть = set(было) | set(записи)
+    карта = {k: v for k, v in {**было, **записи}.items() if k in есть}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f".{f.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"schema": "superstack.mutation-map.v1",
+                               "mutations": dict(sorted(карта.items()))},
+                              ensure_ascii=False, indent=1) + "\n", "utf-8")
+    os.replace(tmp, f)
+
+
+def снять_с_карты(корень: Path, ids: list) -> None:
+    """Записи, которые полный набор опроверг, уходят из карты: следующий
+    прогон по ним идёт целиком и пишет запись заново."""
+    карта = карта_поломок(корень)
+    if not any(i in карта for i in ids):
+        return
+    f = корень / КАРТА_ПОЛОМОК
+    tmp = f.with_name(f".{f.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"schema": "superstack.mutation-map.v1", "mutations": {
+        k: v for k, v in sorted(карта.items()) if k not in ids}},
+        ensure_ascii=False, indent=1) + "\n", "utf-8")
+    os.replace(tmp, f)
+
+
+def изменённые_файлы(корень: Path, база: str) -> "set | None":
+    """Файлы, изменённые с базы. None — git не ответил: выбирать не по чему."""
+    try:
+        r = subprocess.run(["git", "-C", str(корень), "diff", "--name-only", f"{база}...HEAD"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {x for x in r.stdout.splitlines() if x} if r.returncode == 0 else None
+
+
+def по_изменениям(muts: list, файлы: set, карта: dict, корень: Path) -> list:
+    """Поломки, которых касается правка: их файл, тест из карты или файл
+    реестра, где они записаны. Поломка без записи в карте и с изменённым
+    тестом гоняется тоже: какой тест её держит, неизвестно."""
+    try:
+        где = {}
+        d = registry.место(корень, "мутации")
+        if d.is_dir():
+            for f in sorted(d.glob("*.json")):
+                for z in json.loads(f.read_text("utf-8")).get("mutations") or []:
+                    где[z["id"]] = f.relative_to(корень).as_posix()
+    except (OSError, ValueError, AttributeError):
+        где = {}
+    тесты_изменены = any(f.startswith("tests/") for f in файлы)
+    out = []
+    for m in muts:
+        тесты = (карта.get(m["id"]) or {}).get("tests") or []
+        файлы_тестов = {t.split("::")[0] for t in тесты}
+        if (m["file"] in файлы or где.get(m["id"]) in файлы or файлы_тестов & файлы
+                or (not тесты and тесты_изменены)):
+            out.append(m)
+    return out
+
+
 def _suite(env: dict = None) -> tuple:
     """(код, сколько прошло, сколько упало, хвост вывода, имена упавших)."""
-    code, out = _sh([sys.executable, "-m", "pytest", "tests/", "-q"],
-                    SUITE_TIMEOUT, env)
+    code, out = _sh(pytest_всего("tests/", "-q"), SUITE_TIMEOUT, env)
     passed = int(_COUNT.search(out).group(1)) if _COUNT.search(out) else 0
     failed = int(_FAILED.search(out).group(1)) if _FAILED.search(out) else 0
     return code, passed, failed, out[-1500:], _failed_names(out)
@@ -560,13 +847,15 @@ def gate_mutations() -> dict:
     форму. Выжившая мутация означает: механизм можно удалить, и никто не
     заметит. Прошлая проверка дала 7 выживших из 10.
     """
-    src = PLUG / "tests" / "mutations.json"
-    if not src.is_file():
+    src = registry.место(PLUG, "мутации")
+    if not src.exists():
         return {"status": "unknown", "detail": f"нет набора мутаций: {src}"}
     try:
-        muts = json.loads(src.read_text("utf-8"))["mutations"]
-    except (ValueError, KeyError) as e:
-        return {"status": "unknown", "detail": f"набор мутаций не разобран: {e}"}
+        muts = registry.прочитать(PLUG, "мутации")["mutations"]
+    except registry.Сбой as e:
+        # Реестр прочитан не целиком или противоречит себе: вердикт по нему
+        # был бы вердиктом по части поломок, выданным за весь.
+        return {"status": "fail", "detail": f"реестр поломок: {e}"}
 
     total = len(muts)
     доля = None
@@ -584,6 +873,17 @@ def gate_mutations() -> dict:
                     "detail": "нет таких мутаций: " + ", ".join(unknown)}
         picked = [m for m in muts if m["id"] in ONLY_MUTATIONS]
         muts = picked
+    if CHANGED_BASE:
+        файлы = изменённые_файлы(PLUG, CHANGED_BASE)
+        if файлы is None:
+            return {"status": "unknown",
+                    "detail": f"изменения с {CHANGED_BASE} не прочитаны: git не ответил"}
+        picked = по_изменениям(muts, файлы, карта_поломок(PLUG), PLUG)
+        muts = picked
+        if not picked:
+            return {"status": "partial", "subset": True, "executed": 0, "caught": 0,
+                    "registered": 0, "registry_total": total, "survived": [],
+                    "detail": f"правка с {CHANGED_BASE} не касается ни одной поломки"}
 
     чужой = _чужой_замок()
     if чужой:
@@ -595,6 +895,11 @@ def gate_mutations() -> dict:
     if held:
         return {"status": "unknown", "detail": held}
     копия = None
+    global _ДЕРЕВО
+    try:
+        _ДЕРЕВО = tree_fingerprint()
+    except OSError:
+        _ДЕРЕВО = None
     try:
         # Одноразовая копия целиком: 25 МБ и секунда времени против того, что
         # обрыв прогона больше не оставляет сломанный файл в рабочем дереве и
@@ -615,6 +920,16 @@ def gate_mutations() -> dict:
     # чем сравнивать, и пятнадцать долей из шестнадцати складываются в зелёный
     # итог, не назвав недостачу.
     v["registry_total"] = total
+    v["tree"] = _ДЕРЕВО
+    if доля is None and v.get("map") and v.get("status") in ("pass", "fail"):
+        # Карта пишется в настоящее дерево, а не в одноразовую копию. Доли
+        # отдают свои записи в отчёте доли, их сливает сведение.
+        записать_карту(PLUG, v["map"])
+    if доля is None and v.get("map_contradicted"):
+        снять_с_карты(PLUG, v["map_contradicted"])
+        v["detail"] = (f"{v.get('detail', '')}; карта звала пойманными, а весь набор "
+                       f"нет: {', '.join(v['map_contradicted'][:_NAMES_SHOWN])} — "
+                       "записи сняты, карта пересоберётся")
     пометка = None
     if доля is not None:
         v["shard"] = {"index": доля[0], "of": доля[1]}
@@ -640,7 +955,7 @@ def gate_mutations() -> dict:
     return v
 
 
-def merge_shards(файлы: list) -> dict:
+def merge_shards(файлы: list, дерево: str = None) -> dict:
     """Свести доли в ОДИН вердикт. Зелено только когда сходятся числа.
 
     Ради этой функции всё разбиение и затевалось. Доля доказывает свою долю
@@ -665,6 +980,14 @@ def merge_shards(файлы: list) -> dict:
     if not доли:
         return {"status": "unknown", "detail": "долей не найдено — сводить нечего",
                 "next": "проверить, что задания долей выгрузили артефакты"}
+
+    деревья = {d.get("tree") for d in доли}
+    текущее = дерево if дерево is not None else tree_fingerprint()
+    if len(деревья) != 1 or текущее not in деревья:
+        return {"status": "fail",
+                "detail": "доли мерили другое дерево: у долей "
+                          + ", ".join(sorted(str(t)[:12] for t in деревья))
+                          + f", у этого {текущее[:12]}"}
 
     реестры = {d.get("registry_total") for d in доли}
     if None in реестры or len(реестры) != 1:
@@ -705,9 +1028,21 @@ def merge_shards(файлы: list) -> dict:
     if объявлено:
         числа += f", объявлено вне поставки {len(объявлено)}"
     итог = {"shards": из, "reported": len(доли), "registry_total": реестр,
+            "tree": текущее,
             "executed": выполнено, "caught": поймано, "survived": выжили,
             "inconclusive": несостоявшиеся, "torn": оборванные,
-            "missing_shards": пропали, "вне_дерева": объявлено}
+            "missing_shards": пропали, "вне_дерева": объявлено,
+            # Минуты — сумма по долям (машинное время), не стена часов.
+            "minutes": round(sum(float(d.get("minutes") or 0) for d in доли), 2)}
+    # Записи карты из всех долей сливаются, только если доли мерили ЭТО
+    # дерево (проверено выше) и ни одна не оборвана: оборванная доля отдала
+    # бы карту, снятую наполовину.
+    if not оборванные and not пропали:
+        записать_карту(PLUG, {k: v for d in доли for k, v in (d.get("map") or {}).items()})
+    опровергнуто = [i for d in доли for i in d.get("map_contradicted") or []]
+    if опровергнуто:
+        снять_с_карты(PLUG, опровергнуто)
+        итог["map_contradicted"] = опровергнуто
 
     if пропали:
         return {"status": "fail",
@@ -875,7 +1210,13 @@ def _baseline(корень: Path) -> "str | None":
     же флаг сторожа, тот же корень. Единственная разница между базовым и
     остальными — сама подмена, иначе разницу исходов не на что относить.
     """
-    code, out = _sh([sys.executable, "-m", "pytest", "tests/", "-q", "-x"],
+    заказано = os.environ.get(BASELINE_ENV, "").strip()
+    if заказано and заказано == _ДЕРЕВО:
+        # Набор на ЭТОМ содержимом только что прошёл у вызывающего: тот же
+        # отпечаток — те же файлы. Чужой или устаревший отпечаток не совпадёт,
+        # и базовый прогон пойдёт, как обычно.
+        return None
+    code, out = _sh(pytest_всего("tests/", "-q", "-x"),
                     SUITE_TIMEOUT, cwd=корень,
                     env={"SUPERSTACK_MUTATION_RUN": "1"})
     if code == 0:
@@ -906,6 +1247,7 @@ def _mutate_all(muts: list, корень: Path = None, реестр: int = None)
         сделано = checked - len(неясные)
         return {"status": "running", "current": текущая, "shard": доля,
                 "registry_total": реестр, "registered": всего,
+                "tree": _ДЕРЕВО,
                 "executed": сделано, "caught": сделано - len(survived),
                 "survived": survived, "inconclusive": неясные}
     # Первая запись — ДО базового прогона. Он сам идёт минутами, и доля,
@@ -926,6 +1268,36 @@ def _mutate_all(muts: list, корень: Path = None, реестр: int = None)
                     "baseline": причина}
         база = "зелёный"
     т0 = time.monotonic()
+    # Карта: поломка гоняет только тесты, которые её ловили. Сначала те же
+    # тесты БЕЗ поломки обязаны пройти — иначе «поймана» значило бы «упала
+    # сама», и карта давала бы ложные поимки.
+    по_карте = свежие_записи(карта_поломок(корень), muts, корень) if ПО_КАРТЕ else {}
+    устарело = 0
+    if по_карте:
+        все = sorted({t for ts in по_карте.values() for t in ts})
+        code, out = _sh([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *все],
+                        SUITE_TIMEOUT, cwd=корень, env={"SUPERSTACK_MUTATION_RUN": "1"})
+        пропали = _не_найдены(out, корень) if code == 4 else set()
+        if пропали:
+            # Один пропавший тест (класс переименован, метод остался) роняет
+            # pytest кодом 4 на ВСЁМ прогоне, и вся карта куска считалась
+            # протухшей: 95 поломок шли полным набором, копия проверки выпуска
+            # висела часами (14.12.2026). Выбывают только записи с пропавшими
+            # тестами, остальные проверяются заново.
+            for id_ in [i for i, ts in по_карте.items() if set(ts) & пропали]:
+                del по_карте[id_]
+                устарело += 1
+            все = sorted({t for ts in по_карте.values() for t in ts})
+            code, out = (_sh([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                              *все], SUITE_TIMEOUT, cwd=корень,
+                             env={"SUPERSTACK_MUTATION_RUN": "1"}) if все else (0, ""))
+        if code != 0:
+            красные = set(поймавшие(out))
+            for id_ in [i for i, ts in по_карте.items() if code != 1 or set(ts) & красные]:
+                del по_карте[id_]
+                устарело += 1
+    новая_карта: dict = {}
+    сколько = {"by_map": 0, "fallback_full": 0, "full": 0, "stale": устарело}
     for n, m in enumerate(muts, 1):
         # Признак жизни. Без него прогон на 45 минут снаружи неотличим от
         # зависшего: судить можно было только по смене дочерних процессов в
@@ -972,7 +1344,26 @@ def _mutate_all(muts: list, корень: Path = None, реестр: int = None)
             # -x: первое падение и есть ответ «поймана». Гонять весь набор до
             # конца на заведомо сломанном коде — платить минутами за то, что
             # уже известно.
-            code, _ = _sh([sys.executable, "-m", "pytest", "tests/", "-q", "-x"],
+            code, out = 0, ""
+            if m["id"] in по_карте:
+                code, out = _sh([sys.executable, "-m", "pytest", "-q", "-x",
+                                 "-p", "no:cacheprovider", *по_карте[m["id"]]],
+                                MUTATION_TIMEOUT, cwd=корень,
+                                env={"SUPERSTACK_MUTATION_RUN": "1"})
+                if code == 1:
+                    сколько["by_map"] += 1
+                    новая_карта[m["id"]] = {"tests": по_карте[m["id"]],
+                                            "anchor": якорь_поломки(m)}
+                else:
+                    # Выжила на части (или прогон части не состоялся) — ответ
+                    # даёт только весь набор.
+                    сколько["fallback_full"] += 1
+            else:
+                сколько["full"] += 1
+            if not (m["id"] in по_карте and code == 1):
+                # Последовательно, а не `pytest_всего`: с xdist `-x` гасит
+                # не сразу, и прогон поломки зависал на чужих воркерах (14.12.2026).
+                code, out = _sh([sys.executable, "-m", "pytest", "tests/", "-q", "-x"],
                           MUTATION_TIMEOUT, cwd=корень,
                           # Сторож в conftest обязан молчать ИМЕННО здесь. Он
                           # обрывает набор, увидев мутацию в дереве, — а тут она
@@ -998,6 +1389,9 @@ def _mutate_all(muts: list, корень: Path = None, реестр: int = None)
                       file=sys.stderr, flush=True)
             else:
                 исход = "caught"
+                if m["id"] not in новая_карта and поймавшие(out):
+                    новая_карта[m["id"]] = {"tests": поймавшие(out),
+                                            "anchor": якорь_поломки(m)}
         finally:
             # Восстановление байт-в-байт и ДО любой другой работы: мутация,
             # пережившая прогон в файле, отравит все следующие ворота.
@@ -1023,7 +1417,16 @@ def _mutate_all(muts: list, корень: Path = None, реестр: int = None)
              f"поймано {поймано}, неизвестно {len(неясные)}")
     итог = {"survived": survived, "inconclusive": неясные,
             "registered": всего, "registry_total": реестр,
-            "executed": выполнено, "caught": поймано, "baseline": база}
+            "executed": выполнено, "caught": поймано, "baseline": база,
+            # Минуты прогона пишет сама планка: «по карте быстрее» без числа
+            # — то же обещание, против которого эти ворота и стоят.
+            "minutes": round((time.monotonic() - т0) / 60, 2),
+            "map_runs": сколько, "map": новая_карта,
+            # Честная перепроверка без карты: поломка, которую карта звала
+            # пойманной, а весь набор нет, — карта врала. Такие записи
+            # называются и снимаются.
+            "map_contradicted": [] if ПО_КАРТЕ else
+            [x["id"] for x in survived if x["id"] in карта_поломок(корень)]}
     if broken:
         return {"status": "unknown",
                 "detail": "мутации не применились: " + "; ".join(broken[:5]),
@@ -1199,13 +1602,13 @@ def gate_plan() -> dict:
     зависит от того, кто читал. Здесь у каждого механизма есть улика: файл и
     строка, которая обязана в нём быть.
     """
-    src = PLUG / "data" / "plan-coverage.json"
-    if not src.is_file():
+    src = registry.место(PLUG, "карта")
+    if not src.exists():
         return {"status": "unknown", "detail": f"нет карты плана: {src}"}
     try:
-        items = json.loads(src.read_text("utf-8"))["mechanisms"]
-    except (ValueError, KeyError) as e:
-        return {"status": "unknown", "detail": f"карта плана не разобрана: {e}"}
+        items = registry.прочитать(PLUG, "карта")["mechanisms"]
+    except registry.Сбой as e:
+        return {"status": "fail", "detail": f"карта плана: {e}"}
 
     present, missing, weak = [], [], []
     for it in items:
@@ -1236,13 +1639,10 @@ def gate_plan() -> dict:
     # лишь означает, что файл кто-то проверял на слом. Более точной связи в
     # данных нет, и выдумывать её значило бы снова считать желаемое.
     сломанные = set()
-    src_m = PLUG / "tests" / "mutations.json"
-    if src_m.is_file():
-        try:
-            сломанные = {m["file"] for m in
-                         json.loads(src_m.read_text("utf-8"))["mutations"]}
-        except (ValueError, KeyError, TypeError):
-            сломанные = set()
+    try:
+        сломанные = {m["file"] for m in registry.прочитать(PLUG, "мутации")["mutations"]}
+    except (registry.Сбой, KeyError, TypeError):
+        сломанные = set()
     подтверждено = [it for it in present
                     if it["evidence"]["file"] in сломанные]
 
@@ -1301,10 +1701,11 @@ def gate_reconciled(карта_путь: Path = None) -> dict:
     человек, и врать ей можно. Ворота не дают расхождению пройти МОЛЧА — это
     другое утверждение, более слабое и единственное честное.
     """
-    src = карта_путь or (PLUG / "data" / "plan-coverage.json")
+    src = карта_путь or registry.место(PLUG, "карта")
     try:
-        карта = json.loads(Path(src).read_text("utf-8"))
-    except (OSError, ValueError) as e:
+        карта = (json.loads(Path(src).read_text("utf-8")) if Path(src).is_file()
+                 else registry.прочитать(PLUG, "карта"))
+    except (OSError, ValueError, registry.Сбой) as e:
         return {"status": "unknown", "detail": f"карта не прочитана: {e}"}
 
     отметка = карта.get("reconciled") or {}
@@ -1391,6 +1792,17 @@ def gate_reconciled(карта_путь: Path = None) -> dict:
 #: она входит в вес загрузки, а не выпадает из него.
 ЧИТАЕТСЯ_ВСЕГДА = "читается всегда"
 
+#: Путь лендинга целиком (волна 7): то, что модель читает за обычный прогон
+#: сайта — скилл и фазы, через которые он проходит. Стартовый вес его не
+#: видел: фазы читаются по одной, а платятся все. Потолок — храповик: замер
+#: на 5.12.2026 после переноса историй в журнал решений; расти он не может,
+#: снижать — можно и нужно.
+ПУТЬ_ЛЕНДИНГА = ("SKILL.md", "phases/0-завести.md", "phases/1-понять.md",
+                 "phases/2-спека.md", "phases/direction.md", "phases/3-план.md",
+                 "phases/4-работа.md", "phases/5-верификация.md",
+                 "phases/5.5-глазами.md", "phases/6-приёмка.md", "phases/8-отчёт.md")
+ПУТЬ_ПОТОЛОК = 123_000
+
 
 def gate_weight() -> dict:
     """Вес скилла на загрузке — тем же прибором, каким мы меряем чужое.
@@ -1430,6 +1842,18 @@ def gate_weight() -> dict:
                             "сверх": старт - ВЕС_ПОТОЛОК})
 
     detail = "; ".join(f"{имя} {v['старт']}" for имя, v in sorted(всего.items()))
+    go = next((s for s in skills if s.name == "go"), None)
+    путь = None
+    if go is not None:
+        нет = [p for p in ПУТЬ_ЛЕНДИНГА if not (go / p).is_file()]
+        if нет:
+            return {"status": "fail", "weights": всего,
+                    "detail": f"путь лендинга назван, а файла нет: {', '.join(нет)}"}
+        путь = sum(len((go / p).read_bytes()) for p in ПУТЬ_ЛЕНДИНГА)
+        detail += f"; путь лендинга {путь} из {ПУТЬ_ПОТОЛОК}"
+        if путь > ПУТЬ_ПОТОЛОК:
+            тяжёлые.append({"skill": "go (путь лендинга)", "старт": путь,
+                            "сверх": путь - ПУТЬ_ПОТОЛОК})
     if тяжёлые:
         return {"status": "fail", "weights": всего, "over": тяжёлые,
                 "detail": f"сверх потолка {ВЕС_ПОТОЛОК}: " +
@@ -1437,7 +1861,7 @@ def gate_weight() -> dict:
                 "next": "вынести в phases/ то, что не нужно до первого решения, "
                         "и назвать условие чтения — иначе фаза считается "
                         "читаемой всегда и веса не снимает"}
-    return {"status": "pass", "weights": всего,
+    return {"status": "pass", "weights": всего, "landing_path": путь,
             "detail": f"все скиллы под потолком {ВЕС_ПОТОЛОК}: {detail}"}
 
 
@@ -1622,12 +2046,9 @@ def stuck_mutations() -> list:
     чистом файле каждой зарегистрированной пары. Протухший якорь красит их — и
     краснеет он за доли секунды, а не через сорок минут полного прогона.
     """
-    src = PLUG / "tests" / "mutations.json"
-    if not src.is_file():
-        return []
     try:
-        muts = json.loads(src.read_text("utf-8"))["mutations"]
-    except (ValueError, KeyError):
+        muts = registry.прочитать(PLUG, "мутации")["mutations"]
+    except registry.Сбой:
         return []
     stuck, stale = [], []
     for m in muts:
@@ -1687,15 +2108,11 @@ def restore_stuck() -> dict:
                               "то, что выглядит застрявшим, применено намеренно; "
                               "починка сорвала бы его измерение"}
 
-    src = PLUG / "tests" / "mutations.json"
-    if not src.is_file():
-        return {"restored": [], "failed": [], "status": "unknown",
-                "detail": f"нет набора мутаций: {src}"}
     try:
-        muts = json.loads(src.read_text("utf-8"))["mutations"]
-    except (ValueError, KeyError) as e:
+        muts = registry.прочитать(PLUG, "мутации")["mutations"]
+    except registry.Сбой as e:
         return {"restored": [], "failed": [], "status": "unknown",
-                "detail": f"набор мутаций не разобран: {e}"}
+                "detail": f"набор мутаций не прочитан: {e}"}
 
     restored, failed = [], []
     for m in muts:
@@ -1848,12 +2265,38 @@ def human(v: dict) -> str:
     return "\n".join(lines)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins" / "superstack" / "tools"))
+from host import halt_if_paused  # noqa: E402,F401
+
+
+def _путь_вердикта(argv: list) -> "Path | None":
+    """Куда писать вердикт: `--verdict файл` или `.gauntlet/verdict.json`."""
+    if "--verdict" in argv:
+        i = argv.index("--verdict")
+        if i + 1 < len(argv):
+            return Path(argv[i + 1])
+    return None
+
+
+def _вердикт_сведения(r: dict, argv: list) -> dict:
+    """Вердикт по сведённым долям. Другие ворота доли не знают: их статусы
+    приходят отчётом (`--other-gates файл`), иначе в вердикте только мутации,
+    и выкладка такой вердикт не примет — полного набора ворот в нём нет."""
+    ворота = []
+    if "--other-gates" in argv:
+        i = argv.index("--other-gates")
+        try:
+            отчёт = json.loads(Path(argv[i + 1]).read_text("utf-8"))
+            ворота = [g for g in отчёт["gates"] if g["gate"] != "мутации"]
+        except (IndexError, OSError, ValueError, KeyError, TypeError) as e:
+            return {"written": False, "why": f"отчёт других ворот не прочитан: {e}"}
+    ворота.append({"gate": "мутации", "status": r["status"]})
+    числа = {"registered": r["registry_total"], "executed": r["executed"],
+             "caught": r["caught"]}
+    путь = _записать_вердикт(build_verdict(ворота, числа, r["tree"], "merge"),
+                             _путь_вердикта(argv))
+    return {"written": True, "path": str(путь)}
 
 
 def main() -> int:
@@ -1872,12 +2315,23 @@ def main() -> int:
     # `--mutation где-то.там` превращается в часовой прогон всего набора,
     # отчитывающийся так же, как выборка из трёх.
     known = {"--json", "--quick", "--unstick", "--gate", "--mutation",
-             "--shard", "--progress", "--merge", "--ci"}
+             "--shard", "--progress", "--merge", "--ci", "--verdict",
+             "--other-gates", "--no-map", "--changed"}
     stray = [a for a in argv if a.startswith("--") and a not in known]
     if stray:
         print(f"НЕ УДАЛОСЬ: неизвестный флаг {', '.join(stray)}. Есть: "
               + ", ".join(sorted(known)), file=sys.stderr)
         return 3
+    if "--changed" in argv:
+        i = argv.index("--changed")
+        if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+            print("вызов: gauntlet.py --gate мутации --changed <база git>", file=sys.stderr)
+            return 3
+        globals()["CHANGED_BASE"] = argv[i + 1]
+    if "--no-map" in argv:
+        # Весь набор на каждую поломку, без карты: честная перепроверка карты.
+        global ПО_КАРТЕ
+        ПО_КАРТЕ = False
     if "--mutation" in argv:
         i = argv.index("--mutation")
         if i + 1 >= len(argv):
@@ -1924,6 +2378,8 @@ def main() -> int:
         где = Path(argv[i + 1])
         файлы = sorted(где.glob("*.json")) if где.is_dir() else [где]
         r = merge_shards(файлы)
+        if r["status"] == "pass":
+            r["verdict"] = _вердикт_сведения(r, argv)
         if not quiet:
             print("ДОЛИ СВЕДЕНЫ" if r["status"] == "pass" else "НАБОР НЕ ПРОВЕРЕН",
                   file=sys.stderr)
@@ -2001,7 +2457,17 @@ def main() -> int:
                        duration_ms=(time.monotonic() - _t0) * 1000, exit_code=3)
             return 3
 
+    # Отпечаток снимается ДО прогона: вердикт описывает дерево, которое
+    # меряли, а не то, каким оно стало к концу.
+    отпечаток_до = None
+    if not only and not quick:
+        try:
+            отпечаток_до = tree_fingerprint()
+        except OSError:
+            отпечаток_до = None
     v = run(only, quick)
+    if not only and not quick:
+        v["verdict"] = issue_verdict(v, отпечаток_до, _путь_вердикта(argv))
     if not quiet:
         print(human(v), file=sys.stderr)
     print(json.dumps(v, ensure_ascii=False, indent=1))

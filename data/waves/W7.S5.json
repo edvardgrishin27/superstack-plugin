@@ -1,0 +1,14 @@
+{
+ "W7.S5": {
+  "mutations": [
+   "measure.service-commands-ignored",
+   "measure.helpers-commands-counted-as-lead"
+  ],
+  "tests": [
+   "tests/test_measure_helpers.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/measure_run.py"
+  ]
+ }
+}

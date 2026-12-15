@@ -1,0 +1,20 @@
+{
+ "W8.S2": {
+  "mutations": [
+   "w8s2.pause-check-never-stops",
+   "w8s2.claude-mistaken-for-codex",
+   "w8s2.codex-ignores-plugin-data",
+   "w8s2.codex-journals-guessed",
+   "w8s2.tool-keeps-own-copy",
+   "w8s2.home-literal-back"
+  ],
+  "tests": [
+   "tests/test_host.py",
+   "tests/test_pause.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/host.py",
+   "data/home-ratchet.json"
+  ]
+ }
+}

@@ -1,0 +1,1084 @@
+{
+ "mechanisms": [
+  {
+   "id": "L5.verify-gate",
+   "layer": "L5 гарантии",
+   "mechanism": "гейт верификации решает кодом возврата, а не словами",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "def verdict"
+   }
+  },
+  {
+   "id": "L5.absent-is-not-pass",
+   "layer": "L5 гарантии",
+   "mechanism": "отсутствие тестов — не зелёный: иначе гейт мотивирует удалять тесты",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_report.py",
+    "contains": "EMPTY_MARKERS"
+   }
+  },
+  {
+   "id": "L5.runner-report-outweighs-text",
+   "layer": "L5 гарантии",
+   "mechanism": "вердикт о наборе читается по отчёту, который печатает сам прогонщик, а не по подстроке в чужом тексте: набор, о падениях которого прогонщик сообщил, остаётся провалом при любых словах в теле теста",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_report.py",
+    "contains": "def _read_the_run"
+   }
+  },
+  {
+   "id": "L5.unreadable-report-is-not-green",
+   "layer": "L5 гарантии",
+   "mechanism": "«отчёт прогонщика не разобран» — отдельное состояние: не пусто и не зелено, вердикт гаснет, а не выдаётся за доказательство",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_report.py",
+    "contains": "REPORT_UNCLEAR = \"unclear\""
+   }
+  },
+  {
+   "id": "L5.stop-enforcement",
+   "layer": "L5 гарантии",
+   "mechanism": "Stop-хук сам гоняет гейт: правило без принуждения — пожелание",
+   "evidence": {
+    "file": "plugins/superstack/hooks/hooks.json",
+    "contains": "Stop"
+   }
+  },
+  {
+   "id": "L5.cross-model",
+   "layer": "L5 гарантии",
+   "mechanism": "второе мнение другой модели, только чтение, запрет самоаттестации",
+   "evidence": {
+    "file": "plugins/superstack/agents/second-opinion.md",
+    "contains": "model: fable"
+   }
+  },
+  {
+   "id": "L5.degradation-caught",
+   "layer": "L5 гарантии",
+   "mechanism": "тихая деградация второго мнения ловится правилом",
+   "evidence": {
+    "file": "plugins/superstack/rules/discipline.rules.json",
+    "contains": "ass.second-opinion-degraded"
+   }
+  },
+  {
+   "id": "L5.verifier-theater",
+   "layer": "L5 гарантии",
+   "mechanism": "судья с правом записи опознаётся: он чинит вместо того, чтобы находить",
+   "evidence": {
+    "file": "plugins/superstack/rules/discipline.rules.json",
+    "contains": "disc.verifier-theater"
+   }
+  },
+  {
+   "id": "L5.secrets-everywhere",
+   "layer": "L5 гарантии",
+   "mechanism": "секреты ищутся и в конфигах, и в инструкциях, которые агент исполняет",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/probe_secrets.py",
+    "contains": "def _text_assets"
+   }
+  },
+  {
+   "id": "L5.mutation-bar",
+   "layer": "L5 гарантии",
+   "mechanism": "зарегистрированные мутации: доказательство, что тесты держат смысл",
+   "evidence": {
+    "file": "tools/registry.py",
+    "contains": "\"мутации\": (\"tests/mutations\", \"tests/mutations.json\", \"mutations\")"
+   }
+  },
+  {
+   "id": "L5.suite-detached-from-real-profile",
+   "layer": "L5 гарантии",
+   "mechanism": "набор отвязан от настоящего профиля человека: указатель на него снимается на входе в прогон, иначе подмена HOME перестаёт что-либо гарантировать",
+   "evidence": {
+    "file": "tests/conftest.py",
+    "contains": "def _отвязать_профиль"
+   }
+  },
+  {
+   "id": "L5.blind-acceptance",
+   "layer": "L5 гарантии",
+   "mechanism": "слепая приёмка: судья видит исходную просьбу и результат, но не спеку — безупречно сделанное НЕ ТО иначе проходит все ворота",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "def is_retelling"
+   }
+  },
+  {
+   "id": "L5.gate-g2-independent",
+   "layer": "L5 гарантии",
+   "mechanism": "покрытие спеки подтверждает не тот, кто её писал; незапущенная сверка — провал",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "def gate_g2"
+   }
+  },
+  {
+   "id": "L5.gate-g3-both-ways",
+   "layer": "L5 гарантии",
+   "mechanism": "трассируемость в обе стороны: и требование без таска, и таск без требования",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "def gate_g3"
+   }
+  },
+  {
+   "id": "L5.gate-g4-drift",
+   "layer": "L5 гарантии",
+   "mechanism": "расхождение манифеста со слепой приёмкой вычисляется, а не переписывается из отчёта",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "def drift"
+   }
+  },
+  {
+   "id": "L5.gate-g4-blind-complete",
+   "layer": "L5 гарантии",
+   "mechanism": "требование, объявленное готовым, обязано иметь вердикт независимой проверки: неоценённое — расхождение, а не тихий пропуск",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "if r[\"status\"] != mf.DONE:"
+   }
+  },
+  {
+   "id": "L5.gate-g4-blind-unparsed",
+   "layer": "L5 гарантии",
+   "mechanism": "неразобранный результат приёмки (запись без id, повтор id, вердикт вне набора, не список) гасит гейт в «не проверено», а не выбрасывается молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "def blind_unparsed"
+   }
+  },
+  {
+   "id": "L5.review-three-axes",
+   "layer": "L5 гарантии",
+   "mechanism": "три оси ревью, отчёт раздельный — одна не маскирует другую",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def verdict"
+   }
+  },
+  {
+   "id": "L5.review-routing",
+   "layer": "L5 гарантии",
+   "mechanism": "находка маршрутизируется вопросом «мог ли исполнитель знать»",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def route"
+   }
+  },
+  {
+   "id": "L5.review-packet",
+   "layer": "L5 гарантии",
+   "mechanism": "каждый ревьюер получает только материал своей оси, изъятое называется",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def pack"
+   }
+  },
+  {
+   "id": "L5.followup-ceiling",
+   "layer": "L5 гарантии",
+   "mechanism": "два дозапроса потолок, дальше свежий контекст и смена подхода",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def followup_allowed"
+   }
+  },
+  {
+   "id": "L5.reviewer-continuity",
+   "layer": "L5 гарантии",
+   "mechanism": "ревьюер переживает таск; смена внутри волны — дефект процесса",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def reviewer_continuity"
+   }
+  },
+  {
+   "id": "L5.project-mutations",
+   "layer": "L5 гарантии",
+   "mechanism": "тесты проекта человека доказываются поломкой: зелёное при внесённой поломке — находка",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "def run"
+   }
+  },
+  {
+   "id": "L5.dependency-stub",
+   "layer": "L5 гарантии",
+   "mechanism": "заглушка зависимости с той же формой ответа — не зависящий от языка способ убить интеграцию",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "\"stub\" in m"
+   }
+  },
+  {
+   "id": "L5.no-mutations-is-not-strength",
+   "layer": "L5 гарантии",
+   "mechanism": "ноль зарегистрированных поломок — «не проверяли», а не «тесты держат»",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "if not muts:"
+   }
+  },
+  {
+   "id": "L5.project-run-that-did-not-happen-has-its-own-code",
+   "layer": "L5 гарантии",
+   "mechanism": "прогон тестов человека, не уложившийся в отведённое время, и команда тестов, которая не запустилась, отвечают РАЗНЫМИ кодами (124 и 127) — человеку называется та причина, которая была, а не одна на обе аварии",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "return 124, f\"не завершилось за {TIMEOUT} с\""
+   }
+  },
+  {
+   "id": "L5.project-verdict-is-three-way",
+   "layer": "L5 гарантии",
+   "mechanism": "исход поломки в тестах человека трёхзначен: поймана, выжила и НЕ СОСТОЯЛСЯ ПРОГОН — несостоявшийся прогон перестаёт числиться пойманной поломкой",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "исход = \"неизвестно\""
+   }
+  },
+  {
+   "id": "L5.project-inconclusive-is-not-a-pass",
+   "layer": "L5 гарантии",
+   "mechanism": "при ненулевом числе несостоявшихся прогонов инструмент отдаёт «измерить не смог», а не чистый успех: «не проверяли» не равно «тесты держат»",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "if неясные:"
+   }
+  },
+  {
+   "id": "L5.project-green-baseline",
+   "layer": "L5 гарантии",
+   "mechanism": "набор проекта гоняется как есть ДО первой подмены: красный или несостоявшийся базовый прогон делает все исходы бессмысленными и называется причиной, а не «всё поймано»",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "def _baseline"
+   }
+  },
+  {
+   "id": "L5.project-four-numbers",
+   "layer": "L5 гарантии",
+   "mechanism": "человеку называются четыре числа — зарегистрировано, выполнено, поймано, неизвестно — вместо одного громкого",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "f\"зарегистрировано {len(muts)}, выполнено {выполнено}, \""
+   }
+  },
+  {
+   "id": "L5.project-stale-bytecode-cannot-fake-a-survivor",
+   "layer": "L5 гарантии",
+   "mechanism": "кэш байткода в дереве проекта сносится ПЕРЕД КАЖДЫМ прогоном, а не один раз на запуск: подмена того же размера в ту же секунду неотличима для инвалидации, и без чистки прогон шёл бы по старому .pyc — поломка объявлялась бы ВЫЖИВШЕЙ, ни разу не исполнившись, то есть чужие тесты обвинялись бы в том, чего не было",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "purge_bytecode(root)"
+   }
+  },
+  {
+   "id": "L5.project-runs-write-no-bytecode",
+   "layer": "L5 гарантии",
+   "mechanism": "прогоны тестов проекта идут в окружении, где байткод не пишется вовсе: то, чего не записали, не устареет под следующей подменой и не останется в дереве человека после нас",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "\"PYTHONDONTWRITEBYTECODE\": \"1\""
+   }
+  },
+  {
+   "id": "L5.hook-scripts-declared",
+   "layer": "L5 гарантии",
+   "mechanism": "скрипт хука, на который не указывает ни одно событие, — мёртвый механизм; проверка идёт в обе стороны",
+   "evidence": {
+    "file": "tests/test_precompact.py",
+    "contains": "test_every_hook_script_is_declared_by_some_event"
+   }
+  },
+  {
+   "id": "L5.block-names-the-exit",
+   "layer": "L5 гарантии",
+   "mechanism": "блок гейта называет выход там, где человек застрял, — фразой, а не переменной окружения",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "останови суперстек"
+   }
+  },
+  {
+   "id": "L5.gate-skips-an-untouched-tree",
+   "layer": "L5 гарантии",
+   "mechanism": "проверка на закрытии хода не гоняет набор заново, пока дерево не тронули с прошлого зелёного прогона",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "if снимок is not None and прошлый_зелёный(след) == снимок:"
+   }
+  },
+  {
+   "id": "L5.gates-run-on-every-push",
+   "layer": "L5 гарантии",
+   "mechanism": "набор и быстрые ворота гоняются автоматически на каждый push; мутации — по ночам и на теге",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "pytest tests/"
+   }
+  },
+  {
+   "id": "L5.workflow-is-acceptable-to-github",
+   "layer": "L5 гарантии",
+   "mechanism": "рабочий процесс проверяется на приемлемость для движка, а не только на наличие прогона внутри",
+   "evidence": {
+    "file": "tests/test_distribution.py",
+    "contains": "test_the_workflow_is_one_github_will_actually_accept"
+   }
+  },
+  {
+   "id": "L5.diff-coverage",
+   "layer": "L5 гарантии",
+   "mechanism": "изменённые строки без теста краснеют: покрытие считается по диффу, а не по проекту целиком",
+   "evidence": {
+    "file": "plugins/superstack/tools/diff_coverage.py",
+    "contains": "def uncovered_changed"
+   }
+  },
+  {
+   "id": "L5.no-report-is-not-green",
+   "layer": "L5 гарантии",
+   "mechanism": "нет отчёта о покрытии — «измерить нечем», а не «покрыто»",
+   "evidence": {
+    "file": "plugins/superstack/tools/diff_coverage.py",
+    "contains": "измерить нечем"
+   }
+  },
+  {
+   "id": "L5.coverage-of-the-whole-hides-the-new",
+   "layer": "L5 гарантии",
+   "mechanism": "общий процент по проекту не засчитывается за покрытие правки: большой зелёный проект прячет непокрытую новую строку",
+   "evidence": {
+    "file": "plugins/superstack/tools/diff_coverage.py",
+    "contains": "def changed_lines"
+   }
+  },
+  {
+   "id": "L5.scan-cascade",
+   "layer": "L5 гарантии",
+   "mechanism": "детерминированные сканеры стоят каскадом: до коммита, до слияния и по расписанию",
+   "evidence": {
+    "file": "plugins/superstack/tools/scan_cascade.py",
+    "contains": "def layers"
+   }
+  },
+  {
+   "id": "L5.one-layer-is-not-a-cascade",
+   "layer": "L5 гарантии",
+   "mechanism": "один слой каскадом не считается: pre-commit обходится флагом, а CI ловит секрет, когда он уже в истории",
+   "evidence": {
+    "file": "plugins/superstack/tools/scan_cascade.py",
+    "contains": "ОБХОДИТСЯ"
+   }
+  },
+  {
+   "id": "L5.heavy-mcp-addressed",
+   "layer": "L5 гарантии",
+   "mechanism": "тяжёлый MCP выдаётся той роли, чья петля без него невозможна: описания уезжают в контекст каждой роли, которой он выдан",
+   "evidence": {
+    "file": "plugins/superstack/tools/mcp_routing.py",
+    "contains": "def findings"
+   }
+  },
+  {
+   "id": "L5.saving-that-kills-the-check",
+   "layer": "L5 гарантии",
+   "mechanism": "отсутствие браузера у роли-оракула — находка: экономия, убирающая единственный способ посмотреть, создаёт дыру с верификацией",
+   "evidence": {
+    "file": "plugins/superstack/tools/mcp_routing.py",
+    "contains": "missing-where-required"
+   }
+  },
+  {
+   "id": "L5.blind-manifest-id-needs-context",
+   "layer": "L5 гарантии",
+   "mechanism": "идентификатор манифеста считается протечкой только с маркером пересказа в той же строке: иначе кубик D20, место A12 и цвет #A00 неотличимы от него по форме",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "_MANIFEST_ID and not (_RETELLING_PHRASE.search(line)"
+   }
+  },
+  {
+   "id": "L5.blind-gitignore-is-not-a-leak",
+   "layer": "L5 гарантии",
+   "mechanism": "путь рабочего каталога внутри .gitignore не считается протечкой: это техническая строка, которую пишет сам сборщик",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "_IGNORE_FILE = re.compile"
+   }
+  },
+  {
+   "id": "L5.blind-refusal-is-human",
+   "layer": "L5 гарантии",
+   "mechanism": "отказ слепой приёмки называет, что просочилось и что делать, без слов diff и «вырезать»",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "Перепиши эти места своими словами"
+   }
+  },
+  {
+   "id": "L5.blind-name-in-any-form",
+   "layer": "L5 гарантии",
+   "mechanism": "имя файла в изменениях разбирается во всех формах, которыми его печатает git — в кавычках, восьмеричными escape, с пробелом и кавычкой внутри: иначе кириллическое имя не опознаётся, и текст спеки приезжает судье под именем соседнего файла",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "def unquote_name"
+   }
+  },
+  {
+   "id": "L5.blind-unparsed-boundary-blocks",
+   "layer": "L5 гарантии",
+   "mechanism": "неопознанная граница файла гасит сборку пакета: где кончается один файл, неизвестно — значит, вырезание пересказа нечем подтвердить, а молчаливое склеивание выглядит как успех",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "if packet[\"unparsed\"]:"
+   }
+  },
+  {
+   "id": "L5.blind-rename-checks-both-sides",
+   "layer": "L5 гарантии",
+   "mechanism": "переименование проверяется по обеим сторонам заголовка: спека, переехавшая под нейтральным именем, остаётся пересказом просьбы",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "is_retelling(было) or is_retelling(стало)"
+   }
+  },
+  {
+   "id": "L5.blind-diff-names-as-is",
+   "layer": "L5 гарантии",
+   "mechanism": "фаза приёмки собирает изменения с отключённым кодированием имён — имя файла приходит как есть, а не восьмеричными escape",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "\"-c\", \"core.quotepath=false\", \"diff\", \"--cached\""
+   }
+  },
+  {
+   "id": "L5.polish-refuses-without-a-sample",
+   "layer": "L5 гарантии",
+   "mechanism": "цикл доводки не запускается без образца: нет ссылки, снимка, тона или числа — код 1, а не сверка работы со вкусом модели",
+   "evidence": {
+    "file": "plugins/superstack/tools/reference.py",
+    "contains": "\"статус\": \"нет-образца\""
+   }
+  },
+  {
+   "id": "L5.polish-rounds-have-a-ceiling",
+   "layer": "L5 гарантии",
+   "mechanism": "круги доводки считает код и останавливает потолком: «ещё один круг, и точно всё» — намерение, а не измерение",
+   "evidence": {
+    "file": "plugins/superstack/tools/reference.py",
+    "contains": "ПОТОЛОК_КРУГОВ = 3"
+   }
+  },
+  {
+   "id": "L5.green-reuse-knows-more-than-the-tree",
+   "layer": "L5 гарантии",
+   "mechanism": "переиспользование зелёного считается ОТДЕЛЬНЫМ отпечатком, знающим больше дерева: объявленные проверки, версию проверяющего и объявленные входы — молчание Stop-хука это утверждение о равенстве двух состояний, а не догадка о том, что файлы не двигались",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "def _reuse_fingerprint(project: Path)"
+   }
+  },
+  {
+   "id": "L5.ignored-inputs-enter-the-fingerprint",
+   "layer": "L5 гарантии",
+   "mechanism": "файлы вида .env и .env.* попадают в отпечаток переиспользования, даже когда они в .gitignore: прогон от них зависит, а git о них молчит",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "_INPUT_GLOBS = (\".env\", \".env.*\")"
+   }
+  },
+  {
+   "id": "L5.project-declares-its-inputs",
+   "layer": "L5 гарантии",
+   "mechanism": "проект объявляет собственные входы файлом, и они входят в отпечаток наравне со своими по умолчанию",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "_INPUTS_DECL = \".superstack/verify-inputs.json\""
+   }
+  },
+  {
+   "id": "L5.inputs-enter-only-as-a-hash",
+   "layer": "L5 гарантии",
+   "mechanism": "содержимое входов попадает в отпечаток ТОЛЬКО хэшем: ни значения, ни фрагмента не выходит ни в отпечаток, ни в отчёт, ни в журнал — это секреты человека",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "цифра.update(кусок)"
+   }
+  },
+  {
+   "id": "L5.unknown-inputs-cancel-the-reuse",
+   "layer": "L5 гарантии",
+   "mechanism": "неизвестный набор входов гасит переиспользование зелёного явным правилом, а не совпадением: «не знаю» не имеет права читаться как «не менялось»",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "if входы is None:"
+   }
+  },
+  {
+   "id": "L5.verifier-version-invalidates-green",
+   "layer": "L5 гарантии",
+   "mechanism": "обновление плагина и правка самой проверки обесценивают прошлое зелёное: тот же набор, прогнанный другим кодом, — другое доказательство",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "def _verifier_identity()"
+   }
+  },
+  {
+   "id": "L5.verifier-identity-covers-every-part",
+   "layer": "L5 гарантии",
+   "mechanism": "подпись проверяющего покрывает каждый его файл, а не только гейт",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "_ЧАСТИ = (verify_attempts, verify_report, atomic_store, host)"
+   }
+  },
+  {
+   "id": "L5.check-commands-in-the-fingerprint",
+   "layer": "L5 гарантии",
+   "mechanism": "список и текст объявленных проверок входят в отпечаток: смена команды меняет утверждение о проекте, даже когда ни один отслеживаемый файл не тронут",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "def _declared_commands(project: Path)"
+   }
+  },
+  {
+   "id": "L5.gate-reuses-only-an-input-aware-green",
+   "layer": "L5 гарантии",
+   "mechanism": "Stop-хук молчит только по отпечатку, знающему входы: отката на отпечаток одного дерева нет — молчаливый откат вернул бы ровно тот отказ, ради которого отпечаток заведён",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "getattr(модуль, \"_reuse_fingerprint\", None)"
+   }
+  },
+  {
+   "id": "L5.mutations-run-as-a-matrix-of-shards",
+   "layer": "L5 гарантии",
+   "mechanism": "поломки идут матрицей независимых заданий по долям, а не одним заданием на весь набор: шестьсот поломок одним прогоном не укладываются в предел никогда, сколько его ни поднимай",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+   }
+  },
+  {
+   "id": "L5.a-cancelled-shard-still-leaves-its-result",
+   "layer": "L5 гарантии",
+   "mechanism": "доля выгружает проверенное даже когда задание отменено: шаг выгрузки идёт по `always()`, и отменённое задание оставляет то, что успело проверить",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "        if: always()"
+   }
+  },
+  {
+   "id": "L5.the-shards-are-summed-by-a-separate-job",
+   "layer": "L5 гарантии",
+   "mechanism": "отдельное задание собирает доли и выносит вердикт: до него ни одно задание не имеет права называться проверкой набора",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "          python3 tools/gauntlet.py --merge shards > merged.out"
+   }
+  },
+  {
+   "id": "L5.unproven-is-not-a-warning-in-ci",
+   "layer": "L5 гарантии",
+   "mechanism": "итог сборки считает планка по списку обязательных ворот, а не встроенный в рабочий процесс разбор, падавший только на `fail`",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "          python3 tools/gauntlet.py --ci ворота.json"
+   }
+  },
+  {
+   "id": "L5.a-red-shard-does-not-cancel-the-rest",
+   "layer": "L5 гарантии",
+   "mechanism": "красная доля не снимает остальные пятнадцать: без этого сведение получает пропавшие артефакты вместо результата, и первая же поломка прячет состояние всего набора",
+   "evidence": {
+    "file": ".github/workflows/gates.yml",
+    "contains": "      fail-fast: false"
+   }
+  },
+  {
+   "id": "L5.rollback-targets-a-different-state",
+   "layer": "L5 гарантии",
+   "mechanism": "список снимков сам называет цель отката — первый снимок, возврат к которому меняет папку; «верни как было» не берёт самый свежий, равный текущему состоянию",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "\"цель_отката\""
+   }
+  },
+  {
+   "id": "L5.change-sets-a-return-point",
+   "layer": "L5 гарантии",
+   "mechanism": "/change до правки заводит снимки, а если не вышло — спрашивает «вернуть будет нельзя — продолжать?», вместо молчаливой правки без точки возврата",
+   "evidence": {
+    "file": "plugins/superstack/skills/change/SKILL.md",
+    "contains": "checkpoint.py\" . init"
+   }
+  },
+  {
+   "id": "L5.hook-follows-the-session-folder",
+   "layer": "L5 гарантии",
+   "mechanism": "Хук проверки хода и хук страховки памяти берут папку из входа (cwd), когда корень сеанса не отмечен, а рабочая папка лежит внутри отмеченной",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "корень = папка_из_входа(вход)"
+   }
+  },
+  {
+   "id": "L5.fix-checks-the-project-is-enabled",
+   "layer": "L5 гарантии",
+   "mechanism": "/fix называет звено «проверки в этой папке», если папку не заводили",
+   "evidence": {
+    "file": "plugins/superstack/tools/fix.py",
+    "contains": "(\"enabled\", \"проверки в этой папке\", _link_enabled,"
+   }
+  },
+  {
+   "id": "L5.verdict-record-written-by-the-gate",
+   "layer": "L5 гарантии",
+   "mechanism": "Гейт верификации сам пишет запись последнего вердикта (код, число тестов, время, отпечаток дерева) в папку проекта, и автономия с панелью читают настоящий прогон, а не подкладку",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "RECORD = \".superstack/verify-last.json\""
+   }
+  },
+  {
+   "id": "L5.proven-requires-a-gate-record",
+   "layer": "L5 гарантии",
+   "mechanism": "Статус «доказано» ставится только по свежей зелёной записи гейта с тем же отпечатком дерева; ручной код возврата понижается до «со слов»",
+   "evidence": {
+    "file": "plugins/superstack/tools/progress.py",
+    "contains": "запись = gate_record.свежая_зелёная(path)"
+   }
+  },
+  {
+   "id": "L5.green-needs-a-passing-test-check",
+   "layer": "L5 гарантии",
+   "mechanism": "«Прошло» требует хотя бы одной прошедшей проверки с меткой «тесты»; проект только со сборкой, линтером или типами получает «проверять нечем»",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "elif not _a_test_passed(evidence):"
+   }
+  },
+  {
+   "id": "L5.attempt-record-of-unknown-shape-is-replaced",
+   "layer": "L5 гарантии",
+   "mechanism": "Запись счётчика попыток неизвестной формы читается как «серии нет» одной общей функцией и заменяется при первой записи, без трассировки",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify_attempts.py",
+    "contains": "def _series(state: dict, key: str) -> dict:"
+   }
+  },
+  {
+   "id": "L5.phase5-promotes-only-by-gate-record",
+   "layer": "L5 гарантии",
+   "mechanism": "«доказано» ставится только по записи собственного прогона: задачу сдаёт task_return.py, он гоняет verify.py и зовёт progress.py, который читает запись проверки",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_return.py",
+    "contains": "def прогон(root: Path) -> dict:"
+   }
+  },
+  {
+   "id": "L5.broken-state-file-is-set-aside",
+   "layer": "L5 гарантии",
+   "mechanism": "Пять загрузчиков состояния читают файл одной общей функцией: файла нет — пустое состояние; файл есть, но не читается — копия рядом с отпечатком в имени и остановка кодом 5 с фразой «повреждён, копия сохранена, ничего не стёрто»",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "def прочитать_состояние("
+   }
+  },
+  {
+   "id": "L5.repair-without-cause-spends-a-rung",
+   "layer": "L5 гарантии",
+   "mechanism": "Починка без названной причины получает отказ с кодом 1 и всё равно тратит ступень лестницы; после четырёх ступеней ответ — сдача человеку",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "\"refused\": \"причина не названа\""
+   }
+  },
+  {
+   "id": "L5.closed-finding-does-not-block",
+   "layer": "L5 гарантии",
+   "mechanism": "Вердикт ревью считает блокирующими только незакрытые находки: закрытая находка не держит ревью красным",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "not f.get(\"closed\")"
+   }
+  },
+  {
+   "id": "L5.page-check-reads-all-interface-files",
+   "layer": "интерфейс",
+   "mechanism": "проверка страницы читает все файлы интерфейса любой глубины (html, vue, svelte, jsx, tsx, astro, md и другие), а не только src и корневой index.html",
+   "evidence": {
+    "file": "plugins/superstack/tools/page_check.py",
+    "contains": "INTERFACE_EXTENSIONS"
+   }
+  },
+  {
+   "id": "L5.page-check-unread-is-not-green",
+   "layer": "интерфейс",
+   "mechanism": "если часть файлов интерфейса не прочитана, проверка страницы не говорит «можно показывать»: статус «смотреть не смог», код 2",
+   "evidence": {
+    "file": "plugins/superstack/tools/page_check.py",
+    "contains": "посмотреть не смог: не прочитал"
+   }
+  },
+  {
+   "id": "L5.lesson-question-costs-no-extra-turn",
+   "layer": "L5 гарантии",
+   "mechanism": "вопрос «есть ли урок на всегда» задаётся один раз в фазе 7 после сдачи, а не хуком на каждом ходу: Stop с дополнительным текстом продолжает разговор и стоит платного хода",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/7-переживёт.md",
+    "contains": "есть ли урок на всегда"
+   }
+  },
+  {
+   "id": "L5.run-start-recorded-once",
+   "layer": "L5 гарантии",
+   "mechanism": "точка начала прогона пишется в состояние при заведении и не меняется при повторном вызове; новая точка — только с --fresh",
+   "evidence": {
+    "file": "plugins/superstack/tools/state_fields.py",
+    "contains": "return заново or not старая"
+   }
+  },
+  {
+   "id": "L5.run-start-snapshots-foreign-edits",
+   "layer": "L5 гарантии",
+   "mechanism": "несохранённые правки человека сперва снимаются снимком «как было до начала», и точкой становится он: чужая работа не попадает в приёмку как работа прогона",
+   "evidence": {
+    "file": "plugins/superstack/tools/checkpoint.py",
+    "contains": "if _изменённое(root, привязка[\"приставка\"]):"
+   }
+  },
+  {
+   "id": "L5.blind-pack-from-run-start",
+   "layer": "L5 гарантии",
+   "mechanism": "пакет слепой приёмки собирает сам инструмент от точки начала прогона до текущей папки; нет точки или git — код 2 и простая фраза",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "база = точка[\"sha\"]"
+   }
+  },
+  {
+   "id": "L5.blind-oversized-pack-is-not-ready",
+   "layer": "L5 гарантии",
+   "mechanism": "пакет не режется посередине файла: не поместившееся называется, статус «судить нечем», код 2",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "if packet[\"truncated\"]:"
+   }
+  },
+  {
+   "id": "L5.blind-service-files-cut-and-named",
+   "layer": "L5 гарантии",
+   "mechanism": "lock-файлы, сгенерированное и двоичное вырезаются из пакета и называются в скрытом с причиной",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "if is_service(путь):"
+   }
+  },
+  {
+   "id": "L5.diff-coverage-base-is-run-start",
+   "layer": "L5 гарантии",
+   "mechanism": "покрытие правок без --base берёт базу из точки начала прогона; точки нет — код 2 «не знаю, откуда считать»",
+   "evidence": {
+    "file": "plugins/superstack/tools/diff_coverage.py",
+    "contains": "base = точка[\"sha\"]"
+   }
+  },
+  {
+   "id": "L5.diff-coverage-zero-lines-with-commits",
+   "layer": "L5 гарантии",
+   "mechanism": "ноль изменённых строк при коммитах прогона — «не измерено», код 2, а не «покрыто»",
+   "evidence": {
+    "file": "plugins/superstack/tools/diff_coverage.py",
+    "contains": "if коммитов_прогона:"
+   }
+  },
+  {
+   "id": "L5.blind-pack-lists-human-words",
+   "layer": "L5 гарантии",
+   "mechanism": "в пакет судьи идёт нумерованный список дословных слов человека: цитаты из просьбы и ответы на вопросы, без статусов и идентификаторов; номер → идентификатор лежит в отдельном ключе",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "СЛОВА_ЧЕЛОВЕКА = (\"explicit\", \"answer\")"
+   }
+  },
+  {
+   "id": "L5.blind-verdict-recorded-from-the-answer",
+   "layer": "L5 гарантии",
+   "mechanism": "вердикт приёмки в манифест пишет инструмент из сохранённого ответа судьи; номер переводится в идентификатор по ключу, а не по порядку строк",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_answer.py",
+    "contains": "rid = ключ.get(номер)"
+   }
+  },
+  {
+   "id": "L5.g4-refuses-a-hand-written-blind",
+   "layer": "L5 гарантии",
+   "mechanism": "G4 не принимает запись приёмки без отпечатка файла ответа судьи или с записью, не совпадающей с повторным разбором ответа: «не проверено»",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "подлог, неразобрано = происхождение(blind, data, base)"
+   }
+  },
+  {
+   "id": "L5.blind-unknown-number-dims-g4",
+   "layer": "L5 гарантии",
+   "mechanism": "номер, которого нет в ключе, повтор, чужое слово вердикта и номер без ответа попадают в неразобранное поимённо и гасят G4",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_answer.py",
+    "contains": "unparsed.append(f\"№{номер}: такого номера в списке не было\")"
+   }
+  },
+  {
+   "id": "L5.g4-judges-only-human-words",
+   "layer": "L5 гарантии",
+   "mechanism": "G4 требует вердикт только по строкам со словами человека; подразумеваемое, добавки и находки сборки не судятся вслепую и называются в тексте результата",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "if r.get(\"kind\") not in СУДИМЫЕ:"
+   }
+  },
+  {
+   "id": "L5.close-run-one-tool-no-second-verify",
+   "layer": "L5 гарантии",
+   "mechanism": "сдача прогона одним инструментом: проверка проекта один раз, ворота G1-G4, планка проекта с подставленным результатом проверки вместо второго прогона",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "        if g.get(\"builtin\") == \"verify\":"
+   }
+  },
+  {
+   "id": "L5.close-run-g4-red-is-a-reason",
+   "layer": "L5 гарантии",
+   "mechanism": "красные ворота G1-G4, в том числе G4, попадают в список причин отказа сдачи",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "    for g in ворота[\"gates\"]:"
+   }
+  },
+  {
+   "id": "L5.close-run-every-live-row-final",
+   "layer": "L5 гарантии",
+   "mechanism": "конечный статус обязателен у каждой живой строки требований: open, in-spec и in-ticket — причина отказа, а не только непринятое done",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "        if r[\"status\"] in НЕ_КОНЕЦ:"
+   }
+  },
+  {
+   "id": "L5.close-run-unjudged-rows-need-no-verdict",
+   "layer": "L5 гарантии",
+   "mechanism": "строки без слов человека (implied, addition, discovered) в done сдаются без вердикта приёмки: судья их не видел",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "        if r.get(\"kind\") not in gates.СУДИМЫЕ:"
+   }
+  },
+  {
+   "id": "L5.close-run-writes-result",
+   "layer": "L5 гарантии",
+   "mechanism": "сдача пишет файл итога .superstack/result.json с вердиктом, причинами, итогом проверок и двумя строками уведомления",
+   "evidence": {
+    "file": "plugins/superstack/tools/close_run.py",
+    "contains": "    atomic_store.записать_json(run / derive_phase.ИТОГ, итог, indent=1)"
+   }
+  },
+  {
+   "id": "L5.result-in-force-until-state-is-newer",
+   "layer": "L5 гарантии",
+   "mechanism": "итог сдачи действует, пока он не старее отметки updated в состоянии: новая запись состояния возвращает прогон в работу",
+   "evidence": {
+    "file": "plugins/superstack/tools/derive_phase.py",
+    "contains": "    if изменено is not None and сдано < изменено:"
+   }
+  },
+  {
+   "id": "L5.report-starts-with-the-verdict",
+   "layer": "L5 гарантии",
+   "mechanism": "первая строка отчёта — вердикт из файла итога; без итога «Сдача не проводилась», и слова «готово» в начале нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "        return языки.t(\"report_not_closed\", я)"
+   }
+  },
+  {
+   "id": "L5.report-accepted-from-blind-verdict",
+   "layer": "L5 гарантии",
+   "mechanism": "раздел «Что принято приёмкой» строится из вердикта судьи «реализовано», а не из статуса частей работы",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "        \"принято\": принятое(reqs, blind),"
+   }
+  },
+  {
+   "id": "L5.notify-from-result",
+   "layer": "L5 гарантии",
+   "mechanism": "уведомление о конце прогона берётся из файла итога; без итога отправлять нечего, код не ноль",
+   "evidence": {
+    "file": "plugins/superstack/tools/notify.py",
+    "contains": "    текст = \"\\n\".join(итог.get(\"notice\") or [])"
+   }
+  },
+  {
+   "id": "L5.report-prints-not-included-extras-and-deviations",
+   "layer": "L5 гарантии",
+   "mechanism": "отчёт выводит из манифеста не вошедшее (отложено с причиной, снято дословной цитатой человека), добавленное сверх и пошедшее не по плану; пустой раздел не печатается",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "НЕ_ВОШЛО = (\"deferred\", \"dropped\")"
+   }
+  },
+  {
+   "id": "L5.report-shows-decisions-made-for-the-human",
+   "layer": "L5 гарантии",
+   "mechanism": "решения, принятые за человека (долг вида assumption), записываются в фазе 1 и показываются в отчёте отдельным пронумерованным разделом",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "ВИД_РЕШЕНИЙ = \"assumption\""
+   }
+  },
+  {
+   "id": "L5.report-ask-keeps-debt-kinds-apart",
+   "layer": "L5 гарантии",
+   "mechanism": "«что ждёт тебя» берёт только заглушки и переменные окружения, с подписью вида из словаря; решения за человека в этот список не склеиваются",
+   "evidence": {
+    "file": "plugins/superstack/tools/report.py",
+    "contains": "ЖДЁТ_ВИДЫ = (\"stub\", \"env\")"
+   }
+  },
+  {
+   "id": "L5.what-answers-from-result-after-close",
+   "layer": "L5 гарантии",
+   "mechanism": "«что там» после сдачи отвечает по действующему файлу итога (готово, не всё, не измерено) и называет, как открыть; ветка этапа идёт после неё",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "    закрыто = _закрыто(project, я)"
+   }
+  },
+  {
+   "id": "L5.gate-holds-red-in-build-while-tree-changes",
+   "layer": "L5 гарантии",
+   "mechanism": "красная проверка во время сборки держит ход, пока дерево меняется и попыток меньше трёх; повторная остановка сама по себе ход больше не отпускает",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "    if повторный and not сборка:"
+   }
+  },
+  {
+   "id": "L5.gate-ceiling-records-unfixed",
+   "layer": "L5 гарантии",
+   "mechanism": "на потолке попыток ход отпускается, а запись «не починилось» ложится в состояние прогона и видна в отчёте",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "        записано = записать_непочиненное(корень, что, попытка)"
+   }
+  },
+  {
+   "id": "L5.gate-releases-on-unchanged-tree",
+   "layer": "L5 гарантии",
+   "mechanism": "дерево не менялось с прошлого блока — проверка заново не гоняется, ход отпускается: держать нечего, чинить не пытались",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "    if сборка and снимок is not None and держание.get(\"fp\") == снимок:"
+   }
+  },
+  {
+   "id": "L5.gate-silent-after-result",
+   "layer": "L5 гарантии",
+   "mechanism": "после действующего файла итога сдачи проверка ход не держит",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "    if этап == ИТОГ:"
+   }
+  },
+  {
+   "id": "L5.verify-writes-green-trace",
+   "layer": "L5 гарантии",
+   "mechanism": "verify.py после прямого зелёного прогона сам записывает отпечаток зелёного, и проверка на закрытии хода набор второй раз не гоняет",
+   "evidence": {
+    "file": "plugins/superstack/tools/verify.py",
+    "contains": "        remember_green(project, след)"
+   }
+  },
+  {
+   "id": "L5.gate-budget-below-host-timeout",
+   "layer": "L5 гарантии",
+   "mechanism": "бюджет проверки на закрытии хода меньше предела задания в hooks.json минимум на 30 секунд",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "БЮДЖЕТ = 150"
+   }
+  },
+  {
+   "id": "L5.gate-holds-no-answer-once-in-build",
+   "layer": "L5 гарантии",
+   "mechanism": "во время сборки «тестов нет», таймаут и сигнал держат ход один раз на состояние дерева, с просьбой запустить проверку или назвать непроверенное",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "    if код == 2 and сборка:"
+   }
+  },
+  {
+   "id": "L5.verdict-carries-tree-fingerprint",
+   "layer": "L5 гарантии",
+   "mechanism": "полная планка, дошедшая до «взята», пишет вердикт с отпечатком переносимого дерева; для частичных прогонов вердикта нет",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "            \"tree\": отпечаток,"
+   }
+  },
+  {
+   "id": "L5.merge-requires-one-tree",
+   "layer": "L5 гарантии",
+   "mechanism": "сведение долей отказывает, если доли мерили разные деревья или не то, на котором идёт сведение",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "    if len(деревья) != 1 or текущее not in деревья:"
+   }
+  },
+  {
+   "id": "L5.publish-needs-green-verdict-of-this-tree",
+   "layer": "L5 гарантии",
+   "mechanism": "выкладка без зелёного вердикта этого дерева отказывает до переноса и не меняет ни одного файла",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "    if вердикт is None:\n        print(\"ВЫКЛАДЫВАТЬ НЕЛЬЗЯ\""
+   }
+  },
+  {
+   "id": "L5.all-caught-only-when-equal",
+   "layer": "L5 гарантии",
+   "mechanism": "слова «все ловятся» и «all caught» печатаются только при поймано = выполнено = записано, иначе «поймано C из R»",
+   "evidence": {
+    "file": "tools/showcase_text.py",
+    "contains": "    return n[\"caught\"] == n[\"executed\"] == n[\"mutations\"]"
+   }
+  },
+  {
+   "id": "L5.showcase-numbers-from-verdict",
+   "layer": "L5 гарантии",
+   "mechanism": "числа мутаций и статус ворот на витрине берутся из вердикта прогона, а не из длины реестра",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "    out = {\"mutations\": м[\"registered\"], \"executed\": м[\"executed\"],"
+   }
+  },
+  {
+   "id": "L5.module-count-measured-by-publish",
+   "layer": "L5 гарантии",
+   "mechanism": "число модулей на витрине мерит выкладка по файлам пакета, а не вписывается руками",
+   "evidence": {
+    "file": "tools/sync_public.py",
+    "contains": "    return len(list((корень / \"plugins\" / \"superstack\" / \"tools\").glob(\"*.py\")))"
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "hooks.stop-unwired",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "    \"Stop\": [",
+   "replace": "    \"StopDisabled\": [",
+   "why": "скрипт гейта перестаёт быть подключённым: файл есть, вызывать его никто не будет — механизма снова нет"
+  }
+ ]
+}

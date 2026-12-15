@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "diffcov.no-report-passes",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "        return {\"status\": \"unknown\",\n                \"detail\": \"измерить нечем: отчёта о покрытии нет \"",
+   "replace": "        return {\"status\": \"pass\",\n                \"detail\": \"измерить нечем: отчёта о покрытии нет \"",
+   "why": "отсутствие отчёта о покрытии засчитывается за покрытие — проект без замера проходит гейт лучше проекта с замером"
+  },
+  {
+   "id": "diffcov.whole-project-instead-of-diff",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "    for файл, номера in правки.items():",
+   "replace": "    for файл, номера in [(f, set(s)) for f, s in отчёт.items()]:",
+   "why": "вместо покрытия правки считается покрытие всего проекта — большой зелёный репозиторий снова прячет свежую непокрытую строку"
+  },
+  {
+   "id": "diffcov.new-files-invisible",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "    новые, отказ = _sh([\"git\", \"-c\", \"core.quotepath=false\", \"ls-files\", \"-o\",\n                        \"--exclude-standard\"], root)",
+   "replace": "    новые, отказ = \"\", \"\"",
+   "why": "новые файлы перестают считаться изменением, а новый код — это чаще всего именно они"
+  },
+  {
+   "id": "diffcov.threshold-ignored",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "    if процент < порог:\n",
+   "replace": "    if False:\n",
+   "why": "порог перестаёт что-либо решать: любое покрытие правки объявляется взятым"
+  },
+  {
+   "id": "diffcov.tests-measured-as-code",
+   "file": "plugins/superstack/tools/diff_coverage.py",
+   "find": "        if any(з in \"/\" + имя for з in НЕ_СЧИТАЕМ):\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "покрытие спрашивают с самих тестов — гейт начинает требовать тесты на тесты и его выключают целиком"
+  }
+ ]
+}

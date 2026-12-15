@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "release-fast.go-skips-the-check",
+   "file": "tools/release.py",
+   "find": "    if код != 0:\n        raise Стоп(1, out.strip()[-300:] or \"быстрая проверка выпуска не подтверждена\")",
+   "replace": "    if False:\n        raise Стоп(1, out.strip()[-300:] or \"быстрая проверка выпуска не подтверждена\")",
+   "why": "выкладка идёт без быстрой проверки выпуска: публикуется дерево, которое никто не проверял"
+  },
+  {
+   "id": "release-fast.check-of-another-tree",
+   "file": "tools/release_check.py",
+   "find": "    if з.get(\"tree\") != gauntlet.tree_fingerprint():",
+   "replace": "    if False:",
+   "why": "проверка, снятая с другого дерева, пропускает выкладку: правка после проверки уезжает непроверенной"
+  },
+  {
+   "id": "release-fast.survivor-ignored",
+   "file": "tools/release_check.py",
+   "find": "                if почему:\n                    беды.append(почему)",
+   "replace": "                if False:\n                    беды.append(почему)",
+   "why": "выжившая поломка правки не останавливает выпуск: «проверен» печатается поверх дыры в тестах"
+  },
+  {
+   "id": "release-fast.baseline-skipped-blindly",
+   "file": "tools/gauntlet.py",
+   "find": "    if заказано and заказано == _ДЕРЕВО:",
+   "replace": "    if заказано:",
+   "why": "базовый прогон пропускается по любому заказу, а не по отпечатку этого дерева: красный набор делает все поломки «пойманными»"
+  },
+  {
+   "id": "release-fast.n-without-xdist",
+   "file": "tools/gauntlet.py",
+   "find": "    if n and (n == \"auto\" or n.isdigit()) and _xdist_есть():",
+   "replace": "    if n:",
+   "why": "флаг -n уходит в pytest без xdist: набор падает ошибкой вызова, и ворота читают это как красный набор"
+  },
+  {
+   "id": "release-fast.wave-mutations-dropped",
+   "file": "tools/accept_wave.py",
+   "find": "            ids += [m for m in muts if m not in ids]\n",
+   "replace": "",
+   "why": "приёмка волны на быстрых воротах не гоняет поломки самой волны: волна принята, хотя её механизмы никто не ломал"
+  },
+  {
+   "id": "release-fast.orders-leak-into-children",
+   "file": "tools/gauntlet.py",
+   "find": "    return {k: v for k, v in env.items() if k not in (WORKERS_ENV, BASELINE_ENV)}",
+   "replace": "    return dict(env)",
+   "why": "заказ параллельности протекает в дочерние прогоны: тесты, зовущие планку, гоняют -n 10 -x внутри поломки и висят часами"
+  },
+  {
+   "id": "release-fast.missing-test-drops-whole-map",
+   "file": "tools/gauntlet.py",
+   "find": "        пропали = _не_найдены(out, корень) if code == 4 else set()",
+   "replace": "        пропали = set()",
+   "why": "один пропавший тест снова обнуляет карту куска: каждая поломка идёт полным набором, проверка выпуска висит часами"
+  }
+ ]
+}

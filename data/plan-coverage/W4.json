@@ -1,0 +1,166 @@
+{
+ "mechanisms": [
+  {
+   "id": "W4.theme-check-against-tokens",
+   "layer": "L5 гарантии",
+   "mechanism": "цвет и шрифт в исходниках продукта сверяются с утверждёнными токенами кодом: чужой цвет, цвет числом, класс готовой палитры, третий шрифт — код 1 с адресом",
+   "evidence": {
+    "file": "plugins/superstack/tools/theme.py",
+    "contains": "def сверить(root: Path) -> dict:"
+   }
+  },
+  {
+   "id": "W4.theme-built-from-tokens",
+   "layer": "L3 проектирование",
+   "mechanism": "тема из токенов пишется кодом по закреплённой таблице имён, попадает в промпт строителя и в планку проекта",
+   "evidence": {
+    "file": "plugins/superstack/tools/theme.py",
+    "contains": "def собрать(root: Path) -> dict:"
+   }
+  },
+  {
+   "id": "W4.view-judge-verdict-parsed",
+   "layer": "L5 гарантии",
+   "mechanism": "вид оценивает независимый судья по закрытому списку признаков шаблона, ответ разбирает код, без вердикта фаза 5.5 не пройдена, третий круг отдаёт ход человеку",
+   "evidence": {
+    "file": "plugins/superstack/tools/look_verdict.py",
+    "contains": "def разобрать(текст: str, есть: dict) -> tuple:"
+   }
+  },
+  {
+   "id": "W4.view-verdict-bound-to-shots",
+   "layer": "L5 гарантии",
+   "mechanism": "вердикт судьи называет отпечатки снимков, ворота сверяют их с файлами",
+   "evidence": {
+    "file": "plugins/superstack/tools/look_verdict.py",
+    "contains": "def check(root: Path) -> dict:"
+   }
+  },
+  {
+   "id": "W4.single-task-is-a-plan",
+   "layer": "L4 исполнение",
+   "mechanism": "одна задача — допустимый план яруса T0: лендинг проходит ворота и передачу строителю",
+   "evidence": {
+    "file": "plugins/superstack/tools/crew.py",
+    "contains": "TIERS = [(\"T0\", 1, 1),"
+   }
+  },
+  {
+   "id": "W4.runtime-checked-before-first-wave",
+   "layer": "L4 исполнение",
+   "mechanism": "программы из раздела «Зависимости» спеки проверяются кодом до первой волны, недостающая называется человеку без команд",
+   "evidence": {
+    "file": "plugins/superstack/tools/env_check.py",
+    "contains": "def runtime(root: Path) -> dict:"
+   }
+  },
+  {
+   "id": "W4.packages-before-second-task",
+   "layer": "L4 исполнение",
+   "mechanism": "пакеты из спеки ставит первая задача, вторая не передаётся, пока они не стоят на диске",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff.py",
+    "contains": "def границы(state: dict, task: dict, deps: \"dict | None\") -> str:"
+   }
+  },
+  {
+   "id": "W4.task-return-own-run",
+   "layer": "L5 гарантии",
+   "mechanism": "задачу сдаёт одна команда: контракт из журнала строителя, свой прогон verify.py, «доказано» только по его записи",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_return.py",
+    "contains": "def сдать(root: Path, tid: str, файл: \"Path | None\") -> tuple:"
+   }
+  },
+  {
+   "id": "W4.task-return-zone-by-git",
+   "layer": "L5 гарантии",
+   "mechanism": "файл вне зоны задачи ловится по git, правки человека до волны в коммит не идут",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_return.py",
+    "contains": "def зона(root: Path, data: dict, task: dict) -> dict:"
+   }
+  },
+  {
+   "id": "W4.task-commit-only-zone",
+   "layer": "L5 гарантии",
+   "mechanism": "коммит задачи содержит только файлы её зоны, красное не коммитится, без git задача сдаётся с пометкой",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_return.py",
+    "contains": "def коммит(root: Path, tid: str, имя: str, пути: list, требования: \"list | None\" = None,"
+   }
+  },
+  {
+   "id": "W4.every-return-status-has-a-step",
+   "layer": "L4 исполнение",
+   "mechanism": "каждый статус возврата даёт свой следующий шаг кодом: передача — промпт продолжения, нужен контекст — назад в план, отказ по пакету из спеки — дозапрос",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_statuses.py",
+    "contains": "def следующий_шаг("
+   }
+  },
+  {
+   "id": "W4.handoff-counter-in-task-record",
+   "layer": "L4 исполнение",
+   "mechanism": "счётчик передач хранится в записи задачи и переживает перезапись статуса",
+   "evidence": {
+    "file": "plugins/superstack/tools/state_fields.py",
+    "contains": "def передача(path: Path, tid: str) -> int:"
+   }
+  },
+  {
+   "id": "W4.stub-in-zone-becomes-debt",
+   "layer": "L5 гарантии",
+   "mechanism": "заглушка в файлах задачи пишется долгом и доходит до отчёта, ни одной — отметка «смотрели»",
+   "evidence": {
+    "file": "plugins/superstack/tools/task_statuses.py",
+    "contains": "def долг_заглушек(root: Path, data: dict, файлы: list) -> dict:"
+   }
+  },
+  {
+   "id": "W4.repair-prompts-built-by-code",
+   "layer": "L4 исполнение",
+   "mechanism": "промпты дозапроса, повтора и смены подхода собирает код, причина обязательна",
+   "evidence": {
+    "file": "plugins/superstack/tools/handoff_repair.py",
+    "contains": "def собрать(вид: str, причина: str, полный: str, task: dict, test_cmd: str,"
+   }
+  },
+  {
+   "id": "W4.wave-start-one-command",
+   "layer": "L4 исполнение",
+   "mechanism": "старт волны — одна команда: отказ любой задачи не меняет состояние, иначе модель, «в работе», база волны, снимок, промпты и сторож",
+   "evidence": {
+    "file": "plugins/superstack/tools/wave.py",
+    "contains": "def start(root: Path, ids: list) -> tuple:"
+   }
+  },
+  {
+   "id": "W4.wave-back-from-journal",
+   "layer": "L4 исполнение",
+   "mechanism": "возврат волны берёт время старта и исполненную модель из журнала строителя, сверяет модель с выбранной и сдаёт задачи по очереди",
+   "evidence": {
+    "file": "plugins/superstack/tools/wave.py",
+    "contains": "def back(root: Path, ids: list) -> tuple:"
+   }
+  },
+  {
+   "id": "W4.watchdog-zone-per-task",
+   "layer": "L4 исполнение",
+   "mechanism": "сторож сопоставляет журнал со своей задачей и судит его по её зоне",
+   "evidence": {
+    "file": "plugins/superstack/tools/stall.py",
+    "contains": "def задача_журнала(f: Path) -> \"str | None\":"
+   }
+  },
+  {
+   "id": "W4.attempt-from-task-ladder",
+   "layer": "L4 исполнение",
+   "mechanism": "номер захода считается по лестнице ремонта этой задачи, счётчик проекта не читается",
+   "evidence": {
+    "file": "plugins/superstack/tools/model_route.py",
+    "contains": "f\"повторы этой задачи: {число}\""
+   }
+  }
+ ]
+}

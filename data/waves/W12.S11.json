@@ -1,0 +1,15 @@
+{
+ "W12.S11": {
+  "mutations": [
+   "w12b.neighbor-new-session",
+   "w12b.neighbor-skill-global",
+   "w12b.no-design-metric"
+  ],
+  "tests": [
+   "tests/test_bench.py"
+  ],
+  "files": [
+   "tools/bench.py"
+  ]
+ }
+}

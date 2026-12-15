@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "drift.stale-install-passes",
+   "file": "plugins/superstack/tools/installed_drift.py",
+   "find": "            elif _sha(f) != _sha(there):",
+   "replace": "            elif False:",
+   "why": "правки в репозитории считаются доехавшими до дела: набор зелёный, планка взята, а запускается прежняя копия — ровно так приёмка дважды осталась без права запуска, и никто этого не заметил"
+  },
+  {
+   "id": "drift.versions-compared-as-strings",
+   "file": "plugins/superstack/tools/installed_drift.py",
+   "find": "    versions = sorted((p for p in root.iterdir() if p.is_dir()), key=key)",
+   "replace": "    versions = sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: p.name)",
+   "why": "версии сравниваются строками, и «0.2.10» оказывается младше «0.2.9»: сверка молча берёт не ту копию и объявляет расхождение там, где его нет, либо молчит там, где оно есть"
+  },
+  {
+   "id": "drift.not-installed-reads-as-in-sync",
+   "file": "plugins/superstack/tools/installed_drift.py",
+   "find": "        return {\"plugin\": name, \"status\": \"unknown\", \"installed\": None,",
+   "replace": "        return {\"plugin\": name, \"status\": \"pass\", \"installed\": None,",
+   "why": "«пакет не установлен» выдаётся за «установленное совпадает»: человек читает зелёное там, где сравнивать было не с чем"
+  },
+  {
+   "id": "drift.changed-plan-passes",
+   "file": "tools/gauntlet.py",
+   "find": "    if not по_снимку and plan_stamp.digest(p) != отметка[\"digest\"]:",
+   "replace": "    if False:",
+   "why": "правка плана перестаёт гасить вердикт — карта расходится с планом молча, ровно как когда «34 из 34» горело поверх 14 групп пропусков"
+  },
+  {
+   "id": "drift.never-reconciled-passes",
+   "file": "tools/gauntlet.py",
+   "find": "    if not отметка.get(\"digest\"):",
+   "replace": "    if False:",
+   "why": "карта без единой сверки объявляется сверенной: «никто не проверял» снова читается как «всё сходится»"
+  },
+  {
+   "id": "drift.unbuilt-promises-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "        if список:\n",
+   "replace": "        if False:\n",
+   "why": "невыполненные обещания плана перестают гасить вердикт: «156 из 156» горит зелёным поверх двадцати трёх механизмов, которых в продукте нет"
+  }
+ ]
+}

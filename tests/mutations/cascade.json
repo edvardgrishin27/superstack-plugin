@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "cascade.one-layer-passes",
+   "file": "plugins/superstack/tools/scan_cascade.py",
+   "find": "    if not нет:\n",
+   "replace": "    if True:\n",
+   "why": "дырявый каскад объявляется полным: один слой обходится флагом, другой ловит секрет уже в истории — вместе они закрывали друг друга, порознь не закрывают ничего"
+  },
+  {
+   "id": "cascade.any-word-counts-as-scanner",
+   "file": "plugins/superstack/tools/scan_cascade.py",
+   "find": "    for имя in СКАНЕРЫ:\n        if имя in низ:\n            return имя",
+   "replace": "    for имя in (\"security\",):\n        if имя in низ:\n            return имя",
+   "why": "слово «security» в имени шага засчитывается за сканер — обмануть себя дешевле, чем настроить проверку"
+  },
+  {
+   "id": "cascade.no-git-reads-as-failure",
+   "file": "plugins/superstack/tools/scan_cascade.py",
+   "find": "    if not (root / \".git\").exists():\n",
+   "replace": "    if False:\n",
+   "why": "«ставить не на что» превращается в «не поставили»: проект без git обвиняется в отсутствии того, чего у него быть не может"
+  }
+ ]
+}

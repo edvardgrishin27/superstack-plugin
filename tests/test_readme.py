@@ -32,10 +32,14 @@ README_RU = (REPO / "README.md").read_text("utf-8")
 README_EN = (REPO / "README.en.md").read_text("utf-8")
 
 #: Ровно те формы, которые подставляет sync_public.refresh_readme.
+#: Форм две: «все ловятся» стоит, пока пойманное равно записанному, иначе
+#: выкладка печатает честную долю «поймано C из R».
 СВОДКА_RU = re.compile(
-    r"^\d+ тест\w* · \d+ мутаци\w*, все ловятся · \d+ механизм\w*\.", re.M)
+    r"^\d+ тест\w* · \d+ мутаци\w*, (?:все ловятся|поймано \d+ из \d+)"
+    r" · \d+ механизм\w*\.", re.M)
 СВОДКА_EN = re.compile(
-    r"^\d+ tests · \d+ mutations, all caught · \d+ mechanisms\.", re.M)
+    r"^\d+ tests · \d+ mutations, (?:all caught|caught \d+ of \d+)"
+    r" · \d+ mechanisms\.", re.M)
 
 #: Раздел про снятие семи пакетов — в каждой витрине своим заголовком.
 СЕМЬ_ПАКЕТОВ = {"README.md": "Если ставили до версии 0.3.0",
@@ -107,6 +111,36 @@ class TestReadmeDoesNotMisleadANewcomer(unittest.TestCase):
             "обновлять числа")
 
 
+class TestShowcasePlacesTheMeasuredNumbersGoInto(unittest.TestCase):
+    """Выкладка подставляет измеренное в места, которые отведены в тексте.
+
+    Места держит этот тест: пропадёт одно — выкладка молча перестанет
+    показывать значок сборки, дату прогона или число модулей.
+    """
+
+    def test_both_showcases_have_the_places_for_badge_and_run_line(self):
+        for имя, текст in ОБЕ:
+            for место in ("<!-- значок-сборки -->", "<!-- строка-прогона -->"):
+                self.assertIn(место, текст, f"{имя}: нет места {место}")
+
+    def test_the_status_sentence_has_the_form_the_release_rewrites(self):
+        self.assertRegex(README_RU, r"(?m)^Версия \d+\.\d+\.\d+\. Ворота")
+        self.assertRegex(README_EN, r"(?m)^Version \d+\.\d+\.\d+\. Bar gates")
+
+    def test_the_module_count_stands_where_the_release_measures_it(self):
+        self.assertRegex(README_RU, r"\d+ модул")
+        self.assertRegex(README_EN, r"\d+ modules")
+
+    def test_no_typed_line_count_and_no_typed_tool_count_in_either_showcase(self):
+        """Число строк устаревает с первой правкой, и его никто не мерил;
+        число инструментов называется модулями и ставится выкладкой."""
+        for имя, текст in ОБЕ:
+            for чужое in ("24 800", "24,800", "24\u00a0800"):
+                self.assertNotIn(чужое, текст, f"{имя}: «{чужое}» набрано руками")
+            self.assertNotRegex(текст, r"\b72 (?:инструмент|tools)",
+                                f"{имя}: число инструментов набрано руками")
+
+
 #: Четыре набора, которые витрина сравнивает по именам. Первая колонка —
 #: наша: без неё таблица перестаёт быть сравнением и становится обзором чужого.
 КОЛОНКИ = ("SUPERSTACK", "Superpowers", "Skills Matt Pocock")
@@ -116,7 +150,8 @@ class TestReadmeDoesNotMisleadANewcomer(unittest.TestCase):
            "README.en.md": "## What SUPERSTACK never does"}
 
 #: Снимок панели — свой у каждой языковой версии, потому что панель двуязычная.
-СНИМОК = {"README.md": "assets/panel-ru.jpg", "README.en.md": "assets/panel-en.jpg"}
+СНИМОК = {"README.md": "assets/dash-words-ru-light.jpg",
+          "README.en.md": "assets/dash-words-en-light.jpg"}
 
 #: Строка шапки таблицы сравнения: одна и та же форма в обеих витринах.
 ШАПКА = re.compile(r"^\|[^\n]*\|$", re.M)

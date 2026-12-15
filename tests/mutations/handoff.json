@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "handoff.contract-not-embedded",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        \"\", \"## Тесты — обязательное\", \"\", TESTING_CONTRACT,",
+   "replace": "        \"\", \"## Тесты — обязательное\", \"\", \"пиши тесты\",",
+   "why": "тестовый контракт заменяется пересказом: первой выпадает строка про источник ожидаемого значения — единственная, что ловит тавтологический тест, где ответ считается тем же способом, что и в коде"
+  },
+  {
+   "id": "handoff.incomplete-task-goes-out",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    bad = blockers(state, task, interfaces, spec, test_cmd, adr_dir, design_dir,\n                   Path.cwd())\n    if bad:",
+   "replace": "    bad = blockers(state, task, interfaces, spec, test_cmd, adr_dir, design_dir,\n                   Path.cwd())\n    if False:",
+   "why": "неполный таск уходит исполнителю: без критериев приёмки он закончит там, где показалось достаточным, без команды тестов «зелёный прогон» будет означать «я не запускал»"
+  },
+  {
+   "id": "handoff.first-task-designs-for-everyone",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if not interfaces.strip() and not first:",
+   "replace": "    if False:",
+   "why": "пустой interfaces.md перестаёт быть препятствием — архитектуру задаст тот, кто увидел одну восьмую задачи, а остальные будут её обходить"
+  },
+  {
+   "id": "handoff.return-contract-optional",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        \"\", \"## Сколько тебя хватит\", \"\", CEILING,\n        \"\", \"## Чем закончить — обязательное\", \"\",\n        \"Верни ровно этот блок, ничего к нему не добавляя:\", \"\",\n        \"```\", RETURN_CONTRACT, \"```\",",
+   "replace": "        \"\", \"## Сколько тебя хватит\", \"\", CEILING,\n        \"\", \"## Чем закончить — обязательное\", \"\",\n        \"Верни ровно этот блок, ничего к нему не добавляя:\", \"\",\n        \"```\", \"верни что сочтёшь нужным\", \"```\",",
+   "why": "контракт возврата не доезжает: нечем обновить состояние и нечего передать следующему таску — работа сделана, результат потерян"
+  },
+  {
+   "id": "handoff.governing-decision-not-embedded",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    ruling = governing_adrs(adrs or [], task.get(\"zone\") or [])",
+   "replace": "    ruling = []",
+   "why": "архитектурное решение перестаёт доезжать до того, кто пишет в его зоне: ADR снова живёт надеждой, что кто-то откроет папку"
+  },
+  {
+   "id": "handoff.declared-decisions-may-be-skipped",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if declared and adr_dir is None:",
+   "replace": "    if False:",
+   "why": "проект объявил решения, а передача идёт без них — «забыл флаг» становится неотличимо от «решений нет», и исполнитель пишет в зоне, не увидев её решения"
+  },
+  {
+   "id": "handoff.superseded-decision-handed-down",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        if not str(a[\"status\"]).startswith(\"accepted\"):\n            continue",
+   "replace": "        if False:\n            continue",
+   "why": "отменённое решение уходит исполнителю — он будет соблюдать то, что уже пересмотрели, и это хуже отсутствия решения"
+  },
+  {
+   "id": "handoff.prompt-omits-the-context-ceiling",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        \"\", \"## Сколько тебя хватит\", \"\", CEILING,",
+   "replace": "",
+   "why": "исполнитель не знает, что у его контекста есть край: подойдя к нему, он либо сдаёт недоделанное как готовое, либо возвращает отказ — оба ответа врут, и оба стоят повторения всей работы с нуля"
+  },
+  {
+   "id": "handoff.no-requirements-loses-the-step",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "; либо привяжи, либо срежь",
+   "replace": "",
+   "why": "теряется шаг у отказа про задачу без требований: сказано, что не так, и не сказано, что с этим делать"
+  },
+  {
+   "id": "handoff.single-prompt-loses-the-zone",
+   "file": "plugins/superstack/tools/handoff_single.py",
+   "find": "        f\"{зона.strip()}. Больше нигде.\",",
+   "replace": "        \"где сочтёшь нужным.\",",
+   "why": "зона исчезает из промпта одной правки: исполнитель правит соседние файлы, и «поправил цвет» с «уронил форму заказа» снова выглядят одинаково"
+  }
+ ]
+}

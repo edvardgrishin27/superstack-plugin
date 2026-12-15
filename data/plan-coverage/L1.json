@@ -1,0 +1,283 @@
+{
+ "mechanisms": [
+  {
+   "id": "L1.settings-scan",
+   "layer": "L1 конституция",
+   "mechanism": "все файлы настроек по всем скоупам, а не один",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "def _settings_files"
+   }
+  },
+  {
+   "id": "L1.scope-precedence",
+   "layer": "L1 конституция",
+   "mechanism": "приоритет областей настроек применяется так, как его применяет хост: направление названо данными, а не следует из побочного свойства dict.update",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "SCOPES_STRONGEST_FIRST = ("
+   }
+  },
+  {
+   "id": "L1.managed-wins",
+   "layer": "L1 конституция",
+   "mechanism": "управляемая политика сильнее пользовательской: про плагин решает ПЕРВАЯ назвавшая его область, а не последняя",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "def plugin_decisions"
+   }
+  },
+  {
+   "id": "L1.plugin-decider-named",
+   "layer": "L1 конституция",
+   "mechanism": "в фактах названа область, решившая включённость плагина, и перечислены перекрытые ею решения",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "put(\"cc.plugins.by_scope\""
+   }
+  },
+  {
+   "id": "L1.managed-permissions",
+   "layer": "L1 конституция",
+   "mechanism": "права из управляемой политики участвуют в фактах: разделы permissions собираются по всем областям, а не по одной пользовательской",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "put(\"cc.permissions.by_scope\""
+   }
+  },
+  {
+   "id": "L1.settings-scope-unread",
+   "layer": "L1 конституция",
+   "mechanism": "существующая, но непрочитанная область настроек названа поимённо, а не сведена к пустоте",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "put(\"cc.settings_scopes_unreadable\""
+   }
+  },
+  {
+   "id": "L1.scope-denied-is-not-absent",
+   "layer": "L1 конституция",
+   "mechanism": "область, в доступе к которой отказано, не объявляется отсутствующей: закрытый каталог управляемой политики отличается от её отсутствия",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "def _scope_state"
+   }
+  },
+  {
+   "id": "L1.secret-scan-denied-named",
+   "layer": "L1 конституция",
+   "mechanism": "цель обхода секретов, закрытая правами, названа непрочитанной с причиной «не пустили», а не выпадает из обхода молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "\"why\": НЕ_ПУСТИЛИ"
+   }
+  },
+  {
+   "id": "L1.scan-files-denied-apart",
+   "layer": "L1 конституция",
+   "mechanism": "список просмотренных файлов настроек не смешивает «нечего смотреть» и «не пустили»: закрытая правами область названа отдельным фактом",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "put(\"sec.scan_denied\""
+   }
+  },
+  {
+   "id": "L1.active-config-dir",
+   "layer": "L1 конституция",
+   "mechanism": "активный профиль настроек определяется так же, как его определяет хост: CLAUDE_CONFIG_DIR уважается, а не подменяется домашним каталогом",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "os.environ.get(\"CLAUDE_CONFIG_DIR\")"
+   }
+  },
+  {
+   "id": "L1.config-dir-named",
+   "layer": "L1 конституция",
+   "mechanism": "путь профиля, из которого фактически читали, назван в фактах: человек видит, о каких настройках доклад",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "put(\"cc.config_dir\""
+   }
+  },
+  {
+   "id": "L1.doctor-reads-the-active-profile",
+   "layer": "L1 конституция",
+   "mechanism": "доктор берёт каталог настроек у единственного резолвера, а не собирает его литералом: на машине с назначенным профилем весь доклад — разрешения, хуки, скиллы — про ТОТ каталог, который читает хост",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "CLAUDE, CLAUDE_SOURCE = _collect_module().config_dir()"
+   }
+  },
+  {
+   "id": "L1.doctor-global-config-follows-the-profile",
+   "layer": "L1 конституция",
+   "mechanism": "адрес общего конфига хоста доктор берёт у того же резолвера: имя каталога и MCP-серверы приезжают из одного профиля, а не из двух разных",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "return _collect().global_config_path()"
+   }
+  },
+  {
+   "id": "L1.doctor-names-the-profile-it-read",
+   "layer": "L1 конституция",
+   "mechanism": "прочитанный профиль и источник его пути названы человеку в докладе доктора: «в твоём профиле пусто» и «в чужом профиле пусто» — разные утверждения",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "\"config_dir_source\": CLAUDE_SOURCE,"
+   }
+  },
+  {
+   "id": "L1.what-reads-the-active-profile",
+   "layer": "L1 конституция",
+   "mechanism": "ответ на «где я» берёт каталог настроек у того же резолвера, что и сборщик фактов: второй разбор переменной профиля разошёлся бы с первым молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "CLAUDE, CLAUDE_SOURCE = _проба().config_dir()"
+   }
+  },
+  {
+   "id": "L1.what-names-the-profile-in-every-answer",
+   "layer": "L1 конституция",
+   "mechanism": "профиль и источник его пути стоят в КАЖДОМ ответе на «где я», а не только в одной ветке: состояние без имени профиля нечем перепроверить",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "итог[\"config_dir_source\"] = CLAUDE_SOURCE"
+   }
+  },
+  {
+   "id": "L1.what-brake-is-read-where-it-is-written",
+   "layer": "L1 конституция",
+   "mechanism": "флаг паузы ищется по домашнему адресу — там, куда его кладёт сам тормоз, — а не в назначенном профиле: тормоз, который ищут не там, не «не найден», а не работает",
+   "evidence": {
+    "file": "plugins/superstack/tools/what.py",
+    "contains": "STATE = HOME / \".claude\" / \"superstack\""
+   }
+  },
+  {
+   "id": "L1.apply-writes-into-the-active-profile",
+   "layer": "L1 конституция",
+   "mechanism": "единственный инструмент, который ПИШЕТ настройки, правит тот каталог, про который собран диагноз: путь берётся у резолвера, а не у домашнего каталога",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "CLAUDE, CLAUDE_SOURCE = _проба().config_dir()"
+   }
+  },
+  {
+   "id": "L1.backup-lives-in-the-profile-it-copies",
+   "layer": "L1 конституция",
+   "mechanism": "копия и карантин лежат в том же профиле, который правится: копия в одном профиле и правка в другом — потеря данных с успешным кодом возврата",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "BACKUPS = CLAUDE / \"superstack\" / \"backups\""
+   }
+  },
+  {
+   "id": "L1.apply-brake-is-read-where-it-is-written",
+   "layer": "L1 конституция",
+   "mechanism": "тормоз пишущего инструмента читается по домашнему адресу, куда его кладёт tools/pause.py, и за назначенным профилем не едет",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "STATE = HOME / \".claude\" / \"superstack\""
+   }
+  },
+  {
+   "id": "L1.apply-names-the-profile-before-it-writes",
+   "layer": "L1 конституция",
+   "mechanism": "профиль и источник его пути названы человеку ДО первого изменения и рядом с копией: инструмент, который пишет, обязан сказать куда",
+   "evidence": {
+    "file": "plugins/superstack/tools/apply.py",
+    "contains": "def профиль_строкой"
+   }
+  },
+  {
+   "id": "L1.global-config-follows-profile",
+   "layer": "L1 конституция",
+   "mechanism": "общий конфиг хоста ищется рядом с активным профилем, а не только в домашнем каталоге",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "def global_config_path"
+   }
+  },
+  {
+   "id": "L1.mcp-scopes",
+   "layer": "L1 конституция",
+   "mechanism": "области MCP сводятся все три: пользовательская, область этого проекта внутри общего конфига и .mcp.json команды",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/probe_install.py",
+    "contains": "def mcp_scopes"
+   }
+  },
+  {
+   "id": "L1.mcp-scope-unread",
+   "layer": "L1 конституция",
+   "mechanism": "недостижимая область MCP названа поимённо непрочитанной, а не сведена к пустоте",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/probe_install.py",
+    "contains": "put(\"mcp.scopes_unreadable\""
+   }
+  },
+  {
+   "id": "L1.default-mode",
+   "layer": "L1 конституция",
+   "mechanism": "правило: режим прав задан явно, а не унаследован от вендора",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "ctx.default-mode-unset"
+   }
+  },
+  {
+   "id": "L1.listing-budget",
+   "layer": "L1 конституция",
+   "mechanism": "бюджет листинга скиллов измеряется: описания сверх бюджета молча выбрасываются",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "ctx.skill-listing-over-budget"
+   }
+  },
+  {
+   "id": "L1.scope-gate-resolves-symlinks",
+   "layer": "L1 конституция",
+   "mechanism": "гейт области сверяет пути с обеих сторон разрешёнными: один каталог под двумя именами ведёт себя одинаково",
+   "evidence": {
+    "file": "plugins/superstack/hooks/verify-gate.py",
+    "contains": "реальный = str(Path(строка).resolve())"
+   }
+  },
+  {
+   "id": "L1.constitution-ceiling",
+   "layer": "L1 конституция",
+   "mechanism": "потолок конституции считается числом: файл читается каждой сессией целиком и оплачивается каждый ход",
+   "evidence": {
+    "file": "plugins/superstack/rules/core.rules.json",
+    "contains": "cc.constitution-over-ceiling"
+   }
+  },
+  {
+   "id": "L1.constitution-measured",
+   "layer": "L1 конституция",
+   "mechanism": "объём конституции измеряется пробой, а не оценивается на глаз",
+   "evidence": {
+    "file": "plugins/superstack/tools/probe/collect.py",
+    "contains": "cc.constitution_lines"
+   }
+  },
+  {
+   "id": "L1.scope-refuses-too-broad",
+   "layer": "L1 конституция",
+   "mechanism": "заведение отказывает на домашнем каталоге, его предках и корне файловой системы — иначе покрытие по дереву включило бы все проекты машины разом",
+   "evidence": {
+    "file": "plugins/superstack/tools/enable.py",
+    "contains": "def too_broad(path: Path)"
+   }
+  },
+  {
+   "id": "L1.scope-forget-covers",
+   "layer": "L1 конституция",
+   "mechanism": "отмена заведения находит покрывающую запись и называет последствие: молчание наступает везде внутри неё, а не только здесь",
+   "evidence": {
+    "file": "plugins/superstack/tools/enable.py",
+    "contains": "target = enabled_for(path)"
+   }
+  }
+ ]
+}

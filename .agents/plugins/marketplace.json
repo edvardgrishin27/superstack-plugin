@@ -1,0 +1,17 @@
+{
+  "name": "superstack",
+  "plugins": [
+    {
+      "name": "superstack",
+      "source": {
+        "source": "local",
+        "path": "./plugins/superstack"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

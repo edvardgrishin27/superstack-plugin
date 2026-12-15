@@ -634,8 +634,7 @@ class TestStuckDetectionCoversAllThreeShapes(unittest.TestCase):
         зарегистрированных парах, а не на трёх выбранных: следующая пара
         неудобной формы иначе снова пройдёт незамеченной.
         """
-        muts = json.loads((Path(gt.PLUG) / "tests" / "mutations.json")
-                          .read_text("utf-8"))["mutations"]
+        muts = gt.registry.прочитать(Path(gt.PLUG), "мутации")["mutations"]
         self.assertGreater(len(muts), 50, "набор подозрительно мал")
         blind = []
         for m in muts:
@@ -667,8 +666,7 @@ class TestEveryMutationAnchorResolves(unittest.TestCase):
     """
 
     def setUp(self):
-        self.muts = json.loads((Path(gt.PLUG) / "tests" / "mutations.json")
-                               .read_text("utf-8"))["mutations"]
+        self.muts = gt.registry.прочитать(Path(gt.PLUG), "мутации")["mutations"]
 
     def test_each_anchor_appears_exactly_once(self):
         broken = []
@@ -860,6 +858,97 @@ class TestARedSuiteNamesTheTests(unittest.TestCase):
         v = gt.gate_suite()
         self.assertEqual(v["status"], "pass")
         self.assertIn("1939", v["detail"])
+
+
+class TestVerdictCarriesTheTreeFingerprint(unittest.TestCase):
+    """Полная планка, дошедшая до «взята», оставляет свидетельство о дереве.
+
+    Выкладка читает его и сверяет отпечаток со своим деревом. Прогоны мутаций
+    здесь не запускаются: ворота подставлены, ответ известен заранее.
+    """
+
+    ОТПЕЧАТОК = "f" * 64
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.tmp, ignore_errors=True))
+        self.путь = self.tmp / ".gauntlet" / "verdict.json"
+        for имя, было in (("GATES", gt.GATES),
+                          ("tree_fingerprint", gt.tree_fingerprint),
+                          ("stuck_mutations", gt.stuck_mutations)):
+            self.addCleanup(setattr, gt, имя, было)
+        gt.GATES = [("набор", _gate("pass")),
+                    ("мутации", lambda: {"status": "pass", "detail": "x",
+                                         "registry_total": 12, "executed": 12,
+                                         "caught": 12})]
+        gt.tree_fingerprint = lambda root=None: self.ОТПЕЧАТОК
+        gt.stuck_mutations = lambda: []
+
+    def test_a_taken_bar_writes_the_verdict_with_the_tree_fingerprint(self):
+        v = gt.run()
+        r = gt.issue_verdict(v, self.ОТПЕЧАТОК, self.путь)
+        self.assertTrue(r["written"], r)
+        в = json.loads(self.путь.read_text("utf-8"))
+        self.assertEqual(в["tree"], self.ОТПЕЧАТОК)
+        self.assertEqual(в["mutations"],
+                         {"registered": 12, "executed": 12, "caught": 12})
+        self.assertEqual([g["gate"] for g in в["gates"]], ["набор", "мутации"])
+        self.assertTrue(all(g["status"] == "pass" for g in в["gates"]))
+        self.assertRegex(в["at"], r"^\d{4}-\d{2}-\d{2}T")
+
+    def test_a_partial_run_writes_no_verdict(self):
+        for v in (gt.run(only="набор"), gt.run(quick=True)):
+            r = gt.issue_verdict(v, self.ОТПЕЧАТОК, self.путь)
+            self.assertFalse(r["written"], r)
+        self.assertFalse(self.путь.exists(), "частичный прогон оставил вердикт")
+
+    def test_a_bar_that_is_not_taken_writes_no_verdict(self):
+        gt.GATES = [("набор", _gate("fail")), ("мутации", _gate("pass"))]
+        r = gt.issue_verdict(gt.run(), self.ОТПЕЧАТОК, self.путь)
+        self.assertFalse(r["written"], r)
+        self.assertFalse(self.путь.exists())
+
+    def test_a_tree_that_changed_during_the_run_gets_no_verdict(self):
+        """Часы мутаций: файл могли поправить, и отпечаток «до» стал бы ложью."""
+        v = gt.run()
+        gt.tree_fingerprint = lambda root=None: "0" * 64
+        r = gt.issue_verdict(v, self.ОТПЕЧАТОК, self.путь)
+        self.assertFalse(r["written"], r)
+        self.assertFalse(self.путь.exists())
+
+    def test_no_fingerprint_taken_means_no_verdict(self):
+        r = gt.issue_verdict(gt.run(), None, self.путь)
+        self.assertFalse(r["written"], r)
+
+    def test_the_fingerprint_follows_the_carried_files_only(self):
+        gt.tree_fingerprint = gt_real_fingerprint
+        d = self.tmp / "дерево"
+        (d / "tools").mkdir(parents=True)
+        (d / "tools" / "a.py").write_text("A = 1\n", encoding="utf-8")
+        до = gt.tree_fingerprint(d)
+        (d / "tools" / "__pycache__").mkdir()
+        (d / "tools" / "__pycache__" / "a.pyc").write_bytes(b"x")
+        self.assertEqual(до, gt.tree_fingerprint(d))
+        (d / "tools" / "a.py").write_text("A = 2\n", encoding="utf-8")
+        self.assertNotEqual(до, gt.tree_fingerprint(d))
+
+
+#: Настоящий счёт отпечатка берётся из свежей загрузки, потому что тесты выше
+#: подменяют его в самом модуле.
+def gt_real_fingerprint(root=None):
+    return _load("ss_gauntlet_fp", at("tools", "gauntlet.py")).tree_fingerprint(root)
+
+
+class TestPartialCommandLineRunsLeaveNoVerdict(unittest.TestCase):
+    def test_one_gate_run_writes_no_verdict_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            путь = Path(d) / "verdict.json"
+            p = subprocess.run(
+                [sys.executable, str(at("tools", "gauntlet.py")), "--gate", "вес",
+                 "--json", "--verdict", str(путь)],
+                capture_output=True, text=True, timeout=300, env=ENV)
+            self.assertNotEqual(p.returncode, 3, p.stderr[-300:])
+            self.assertFalse(путь.exists(), "прогон одних ворот оставил вердикт")
 
 
 if __name__ == "__main__":

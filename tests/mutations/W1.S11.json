@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "accept.ignores-survived",
+   "file": "tools/accept_wave.py",
+   "find": "def caught_mutations(gate: dict, expected: int) -> \"str | None\":\n    \"\"\"Причина, по которой выборка поломок не считается пойманной, или None.\n\n    Пойманы, когда одновременно: ничего не выжило, выполнено ровно столько,\n    сколько названо, статус `partial`. `fail` — поломка выжила; `unknown` —\n    прогон не состоялся.\n    \"\"\"\n    if gate.get(\"survived\"):",
+   "replace": "def caught_mutations(gate: dict, expected: int) -> \"str | None\":\n    \"\"\"Причина, по которой выборка поломок не считается пойманной, или None.\n\n    Пойманы, когда одновременно: ничего не выжило, выполнено ровно столько,\n    сколько названо, статус `partial`. `fail` — поломка выжила; `unknown` —\n    прогон не состоялся.\n    \"\"\"\n    if False:",
+   "why": "приёмка не читает выживших: волна принимается при поломке, которую тесты не держат, и человек получает «принято» поверх дыры"
+  },
+  {
+   "id": "accept.accepts-without-full-bar",
+   "file": "tools/accept_wave.py",
+   "find": "    if rec is None:\n        return WAIT\n",
+   "replace": "    if rec is None:\n        return ACCEPTED\n",
+   "why": "слово «принята» печатается без итога полной планки: волна сдана по быстрой проверке, которой часы работы не заменяют"
+  },
+  {
+   "id": "accept.pytest-code-ignored",
+   "file": "tools/accept_wave.py",
+   "find": "    if code != 0:\n        raise Stop(1, \"тесты красные\"",
+   "replace": "    if False:\n        raise Stop(1, \"тесты красные\"",
+   "why": "код возврата набора тестов не читается: волна принимается при красных тестах"
+  }
+ ]
+}

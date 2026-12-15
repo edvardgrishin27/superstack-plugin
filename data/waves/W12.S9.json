@@ -1,0 +1,14 @@
+{
+ "W12.S9": {
+  "mutations": [
+   "w12s9.telemetry-on",
+   "w12s9.code-2-is-failure"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py"
+  ]
+ }
+}

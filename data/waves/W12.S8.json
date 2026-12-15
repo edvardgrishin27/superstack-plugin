@@ -1,0 +1,16 @@
+{
+ "W12.S8": {
+  "mutations": [
+   "w12s8.taste-without-yes",
+   "w12s8.taste-not-delivered"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/craft_check.py",
+   "plugins/superstack/tools/design_context.py",
+   "plugins/superstack/skills/change/SKILL.md"
+  ]
+ }
+}

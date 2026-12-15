@@ -1,0 +1,15 @@
+{
+ "W12.S3": {
+  "mutations": [
+   "w12s3.panel-side-tab",
+   "w12s3.panel-gradient-heading",
+   "w12s3.panel-hover-on-touch"
+  ],
+  "tests": [
+   "tests/test_craft_check.py"
+  ],
+  "files": [
+   "plugins/superstack/data/panel-page.html"
+  ]
+ }
+}

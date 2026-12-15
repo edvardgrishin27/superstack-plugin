@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "w8s2.pause-check-never-stops",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if not flag.exists():\n        return\n",
+   "replace": "    if True:\n        return\n",
+   "why": "единственная копия проверки паузы перестает останавливать: «стоп» больше не держит ни один инструмент"
+  },
+  {
+   "id": "w8s2.claude-mistaken-for-codex",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if env.get(\"CLAUDECODE\") == \"1\":\n        return CLAUDE\n",
+   "replace": "",
+   "why": "Claude Code с переменной PLUGIN_ROOT в окружении считается Codex: флаг паузы и данные уезжают в чужой каталог, «стоп» на Claude Code перестает действовать"
+  },
+  {
+   "id": "w8s2.codex-ignores-plugin-data",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "        if свой:\n            return Path(свой)\n",
+   "replace": "",
+   "why": "на Codex данные пишутся мимо каталога, который хост дает плагину для записи"
+  },
+  {
+   "id": "w8s2.codex-journals-guessed",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if хост() in (CODEX, ANTIGRAVITY, DEEPSEEK):\n        return None\n    return профиль()",
+   "replace": "    if хост() in (ANTIGRAVITY, DEEPSEEK):\n        return None\n    return профиль()",
+   "why": "на Codex журналы сессий угадываются по пути Claude Code: замер читает пустое место и выдает его за измерение"
+  },
+  {
+   "id": "w8s2.tool-keeps-own-copy",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "from host import halt_if_paused  # noqa: E402,F401",
+   "replace": "def halt_if_paused():\n    return",
+   "why": "инструмент снова держит свою копию проверки паузы, и она тормоз не соблюдает"
+  },
+  {
+   "id": "w8s2.home-literal-back",
+   "file": "plugins/superstack/tools/log.py",
+   "find": "host.данные() / \"logs\"",
+   "replace": "Path.home() / \".claude\" / \"superstack\" / \"logs\"",
+   "why": "путь хоста снова собран литералом мимо прослойки: на Codex журнал пишется в каталог Claude Code"
+  }
+ ]
+}

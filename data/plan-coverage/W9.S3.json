@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "W9.S3.agy-package",
+   "layer": "хост",
+   "mechanism": "пакет для Antigravity строится из того же дерева на машине человека: пути навыков и имя хоста вписаны, помощники в полях Antigravity, сверка ловит ручную правку, сборка не может стереть исходник",
+   "evidence": {
+    "file": "plugins/superstack/tools/agy_package.py",
+    "contains": "def опасно(куда: Path) -> bool:"
+   }
+  }
+ ]
+}

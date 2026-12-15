@@ -1,0 +1,31 @@
+{
+ "mechanisms": [
+  {
+   "id": "PANEL2.line-figure",
+   "layer": "панель",
+   "mechanism": "на панели живая фигура проверочной линии: короб стоит у станции текущего этапа и переезжает при смене этапа",
+   "evidence": {
+    "file": "plugins/superstack/data/panel-page.html",
+    "contains": "function drawLine(ph) {"
+   }
+  },
+  {
+   "id": "PANEL2.light-theme",
+   "layer": "панель",
+   "mechanism": "светлая тема и маленькая кнопка смены темы кругом от кнопки, выбор помнится и читается до первой отрисовки",
+   "evidence": {
+    "file": "plugins/superstack/data/panel-page.html",
+    "contains": "async function toggleTheme() {"
+   }
+  },
+  {
+   "id": "PANEL2.need-you",
+   "layer": "панель",
+   "mechanism": "ход на человеке виден плашкой под заголовком и акцентом в рельсе, без зависимости от анимации",
+   "evidence": {
+    "file": "plugins/superstack/data/panel-page.html",
+    "contains": "<p class=\"needyou\" id=\"needyou\" hidden></p>"
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "mutations": [
+  {
+   "id": "baseline.direction-ignored",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "        got_worse = (delta > 0) if direction == LOWER else (delta < 0)",
+   "replace": "        got_worse = False",
+   "why": "снято само определение ухудшения: рост стоимости листинга, разрыва хуков, индекса памяти и числа находок перестаёт быть «хуже», инструмент всегда отвечает «не хуже» — то есть возвращается ровно то состояние, ради отсутствия которого он написан"
+  },
+  {
+   "id": "baseline.lost-metric-silently-ok",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "            missing = \"до\" if not isinstance(b_row, dict) else \"после\"\n            unmeasured.append({\"metric\": key,\n                               \"reason\": f\"метрики нет в снимке «{missing}»\"})\n            continue",
+   "replace": "            continue",
+   "why": "исчезнувшая метрика перестаёт называться и перестаёт гасить доверие: сломавшаяся проба выглядит чистым результатом, «не смог измерить» сливается с «не ухудшилось»"
+  },
+  {
+   "id": "baseline.watch-becomes-verdict",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "        if direction == WATCH:",
+   "replace": "        if False:",
+   "why": "наблюдательная метрика перестаёт быть наблюдательной: число скиллов начинает участвовать в вердикте, и правильная правка (один скилл взамен трёх при упавшей стоимости листинга) объявляется регрессией"
+  },
+  {
+   "id": "baseline.nothing-compared-is-green",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "    if compared == 0:",
+   "replace": "    if False:",
+   "why": "ноль сравнимых метрик перестаёт быть кодом 2 и отдаётся как «не хуже» с кодом 0: отсутствие ответа выдаётся за ответ"
+  },
+  {
+   "id": "baseline.stamp-unchecked",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "    if not STAMP_RE.fullmatch(stamp or \"\"):",
+   "replace": "    if False:",
+   "why": "метка перестаёт проверяться, хотя идёт в имя файла: --stamp ../evil пишет JSON вне каталога хранения, «снять замер» превращается в запись произвольного файла"
+  },
+  {
+   "id": "baseline.baseline-overwritten",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "    if target.exists():",
+   "replace": "    if False:",
+   "why": "замер с уже занятой меткой молча затирает прежний: точка отсчёта, которую переписали, перестаёт быть точкой отсчёта, и сравнивать становится не с чем"
+  },
+  {
+   "id": "baseline.broken-source-becomes-empty",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "        raise CallError(f\"файл не разбирается как JSON ({what}): {path}\\n  {e}\")",
+   "replace": "        return {}",
+   "why": "битый файл фактов вместо отказа даёт пустой словарь: замер снимается без метрик, и следующий diff называет это «не хуже» — провал маскируется под успех"
+  },
+  {
+   "id": "baseline.clock-inside-compare",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "    b = _check_snapshot(before, \"до\")",
+   "replace": "    b = _check_snapshot(before, \"до\")\n    _ = datetime.now(timezone.utc)",
+   "why": "в логику сравнения возвращаются системные часы: один и тот же вход перестаёт давать один и тот же выход, тест на сравнении начинает проверять погоду, а не поведение"
+  },
+  {
+   "id": "baseline.coverage-distrust-dropped",
+   "file": "plugins/superstack/tools/baseline.py",
+   "find": "        if doc.get(\"coverage_trustworthy\") is False:",
+   "replace": "        if False:",
+   "why": "снимок, снятый при неполном охвате правил, перестаёт гасить доверие: числа находок означают «сколько успели посчитать», а выдаются за «сколько их»"
+  }
+ ]
+}

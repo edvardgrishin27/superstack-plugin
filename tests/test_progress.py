@@ -293,9 +293,6 @@ class TestHowLongItTookIsMeasured(unittest.TestCase):
                          "2026-08-17T10:12:00+00:00")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestParallelWritersDoNotEraseEachOther(unittest.TestCase):
     """Волна из двух помощников — это два процесса, пишущих один файл.
@@ -514,3 +511,52 @@ class ЧислаПанелиСчитаютсяПоФайлам(unittest.TestCase
         self.assertEqual([r["quote"] for r in f["ledger"]],
                          ["чтобы клиент выбирал мастера",
                           "записаться без регистрации", "оплата картой"])
+
+
+class TestRunWithoutInitStillHasAName(unittest.TestCase):
+    """Ход, заведенный без init, получает имя папки проекта, а не «без названия»."""
+
+    def test_folder_name_fills_an_empty_project(self):
+        with tempfile.TemporaryDirectory() as d:
+            путь = Path(d) / "zapis-site" / ".superstack" / "state.json"
+            путь.parent.mkdir(parents=True)
+            pr.save(путь, {"project": ""}, now="2026-12-05T00:00:00+00:00")
+            self.assertEqual(json.loads(путь.read_text("utf-8"))["project"], "zapis-site")
+
+    def test_a_given_name_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            путь = Path(d) / "zapis-site" / ".superstack" / "state.json"
+            путь.parent.mkdir(parents=True)
+            pr.save(путь, {"project": "Запись на консультацию"}, now="2026-12-05T00:00:00+00:00")
+            self.assertEqual(json.loads(путь.read_text("utf-8"))["project"],
+                             "Запись на консультацию")
+
+
+class TestPhaseNameIsOneOfTheEleven(unittest.TestCase):
+    """Этап со своим именем панель не находит в ленте: такой отказ на записи."""
+
+    def _phase(self, путь, имя):
+        env = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"}
+        return subprocess.run([sys.executable, str(TOOL), "phase", str(путь), имя, "система"],
+                              capture_output=True, text=True, timeout=60, env=env)
+
+    def test_own_name_is_refused_and_the_list_is_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            путь = Path(d) / ".superstack" / "state.json"
+            путь.parent.mkdir()
+            p = self._phase(путь, "План готов")
+            self.assertEqual(p.returncode, 3, p.stderr)
+            self.assertIn("План работ", p.stderr)
+            self.assertFalse(путь.exists())
+
+    def test_a_real_name_is_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            путь = Path(d) / ".superstack" / "state.json"
+            путь.parent.mkdir()
+            p = self._phase(путь, "План работ")
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(json.loads(путь.read_text("utf-8"))["phase"]["name"], "План работ")
+
+
+if __name__ == "__main__":
+    unittest.main()

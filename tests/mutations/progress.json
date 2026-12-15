@@ -1,0 +1,102 @@
+{
+ "mutations": [
+  {
+   "id": "progress.done-without-proof",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if status == PROVEN and exit_code != 0:",
+   "replace": "    if False:",
+   "why": "«доказано» записывается по слову агента: на панели сплошная полоса становится неотличима от пунктирной, и дашборд начинает утверждать то, чего никто не проверял"
+  },
+  {
+   "id": "progress.scale-counts-claims",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    done = by[PROVEN]",
+   "replace": "    done = by[PROVEN] + by[CLAIMED]",
+   "why": "шкала растёт от заявленного: человек видит движение там, где его нет, и чем больше агент говорит «готово», тем полнее выглядит проект"
+  },
+  {
+   "id": "progress.unreviewed-is-clean",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    unreviewed = [k for k in DEBT_KINDS if not data[\"debt_reviewed\"].get(k)]",
+   "replace": "    unreviewed = []",
+   "why": "«никто не проверял» перестаёт отличаться от «проверено, чисто»: неведение показывается как порядок, и пустая карточка читается как отсутствие долга"
+  },
+  {
+   "id": "progress.clock-not-a-parameter",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    data[\"updated\"] = now or datetime.now(timezone.utc).isoformat(timespec=\"seconds\")",
+   "replace": "    data[\"updated\"] = datetime.now(timezone.utc).isoformat(timespec=\"seconds\")",
+   "why": "часы перестают быть параметром: тот же вход даёт разный вердикт завтра, и набор начинает краснеть сам по себе"
+  },
+  {
+   "id": "progress.update-clones-the-task",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    where = wave if wave is not None else _wave_of(data, tid)",
+   "replace": "    where = wave if wave is not None else 1",
+   "why": "обновление таска без --wave снова кладёт КОПИЮ в первую волну, оставляя исходную запись: волна раздаётся по вызову агента на таск, и два субагента получат один и тот же кусок работы в одной зоне"
+  },
+  {
+   "id": "progress.move-copies-instead-of-moving",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    for w, lst in data[\"waves\"].items():\n        for i in range(len(lst) - 1, -1, -1):\n            if lst[i][\"id\"] == tid:\n                if w == str(where):\n                    at = i\n                del lst[i]",
+   "replace": "    for w, lst in []:\n        for i in range(len(lst) - 1, -1, -1):\n            if lst[i][\"id\"] == tid:\n                if w == str(where):\n                    at = i\n                del lst[i]",
+   "why": "перенос таска в другую волну перестаёт быть переносом — один id остаётся в двух волнах, и расчёт волн считает несуществующую работу"
+  },
+  {
+   "id": "progress.update-shuffles-the-plan",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "                if w == str(where):\n                    at = i",
+   "replace": "                if False:\n                    at = i",
+   "why": "правка статуса отправляет таск в конец волны — страница плана перетасовывается при каждом обновлении, и человек ищет глазами то, что вчера было выше"
+  },
+  {
+   "id": "progress.running-does-not-move-phase",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        data = set_phase(data, BUILD_PHASE, \"исполнитель\", detail, now=keep,\n                         plain=False)",
+   "replace": "        pass",
+   "why": "этап перестаёт следовать из работы и снова зависит от памяти автора: помощник пишет код, а панель показывает прошлый этап — ровно то, что человек увидел 17.08 и назвал расхождением"
+  },
+  {
+   "id": "progress.phase-label-accepts-jargon",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    bad = _jargon_in(detail)",
+   "replace": "    bad = []",
+   "why": "подпись этапа снова уезжает на язык автора: «таск 06 — жду возврата» проходит молча, и человек, который не пишет код, читает на панели строку, где не понимает ни слова"
+  },
+  {
+   "id": "progress.end-of-work-is-not-measured",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "        entry[\"finished\"] = datetime.now(timezone.utc).isoformat(timespec=\"seconds\")",
+   "replace": "        pass",
+   "why": "длительность частей перестаёт замеряться, и на вопрос «сколько ещё ждать» нечем ответить: остаётся либо молчание, либо выдуманный срок"
+  },
+  {
+   "id": "progress.lock-stays-taken-after-a-refusal",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    except ValueError as e:\n        lock.__exit__()\n        return _fail(str(e))",
+   "replace": "    except ValueError as e:\n        return _fail(str(e))",
+   "why": "замок остаётся взятым после отказа, и следующая запись состояния виснет навсегда — прогон встаёт молча, без ошибки и без признака поломки"
+  },
+  {
+   "id": "progress.init-overwrites-a-started-run",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "            if занято(path):\n                if \"--fresh\" not in rest:",
+   "replace": "            if False:\n                if \"--fresh\" not in rest:",
+   "why": "повторное заведение снова стирает ход стройки: панель показывает пустую шкалу там, где вчера была половина работы, и человеку об этом никто не говорит"
+  },
+  {
+   "id": "progress.written-only-at-the-end",
+   "file": "tools/gauntlet.py",
+   "find": "        _write_progress(снимок(m[\"id\"]))",
+   "replace": "        pass",
+   "why": "снятое по таймауту задание снова не оставляет ничего: ни числа проверенных, ни имени поломки, на которой встало"
+  },
+  {
+   "id": "progress.written-in-place-not-swapped",
+   "file": "tools/gauntlet.py",
+   "find": "        tmp.replace(PROGRESS)",
+   "replace": "        PROGRESS.write_text(json.dumps(состояние, ensure_ascii=False), encoding=\"utf-8\")",
+   "why": "промежуточный отчёт снова пишется поверх: обрыв в момент записи оставляет обрезанный JSON, который сведение прочитать не сможет"
+  }
+ ]
+}

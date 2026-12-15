@@ -227,7 +227,12 @@ class ФазаЗовётПроверку(unittest.TestCase):
         self.assertIn("stall.py", skill_text("go"))
 
     def test_скилл_зовёт_сторожа(self):
-        self.assertIn("watchdog.py", skill_text("go"))
+        # С волны 4 сторожа поднимает и снимает старт и возврат волны.
+        self.assertIn("wave.py", skill_text("go"))
+        wave = (Path(__file__).resolve().parent.parent / "plugins" / "superstack"
+                / "tools" / "wave.py").read_text("utf-8")
+        self.assertIn('"watchdog.py"', wave)
+        self.assertIn('"--stop"', wave)
 
 
 # ---------------------------------------------------------------------------

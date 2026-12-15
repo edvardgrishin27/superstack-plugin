@@ -217,7 +217,12 @@ def repair_route(data: dict, kind: str, reason: str = "") -> dict:
         return {"to": "тому же исполнителю", "step": "дозапрос",
                 "allowed": True,
                 "why": f"дозапрос {f + 1} из {MAX_FOLLOWUPS}: его контекст ещё "
-                       "держит задачу, и условия хватит"}
+                       "держит задачу, и условия хватит",
+                # Хост умеет продолжить того же помощника с его историей
+                # (документация о помощниках, «Resume subagents»): ремонт
+                # продолжает его контекст и не платит за вход в новый.
+                "how": "продолжи того же строителя, а не нового: «Resume agent "
+                       "<agentId из его ответа> …» и одна строка-условие"}
     if r < MAX_RETRIES:
         return {"to": "свежий контекст", "step": "повтор",
                 "allowed": True,
@@ -300,12 +305,9 @@ def verdict(data: dict) -> dict:
     }
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 _TAKES = {"--axis", "--where", "--what", "--must", "--who", "--wave",

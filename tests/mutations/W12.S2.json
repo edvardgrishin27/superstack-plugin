@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "w12s2.gradient-text-missed",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        if \"text\" in clip and \"gradient\" in",
+   "replace": "        if False and \"text\" in clip and \"gradient\" in",
+   "why": "градиентный текст, главный штамп ИИ-дизайна, не ловится"
+  },
+  {
+   "id": "w12s2.side-tab-missed",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "                if m and float(m.group(1)) >= 2 and \"border\" not in p",
+   "replace": "                if False and m and float(m.group(1)) >= 2 and \"border\" not in p",
+   "why": "полоса по краю скругленного блока не ловится"
+  },
+  {
+   "id": "w12s2.ease-in-out-flagged",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        if re.search(r\"\\bease-in\\b(?!-out)\", timing):",
+   "replace": "        if re.search(r\"\\bease-in\\b\", timing):",
+   "why": "правильная кривая ease-in-out помечена как ошибка: ложные находки"
+  },
+  {
+   "id": "w12s2.hover-always-flagged",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        if \":hover\" in сел and \"hover: hover\" not in медиа",
+   "replace": "        if \":hover\" in сел and \"hover: hover\" not in \"\" + медиа[:0]",
+   "why": "hover внутри проверки мыши все равно помечен: ложные находки"
+  },
+  {
+   "id": "w12s2.input-zoom-threshold",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "            if m and float(m.group(1)) < 16:",
+   "replace": "            if m and float(m.group(1)) < 12:",
+   "why": "поле ввода 14 px пропущено: iPhone приближает страницу"
+  },
+  {
+   "id": "w12s2.reduced-motion-missed",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    if есть_анимации and not есть_reduced:",
+   "replace": "    if False:",
+   "why": "анимации без учета prefers-reduced-motion не замечены"
+  },
+  {
+   "id": "w12s2.empty-src-missed",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        if not src or not src.group(1).strip() or",
+   "replace": "        if False and not src or not src.group(1).strip() and",
+   "why": "картинка с пустым src не ловится"
+  },
+  {
+   "id": "w12s2.viewport-missed",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "        if not meta:\n            F.append(находка(\"no-viewport\"",
+   "replace": "        if False:\n            F.append(находка(\"no-viewport\"",
+   "why": "страница без viewport мелкая на телефоне, проверка молчит"
+  }
+ ]
+}

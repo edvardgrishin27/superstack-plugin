@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "sync.numbers-from-registry-not-verdict",
+   "file": "tools/sync_public.py",
+   "find": "    out = {\"mutations\": м[\"registered\"], \"executed\": м[\"executed\"],",
+   "replace": "    out = {\"mutations\": len(json.loads((корень / \"tests\" / \"mutations.json\").read_text(\"utf-8\"))[\"mutations\"]), \"executed\": м[\"executed\"],",
+   "why": "число мутаций на витрине берётся из длины реестра, а не из вердикта: витрина утверждает записанное как проверенное"
+  },
+  {
+   "id": "sync.no-verdict-gate",
+   "file": "tools/sync_public.py",
+   "find": "    if вердикт is None:\n        print(\"ВЫКЛАДЫВАТЬ НЕЛЬЗЯ\", file=sys.stderr)",
+   "replace": "    if False:\n        print(\"ВЫКЛАДЫВАТЬ НЕЛЬЗЯ\", file=sys.stderr)",
+   "why": "выкладка идёт без зелёного вердикта этого дерева: красная или непрогнанная сборка уезжает в публичный репозиторий"
+  },
+  {
+   "id": "sync.all-caught-hardcoded",
+   "file": "tools/showcase_text.py",
+   "find": "    return n[\"caught\"] == n[\"executed\"] == n[\"mutations\"]",
+   "replace": "    return True",
+   "why": "слова «все ловятся» стоят на витрине при любых числах, даже когда часть поломок не поймана"
+  },
+  {
+   "id": "gauntlet.verdict-without-tree-fingerprint",
+   "file": "tools/gauntlet.py",
+   "find": "            \"tree\": отпечаток,",
+   "replace": "            \"tree\": \"\",",
+   "why": "вердикт пишется без отпечатка дерева: его нельзя связать с файлами, на которых планка была взята"
+  },
+  {
+   "id": "gauntlet.merge-ignores-tree-mismatch",
+   "file": "tools/gauntlet.py",
+   "find": "    if len(деревья) != 1 or текущее not in деревья:",
+   "replace": "    if False:",
+   "why": "сведение складывает доли, мерившие разные деревья, и выдаёт вердикт не про те файлы"
+  },
+  {
+   "id": "sync.tool-count-from-memory",
+   "file": "tools/sync_public.py",
+   "find": "    return len(list((корень / \"plugins\" / \"superstack\" / \"tools\").glob(\"*.py\")))",
+   "replace": "    return 72",
+   "why": "число модулей на витрине вписано из памяти, а не измерено по файлам пакета"
+  }
+ ]
+}

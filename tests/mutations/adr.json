@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "adr.rejected-optional",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "    if not rejected or not any(r.strip() for r in rejected):",
+   "replace": "    if False:",
+   "why": "решение записывается без отвергнутого варианта: код и так показывает, ЧТО выбрали, — ценно только то, что рассмотрели и почему не взяли; без этого ADR ничему не учит и разбавляет те, что учат"
+  },
+  {
+   "id": "adr.zone-optional",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "    if not zone:\n        raise ValueError(\n            \"решение без зоны нечем вложить в промпт исполнителя",
+   "replace": "    if False:\n        raise ValueError(\n            \"решение без зоны нечем вложить в промпт исполнителя",
+   "why": "решение без зоны нечем вложить в промпт исполнителя — оно снова живёт надеждой, что кто-то откроет папку, а это ровно то состояние, ради выхода из которого механизм и написан"
+  },
+  {
+   "id": "adr.tier-floor-ignored",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "    if required and not adrs:",
+   "replace": "    if False:",
+   "why": "крупный проект проходит без единого записанного решения — границы и схему переоткроют через полгода и выберут уже отвергнутое"
+  },
+  {
+   "id": "adr.staleness-unchecked",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "            if not (root / z.rstrip(\"/\")).exists():",
+   "replace": "            if False:",
+   "why": "решение, чья зона исчезла, перестаёт краснеть — документ, разошедшийся с кодом, хуже отсутствующего, потому что выглядит правдой"
+  },
+  {
+   "id": "adr.discovered-may-die",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "        lost = [d for d in d_rows if d not in served and d not in absorbed]",
+   "replace": "        lost = []",
+   "why": "находки сборки (D##) не обязаны дожить до решения — это дороги, уже пройденные и найденные закрытыми, и без записи по ним пойдут снова"
+  },
+  {
+   "id": "adr.rejected-section-fooled-by-the-next-one",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "                if ln.startswith(\"#\"):\n                    break",
+   "replace": "                if False:\n                    break",
+   "why": "пустой раздел «Отвергнуто» выглядит заполненным за счёт текста следующего раздела — проверка молчит ровно на том файле, ради которого написана"
+  },
+  {
+   "id": "adr.spec-absorbed-finding-still-demands-a-decision",
+   "file": "plugins/superstack/tools/adr.py",
+   "find": "                    and r.get(\"status\") in (\"in-spec\", \"in-ticket\", \"done\",\n                                            \"deferred\", \"dropped\")}",
+   "replace": "                    and r.get(\"status\") in ()}",
+   "why": "находка, вобранная спекой, снова требует архитектурного решения — остаётся либо писать решения с выдуманным отвергнутым вариантом, либо не проходить гейт никогда; первое обесценивает те решения, где отвергнутый вариант настоящий"
+  }
+ ]
+}

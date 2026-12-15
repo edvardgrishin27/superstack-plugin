@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "commits1.no-trailers",
+   "file": "plugins/superstack/tools/task_commits.py",
+   "find": "    строки = [f\"{ПОМЕТКА_ЗАДАЧИ}: {tid}\"]\n",
+   "replace": "    строки = []\n",
+   "why": "коммит задачи без пометки: после перебазирования его не найти, и доказанная работа выглядит пропавшей"
+  },
+  {
+   "id": "commits1.hash-not-checked",
+   "file": "plugins/superstack/tools/task_commits.py",
+   "find": "        if t[\"commit\"] in хэши:\n            continue\n",
+   "replace": "",
+   "why": "коммит на месте, а задачу все равно считают пропавшей"
+  },
+  {
+   "id": "commits1.trailer-not-used",
+   "file": "plugins/superstack/tools/task_commits.py",
+   "find": "        if (str(t.get(\"id\") or \"\"), прогон) in помеченные:\n            continue        # перебазировали",
+   "replace": "        if False:\n            continue        # перебазировали",
+   "why": "обычное перебазирование снимает «доказано» с настоящей работы: ложная тревога"
+  },
+  {
+   "id": "commits1.other-run-counts",
+   "file": "plugins/superstack/tools/task_commits.py",
+   "find": "        if (str(t.get(\"id\") or \"\"), прогон) in помеченные:",
+   "replace": "        if str(t.get(\"id\") or \"\") in {x for x, _ in помеченные}:",
+   "why": "одноименная задача прошлого прогона прикрывает пропавший коммит этого"
+  },
+  {
+   "id": "commits1.panel-keeps-proof",
+   "file": "plugins/superstack/tools/panel_facts.py",
+   "find": "    if пропали:\n        tasks = _подгрузить",
+   "replace": "    if False:\n        tasks = _подгрузить",
+   "why": "панель говорит «доказано» про работу, которой в истории уже нет"
+  },
+  {
+   "id": "commits1.report-keeps-proof",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    tasks = task_commits.снять(tasks, пропали)\n",
+   "replace": "",
+   "why": "отчет обещает человеку работу, которой в проекте нет"
+  },
+  {
+   "id": "commits1.report-silent-why",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    out += [языки.t(\"report_commit_lost\", я,",
+   "replace": "    out += [] and [языки.t(\"report_commit_lost\", я,",
+   "why": "«доказано» снято молча: человек не знает, какую часть проверить заново"
+  }
+ ]
+}

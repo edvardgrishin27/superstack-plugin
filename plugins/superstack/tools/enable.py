@@ -52,6 +52,9 @@ import json
 import os
 import sys
 from pathlib import Path
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 #: Код возврата у отказа завести слишком широкий каталог. Не переиспользует 3
 #: («ошибка вызова»): вызов здесь правильный, каталог существует — это
@@ -61,7 +64,7 @@ EXIT_TOO_BROAD = 4
 
 def registry() -> Path:
     state = os.environ.get("SUPERSTACK_STATE_DIR") or \
-        str(Path.home() / ".claude" / "superstack")
+        str(host.данные())
     return Path(state) / "projects"
 
 

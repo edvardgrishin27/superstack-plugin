@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "design.gate-blocks-all-tasks",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if not интерфейсный:\n        return bad",
+   "replace": "    if False:\n        return bad",
+   "why": "гейт дизайна снова стоит у каждого таска: серверная часть ждёт дизайна, а дизайн картинками останавливает всю сборку"
+  },
+  {
+   "id": "design.picture-mode-ignored",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "        if код == 1 or (код == 2 and not картинками):",
+   "replace": "        if код == 1 or код == 2:",
+   "why": "записанный режим «картинками» не читается: интерфейсный таск стоит, хотя человек принёс всё, что мог"
+  },
+  {
+   "id": "design.ui-flag-contradiction-ignored",
+   "file": "plugins/superstack/tools/handoff.py",
+   "find": "    if state.get(\"has_ui\") is False and интерфейсный:",
+   "replace": "    if False:",
+   "why": "«интерфейса нет» при файлах интерфейса в зоне проходит молча: страница строится без дизайна и без снимков"
+  },
+  {
+   "id": "design.no-ui-declared-passes",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    if tasks is not None and not isinstance(tasks.get(\"has_ui\"), bool):",
+   "replace": "    if False:",
+   "why": "G2 не требует признака интерфейса: есть ли у продукта страницы, снова решает слово модели"
+  },
+  {
+   "id": "phase.reads-system-md",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "    система = bool(доски) and (каталог / \"tokens.json\").is_file()",
+   "replace": "    система = (run / \"design\" / \"SYSTEM.md\").is_file()",
+   "why": "этап дизайна снова выводится из файла, которого никто не создаёт: панель не видит дизайна, лежащего на диске"
+  },
+  {
+   "id": "what.recorded-phase-first",
+   "file": "plugins/superstack/tools/what.py",
+   "find": "    phase = derived_phase(project)\n    откуда = {\"run\": str(project / RUN), \"по следам\": True}\n    if phase is None:\n        phase = run_phase(project)",
+   "replace": "    phase = run_phase(project)\n    откуда = {\"run\": str(project / RUN), \"по следам\": True}\n    if phase is None:\n        phase = derived_phase(project)",
+   "why": "«где я» снова берёт записанный этап первым: экран говорит «ход у системы», а ответ — «ждём тебя»"
+  },
+  {
+   "id": "report.picture-mode-silent",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "    картинками = d.get(\"дизайн_картинками\")",
+   "replace": "    картинками = None",
+   "why": "отчёт молчит про дизайн картинками: человек думает, что цвета и шрифты сверены"
+  }
+ ]
+}

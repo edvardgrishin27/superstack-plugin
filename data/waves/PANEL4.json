@@ -1,0 +1,19 @@
+{
+ "PANEL4": {
+  "mutations": [
+   "panel4.keeper-never-restarts",
+   "panel4.keeper-spins-forever",
+   "panel4.second-copy-not-stopped",
+   "panel4.detach-without-keeper",
+   "panel4.tab-falls-back-to-old-snapshot"
+  ],
+  "tests": [
+   "tests/test_live_panel.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/live_panel.py",
+   "plugins/superstack/data/panel-page.html",
+   "plugins/superstack/data/plain-ru.json"
+  ]
+ }
+}

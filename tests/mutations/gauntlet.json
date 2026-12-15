@@ -1,0 +1,95 @@
+{
+ "mutations": [
+  {
+   "id": "gauntlet.stuck-guard-off",
+   "file": "tools/gauntlet.py",
+   "find": "    stuck = stuck_mutations()\n    if stuck:",
+   "replace": "    stuck = stuck_mutations()\n    if False:",
+   "why": "снят сторож застрявших мутаций: планка меряет отравленное дерево и объявляет провалом чужую невосстановленную поломку"
+  },
+  {
+   "id": "gauntlet.stuck-detection-blind",
+   "file": "tools/gauntlet.py",
+   "find": "        if _looks_applied(t, m[\"find\"], m[\"replace\"]):",
+   "replace": "        if False:",
+   "why": "обнаружение застрявшей мутации ослеплено: сторож есть, но не видит ничего, и следующий прогон меряет отравленное дерево"
+  },
+  {
+   "id": "gauntlet.no-purge-per-mutation",
+   "file": "tools/gauntlet.py",
+   "find": "            purge_bytecode()\n",
+   "replace": "            pass\n",
+   "why": "кэш байткода не сносится перед прогоном мутации: замена того же размера в ту же секунду неотличима для инвалидации, и ворота отчитываются об исходе кода, который не исполнялся"
+  },
+  {
+   "id": "gauntlet.bytecode-written-again",
+   "file": "tools/gauntlet.py",
+   "find": "\"PYTHONDONTWRITEBYTECODE\": \"1\",",
+   "replace": "\"PYTHONDONTWRITEBYTECODE_OFF\": \"1\",",
+   "why": "прогоны снова пишут .pyc — появляется то, что может устареть и подменить измеряемый код"
+  },
+  {
+   "id": "gauntlet.subset-not-marked",
+   "file": "tools/gauntlet.py",
+   "find": "        v[\"subset\"] = True",
+   "replace": "        v[\"subset\"] = False",
+   "why": "выборка мутаций перестаёт помечать себя — «проверено 3 из 241» читается как «проверено всё», и три пойманные поломки выглядят взятой планкой"
+  },
+  {
+   "id": "gauntlet.subset-passes-as-the-whole-bar",
+   "file": "tools/gauntlet.py",
+   "find": "            v[\"status\"] = \"partial\"",
+   "replace": "            v[\"status\"] = \"pass\"",
+   "why": "выборка мутаций снова отдаёт чистый pass: `--mutation X` без --gate возвращает ноль, проверив одну поломку из пятисот, и код возврата читается как взятая планка"
+  },
+  {
+   "id": "gauntlet.unknown-mutation-id-silently-empty",
+   "file": "tools/gauntlet.py",
+   "find": "        unknown = sorted(ONLY_MUTATIONS - known)",
+   "replace": "        unknown = []",
+   "why": "опечатка в имени мутации даёт «все пойманы», не проверив ничего — самый убедительный из возможных зелёных отчётов"
+  },
+  {
+   "id": "gauntlet.stray-flag-ignored",
+   "file": "tools/gauntlet.py",
+   "find": "    stray = [a for a in argv if a.startswith(\"--\") and a not in known]",
+   "replace": "    stray = []",
+   "why": "незнакомый флаг снова игнорируется молча — `--only x` не сужает ничего, и прогон трёх мутаций превращается в часовой прогон всех, отчитываясь так же"
+  },
+  {
+   "id": "gauntlet.restore-guesses-the-spot",
+   "file": "tools/gauntlet.py",
+   "find": "        if t.count(m[\"replace\"]) != 1:",
+   "replace": "        if False:",
+   "why": "восстановление снова угадывает место — строка замены, встречающаяся дважды, возвращает код в чужую ветку: файл остаётся валидным и становится неверным, а «вернул 1» выглядит успехом"
+  },
+  {
+   "id": "gauntlet.original-not-stashed",
+   "file": "tools/gauntlet.py",
+   "find": "        stash(m[\"id\"], target, original)",
+   "replace": "        pass",
+   "why": "оригинал перестаёт откладываться перед поломкой — убитый прогон оставляет файл, восстановимый только угадыванием"
+  },
+  {
+   "id": "gauntlet.stash-dropped-before-restore",
+   "file": "tools/gauntlet.py",
+   "find": "            unstash(m[\"id\"])\n        checked += 1",
+   "replace": "        checked += 1",
+   "why": "отложенные копии не снимаются после возврата — следующий прогон восстановит файл из устаревшей копии и затрёт работу, сделанную между прогонами"
+  },
+  {
+   "id": "gauntlet.restore-not-verified-against-original",
+   "file": "tools/gauntlet.py",
+   "find": "                ok = hashlib.sha256(f.read_bytes()).hexdigest() == \\\n                    hashlib.sha256(saved).hexdigest()",
+   "replace": "                ok = True",
+   "why": "возврат объявляется без сверки с оригиналом — «поломки больше нет» верно и для испорченного файла, а это ровно тот случай, что уже случился"
+  },
+  {
+   "id": "gauntlet.mutates-the-live-tree",
+   "file": "tools/gauntlet.py",
+   "find": "        v = _mutate_all(muts, копия, реестр=total)",
+   "replace": "        v = _mutate_all(muts, реестр=total)",
+   "why": "ворота снова ломают рабочее дерево человека: обрыв прогона оставляет в файле `if False:`, и восемь красных тестов в четырёх файлах выглядят настоящими дефектами"
+  }
+ ]
+}

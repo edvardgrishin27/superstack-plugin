@@ -66,10 +66,13 @@ from pathlib import Path
 # из теста в sys.path не попадает, поэтому добавляется явно — как у соседей.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atomic_store  # noqa: E402
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402
 
 HERE = Path(__file__).resolve().parent.parent
 SHARED = HERE / "data" / "knowledge" / "learned"
-LOCAL = Path.home() / ".claude" / "superstack" / "learned"
+LOCAL = host.данные() / "learned"
 SCHEMA = "superstack.learned.v1"
 
 # Ёмкость журнала. Потолок существует, чтобы журнал не превратился в свалку:
@@ -484,25 +487,9 @@ def cmd_stats(_a) -> int:
     return 0
 
 
-def halt_if_paused() -> None:
-    """Тормоз обязан быть общим. Прежде его соблюдали collect, adjudicate,
-    doctor и линтер — но НЕ этот инструмент, хотя докстринги трёх других
-    утверждали «каждый инструмент проверяет флаг первым действием».
-    Для learn.py это особенно тяжело: он единственный ПИШЕТ на диск."""
-    import os
-    from pathlib import Path as _P
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    flag = _P.home() / ".claude" / "superstack" / "PAUSE"
-    if flag.exists():
-        try:
-            since = flag.read_text(encoding="utf-8").strip()
-        except Exception:
-            since = "?"
-        import sys as _s
-        print(f"ОСТАНОВЛЕНО: система на паузе с {since}\n"
-              f"  флаг: {flag}\n  снять: скажи «включи» или позови /stop — сама пауза не пройдёт", file=_s.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def main() -> int:

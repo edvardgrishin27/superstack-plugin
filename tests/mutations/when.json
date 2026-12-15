@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "when.heuristic-never-flags",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "    hit = [m for m in WHEN_MARKERS if m in low]",
+   "replace": "    hit = list(WHEN_MARKERS)",
+   "why": "описание «что я делаю» вместо «когда меня брать» проходит: скилл не подцепится, а шлюз доволен"
+  }
+ ]
+}

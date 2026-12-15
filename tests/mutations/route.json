@@ -1,0 +1,46 @@
+{
+ "mutations": [
+  {
+   "id": "route.tier-ignores-task",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    if дорого:\n        return {\"tier\": ДОРОГОЙ, \"signals\": дорого,",
+   "replace": "    if False:\n        return {\"tier\": ДОРОГОЙ, \"signals\": дорого,",
+   "why": "признаки дорогого перестают влиять на выбор: переписывание схемы данных и повторный заход уезжают тем же тиром, что правка на две строки — то есть маршрутизация возвращается к жёсткой раскладке под новым именем"
+  },
+  {
+   "id": "route.adr-blind",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    правят = handoff.governing_adrs(решения, зона)",
+   "replace": "    правят = []",
+   "why": "решение, правящее зоной задачи, перестаёт удорожать её: работа внутри принятой архитектуры идёт той же моделью, что переименование, а ошибка там отменяет решение, а не строчку"
+  },
+  {
+   "id": "route.data-zone-blind",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    данные = data_rollback.touches_data(зона)",
+   "replace": "    данные = []",
+   "why": "зона потери данных перестаёт отличаться от кода: миграция в одном файле проходит как механическая правка, а у данных отката нет ни у кого"
+  },
+  {
+   "id": "route.mechanical-anything",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    if len(зона) != 1 or зона[0].rstrip().endswith(\"/\"):",
+   "replace": "    if False:",
+   "why": "механической объявляется любая задача — каталог целиком и работа с требованиями уезжают на дешёвый тир: экономия ровно там, где она стоит переделки"
+  },
+  {
+   "id": "route.reason-not-recorded",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "        progress.save(путь, состояние, когда)",
+   "replace": "        pass",
+   "why": "выбор тира нигде не записан: проверить потом, окупился ли дорогой тир, нечем — остаётся только верить на слово"
+  },
+  {
+   "id": "route.delivery-always-ok",
+   "file": "plugins/superstack/tools/model_route.py",
+   "find": "    if маршрутизация is False:",
+   "replace": "    if False:",
+   "why": "ниже порога версии хоста инструмент молчит и докладывает успех: дорогая задача тихо исполняется моделью сессии, а отчёт утверждает обратное"
+  }
+ ]
+}

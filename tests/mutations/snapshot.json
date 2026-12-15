@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "snapshot.digest-drifts-from-the-stamp",
+   "file": "data/plan-snapshot.json",
+   "find": " \"plan_digest\": \"sha256:2dd04984c5b49bd0d90d4fe1ad69c1ed1c2e97a45a8dfacdc09f7cdb0ca82f71\",",
+   "replace": " \"plan_digest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",",
+   "why": "снимок начинает говорить о другом плане, чем отметка в карте: сверка в клоне подтверждает не тот план, с которым карту сверяли"
+  }
+ ]
+}

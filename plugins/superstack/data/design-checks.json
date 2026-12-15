@@ -1,0 +1,965 @@
+{
+ "schema": "superstack.craft-rules.v1",
+ "about": "Правила дизайна SUPERSTACK. Основано на Impeccable (Copyright 2025 Paul Bakaus, Apache-2.0, коммит 2c8eadf) и Skills For Design Engineers (Copyright (c) 2026 Emil Kowalski, MIT, коммит f2a50de); переписано своими словами и изменено для SUPERSTACK: уровни, исключения, русские правила. Подробности в NOTICE.md.",
+ "levels": {
+  "blocks": "держит сдачу",
+  "warn": "один проход починки, остальное в отчет",
+  "advice": "только в отчет"
+ },
+ "validation": {
+  "date": "2026-12-06",
+  "how": "замер в браузере на 375 и 1440 на 10 хороших сайтах: linear.app, stripe.com, apple.com/ru, anthropic.com, github.com, figma.com, gov.uk, notion.com, tilda.cc, vk.company",
+  "rule": "правило с находкой больше чем на 2 из 10 понижается на уровень, причина в поле changed",
+  "result": "после понижений: ни одной находки уровня «блокирует» на 10 сайтах"
+ },
+ "rules": [
+  {
+   "id": "contrast",
+   "level": "warn",
+   "check": "code",
+   "what": "текст почти не читается: контраст ниже 3:1",
+   "fix": "поднять контраст: темнее текст или светлее фон",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "low-contrast"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "blocks_below": 3.0
+   },
+   "when": "фон измерим по стопке отрисовки; текст на картинке, видео или градиенте дает исход «не смог измерить», без блокировки",
+   "changed": "ниже 3:1 предупреждение, от 3 до 4.5 отдельное правило contrast-low; понижено после замера на 10 хороших сайтах 06.12.2026: ниже 3:1 у 3 из 10 (Stripe, Notion, Tilda), из «блокирует» в предупреждение"
+  },
+  {
+   "id": "contrast-low",
+   "level": "advice",
+   "check": "code",
+   "what": "слабый контраст текста: от 3 до 4.5",
+   "fix": "темнее текст или светлее фон до 4.5:1",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "low-contrast"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "body": 4.5,
+    "large": 3.0
+   },
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: так делают 3 из 10 (Linear, Apple, Stripe), уровень совет"
+  },
+  {
+   "id": "broken-image",
+   "level": "blocks",
+   "check": "code",
+   "what": "картинка не грузится или пустой src",
+   "fix": "поставить настоящую картинку или убрать тег",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "broken-image"
+   },
+   "lift": "слова человека",
+   "changed": "уровень: у источника предупреждение"
+  },
+  {
+   "id": "script-error",
+   "level": "blocks",
+   "check": "code",
+   "what": "ошибка скрипта при загрузке страницы",
+   "fix": "починить скрипт: без него ломаются появления и кнопки",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "script-error"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "content-hidden-at-rest",
+   "level": "blocks",
+   "check": "code",
+   "what": "текст остался невидимым после загрузки",
+   "fix": "показывать текст по умолчанию, анимацию появления делать поверх видимого",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "content-hidden-at-rest"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "text-overflow",
+   "level": "blocks",
+   "check": "code",
+   "what": "текст вылезает за свой контейнер или край экрана",
+   "fix": "перенос строк, min-width: 0, гибкая ширина",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "text-overflow"
+   },
+   "lift": "слова человека",
+   "when": "намеренная обрезка многоточием или line-clamp не считается",
+   "changed": "уровень: у источника предупреждение"
+  },
+  {
+   "id": "text-occlusion",
+   "level": "blocks",
+   "check": "code",
+   "what": "текст перекрыт другим элементом",
+   "fix": "развести слои или отступы",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "text-occlusion"
+   },
+   "lift": "слова человека",
+   "changed": "уровень: у источника предупреждение"
+  },
+  {
+   "id": "no-viewport",
+   "level": "blocks",
+   "check": "code",
+   "what": "нет meta viewport: на телефоне страница мелкая",
+   "fix": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека",
+   "changed": "вынесено в отдельное правило"
+  },
+  {
+   "id": "user-scalable-no",
+   "level": "blocks",
+   "check": "code",
+   "what": "запрещено увеличение страницы на телефоне",
+   "fix": "убрать user-scalable=no и maximum-scale=1",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "input-zoom",
+   "level": "warn",
+   "check": "code",
+   "what": "поле ввода меньше 16 px: iPhone приближает страницу при вводе",
+   "fix": "font-size полей ввода не меньше 16px",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "px": 16
+   },
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: поля 14 px у 3 из 10 (Stripe, Anthropic, GitHub), из «блокирует» в предупреждение"
+  },
+  {
+   "id": "cyrillic-font",
+   "level": "blocks",
+   "check": "code",
+   "what": "шрифт без кириллицы при русском тексте: буквы подменяются системным шрифтом",
+   "fix": "взять шрифт с кириллицей (подмножество cyrillic)",
+   "source": {
+    "project": "SUPERSTACK"
+   },
+   "lift": "слова человека",
+   "changed": "наше правило, у источников его нет"
+  },
+  {
+   "id": "gray-on-color",
+   "level": "warn",
+   "check": "code",
+   "what": "серый текст на цветном фоне выглядит грязным",
+   "fix": "оттенок цвета фона или почти белый",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "gray-on-color"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "tiny-text",
+   "level": "warn",
+   "check": "code",
+   "what": "основной текст мельче 12 px",
+   "fix": "основной текст от 14-16 px",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "tiny-text"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "px": 12
+   }
+  },
+  {
+   "id": "undersized-ui-text",
+   "level": "warn",
+   "check": "code",
+   "what": "текст кнопок, ссылок, подписей, ячеек мельче 11 px",
+   "fix": "не меньше 11 px",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "undersized-ui-text"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "px": 11
+   }
+  },
+  {
+   "id": "line-length",
+   "level": "warn",
+   "check": "code",
+   "what": "строки длиннее 80 знаков: глаз теряет начало следующей",
+   "fix": "max-width около 65-75ch",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "line-length"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "chars": 80
+   },
+   "when": "только если длинных строк больше одной; таблицы, код, подвал не считаются"
+  },
+  {
+   "id": "tight-leading",
+   "level": "advice",
+   "check": "code",
+   "what": "межстрочный меньше 1.3 размера шрифта",
+   "fix": "line-height 1.5-1.7 у основного текста",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "tight-leading"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "ratio": 1.3
+   },
+   "when": "только основной текст мельче 24 px",
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: 3 из 10, уровень совет"
+  },
+  {
+   "id": "wide-tracking",
+   "level": "warn",
+   "check": "code",
+   "what": "разрядка больше 0.05em на основном тексте",
+   "fix": "разрядку только коротким подписям капсом",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "wide-tracking"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "em": 0.05
+   }
+  },
+  {
+   "id": "all-caps-body",
+   "level": "warn",
+   "check": "code",
+   "what": "длинный текст капсом",
+   "fix": "капс только коротким подписям",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "all-caps-body"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "chars": 80
+   },
+   "when": "считается собственный текст элемента; кнопки и меню не считаются"
+  },
+  {
+   "id": "justified-text",
+   "level": "warn",
+   "check": "code",
+   "what": "выключка по ширине в узкой колонке дает реки пробелов",
+   "fix": "text-align: left",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "justified-text"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "skipped-heading",
+   "level": "warn",
+   "check": "code",
+   "what": "пропущен уровень заголовка",
+   "fix": "h1, затем h2, затем h3",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "skipped-heading"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "heading-rhythm",
+   "level": "warn",
+   "check": "code",
+   "what": "над заголовком места не больше, чем под ним",
+   "fix": "отступ сверху больше нижнего",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "heading-rhythm"
+   },
+   "lift": "слова человека",
+   "when": "по странице в целом"
+  },
+  {
+   "id": "flat-type-hierarchy",
+   "level": "warn",
+   "check": "code",
+   "what": "заголовки и текст почти одного размера",
+   "fix": "хотя бы один сильный шаг размера",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "flat-type-hierarchy"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "ratio": 1.25
+   },
+   "when": "разница меньше 1.25 раза на каждом шаге, то есть нет ни одного сильного шага"
+  },
+  {
+   "id": "body-text-viewport-edge",
+   "level": "advice",
+   "check": "code",
+   "what": "текст прилипает к краю экрана",
+   "fix": "внутренние поля у контейнера",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "body-text-viewport-edge"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "px": 16,
+    "px_narrow": 12,
+    "narrow_max_width": 480
+   },
+   "when": "меряется край самого текста, а не его блока",
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: 4 из 10, уровень совет"
+  },
+  {
+   "id": "cramped-padding",
+   "level": "warn",
+   "check": "code",
+   "what": "текст слишком близко к краю своей рамки",
+   "fix": "больше внутреннего отступа",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "cramped-padding"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "clipped-overflow",
+   "level": "advice",
+   "check": "code",
+   "what": "контейнер обрезает выпадающее содержимое",
+   "fix": "overflow: visible или вынести всплывающее наверх",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "clipped-overflow-container"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "nested-cards",
+   "level": "advice",
+   "check": "code",
+   "what": "карточки внутри карточек",
+   "fix": "разделять отступами, шрифтом и линиями",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "nested-cards"
+   },
+   "lift": "слова человека",
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: 4 из 10 (макеты интерфейса в карточках), уровень совет"
+  },
+  {
+   "id": "side-tab",
+   "level": "warn",
+   "check": "code",
+   "what": "полоса по одному краю скругленного блока",
+   "fix": "полная рамка, заливка или значок слева",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "side-tab"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "gradient-text",
+   "level": "warn",
+   "check": "code",
+   "what": "градиентный текст",
+   "fix": "сплошной цвет, акцент весом или размером",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "gradient-text"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "ai-color-palette",
+   "level": "warn",
+   "check": "code",
+   "what": "фиолетово-циановая «ИИ-палитра»",
+   "fix": "цвет из дизайн-системы проекта",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "ai-color-palette"
+   },
+   "lift": "слова человека или названный фирменный цвет",
+   "when": "фиолетовый градиент или циан на темном; плоский неон на темном только вместе со вторым признаком"
+  },
+  {
+   "id": "dark-glow",
+   "level": "warn",
+   "check": "code",
+   "what": "цветное свечение вокруг элементов",
+   "fix": "тень со сдвигом и мягким размытием",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "dark-glow"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "radial-halo",
+   "level": "warn",
+   "check": "code",
+   "what": "радиальный цветной ореол на фоне",
+   "fix": "ровный фон или осмысленная текстура",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "radial-halo"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "kicker-above-heading",
+   "level": "warn",
+   "check": "code",
+   "what": "маленькая подпись капсом над заголовком",
+   "fix": "убрать подпись, заголовок говорит сам",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "kicker-above-heading"
+   },
+   "lift": "слова человека",
+   "changed": "у источника запрет без исключений; у нас предупреждение, снимается словами человека"
+  },
+  {
+   "id": "hero-eyebrow-chip",
+   "level": "warn",
+   "check": "code",
+   "what": "«пилюля» над главным заголовком",
+   "fix": "убрать",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "hero-eyebrow-chip"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "numbered-section-labels",
+   "level": "advice",
+   "check": "code",
+   "what": "номера разделов 01/02/03",
+   "fix": "убрать, если порядок ничего не значит",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "numbered-section-labels"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "marquee",
+   "level": "advice",
+   "check": "code",
+   "what": "бегущая строка",
+   "fix": "статичный список",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "marquee"
+   },
+   "lift": "слова человека",
+   "when": "по коду не видно, живые ли данные"
+  },
+  {
+   "id": "pulsing-dot",
+   "level": "advice",
+   "check": "code",
+   "what": "пульсирующая точка",
+   "fix": "пульс только у живых данных",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "pulsing-dot"
+   },
+   "lift": "слова человека",
+   "when": "по коду не видно, живые ли данные"
+  },
+  {
+   "id": "hard-offset-shadow",
+   "level": "advice",
+   "check": "code",
+   "what": "жесткая тень со сдвигом без размытия",
+   "fix": "мягкая тень или убрать",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "hard-offset-shadow"
+   },
+   "lift": "слова человека или направление «необрутализм»"
+  },
+  {
+   "id": "repeating-stripes",
+   "level": "advice",
+   "check": "code",
+   "what": "полосатая заливка повторяющимся градиентом",
+   "fix": "ровная поверхность",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "repeating-stripes-gradient"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "overused-font",
+   "level": "advice",
+   "check": "code",
+   "what": "заезженный шрифт латиницы",
+   "fix": "шрифт с характером и полной кириллицей",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "overused-font"
+   },
+   "lift": "слова человека",
+   "when": "только латиница; для русского текста Inter и Roboto допустимы",
+   "changed": "у источника предупреждение для всех текстов; у нас совет и свой список замен с кириллицей"
+  },
+  {
+   "id": "design-system-off",
+   "level": "advice",
+   "check": "code",
+   "what": "шрифт, радиус или размер вне дизайн-системы проекта",
+   "fix": "взять значение из системы или дописать систему",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "design-system-font"
+   },
+   "lift": "слова человека",
+   "changed": "три правила источника объединены; цвета проверяет theme.py"
+  },
+  {
+   "id": "hero-metric",
+   "level": "warn",
+   "check": "judge",
+   "what": "шаблон «большая цифра и маленькая подпись»",
+   "fix": "показать содержание, а не цифру ради цифры",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "file": "skill/reference/craft-floor.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "emoji-icons",
+   "level": "warn",
+   "check": "judge",
+   "what": "эмодзи или символы вместо набора иконок",
+   "fix": "иконки из одной библиотеки, одной толщины",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "file": "skill/reference/craft-floor.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "mono-costume",
+   "level": "warn",
+   "check": "judge",
+   "what": "моноширинный шрифт «для технологичности»",
+   "fix": "моноширинный только для кода и цифр",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "file": "skill/reference/craft-floor.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "icon-tile-stack",
+   "level": "warn",
+   "check": "judge",
+   "what": "значок в квадратике над заголовком карточки",
+   "fix": "значок рядом с заголовком или без него",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "icon-tile-stack"
+   },
+   "lift": "слова человека",
+   "changed": "у источника детектор; у нас судья: эвристика с низкой точностью"
+  },
+  {
+   "id": "monotonous-spacing",
+   "level": "warn",
+   "check": "judge",
+   "what": "одинаковые отступы везде",
+   "fix": "тесные группы и щедрые разрывы",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "rule": "monotonous-spacing"
+   },
+   "lift": "слова человека",
+   "changed": "у источника детектор; у нас судья: эвристика с низкой точностью"
+  },
+  {
+   "id": "states",
+   "level": "warn",
+   "check": "judge",
+   "what": "нет состояний hover, disabled, loading, error, empty",
+   "fix": "нарисовать каждое состояние",
+   "source": {
+    "project": "Impeccable",
+    "commit": "2c8eadf",
+    "version": "4.13.1",
+    "license": "Apache-2.0",
+    "file": "skill/reference/craft-floor.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "transition-all",
+   "level": "warn",
+   "check": "code",
+   "what": "transition: all",
+   "fix": "перечислить свойства: transform, opacity",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "scale-zero",
+   "level": "warn",
+   "check": "code",
+   "what": "появление из scale(0)",
+   "fix": "scale(0.95) вместе с opacity",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "ease-in-ui",
+   "level": "warn",
+   "check": "code",
+   "what": "ease-in у элементов интерфейса: кажется медленным",
+   "fix": "ease-out, кривая cubic-bezier(0.23, 1, 0.32, 1)",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека",
+   "when": "ease-in-out не считается"
+  },
+  {
+   "id": "slow-ui-motion",
+   "level": "advice",
+   "check": "code",
+   "what": "анимация интерфейса дольше 300 мс",
+   "fix": "100-250 мс; модальные окна и шторки до 500, тосты 400",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "ms": 300,
+    "modal_ms": 500,
+    "toast_ms": 400
+   },
+   "when": "по CSS модальное окно не отличить, поэтому совет с местом"
+  },
+  {
+   "id": "layout-animation",
+   "level": "advice",
+   "check": "code",
+   "what": "анимируются ширина, высота, отступы",
+   "fix": "transform и opacity",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/animation-performance/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "no-reduced-motion",
+   "level": "warn",
+   "check": "code",
+   "what": "анимации есть, а prefers-reduced-motion не учтен",
+   "fix": "мягче, но не ноль: оставить прозрачность, убрать движение",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "no-active-state",
+   "level": "advice",
+   "check": "code",
+   "what": "у основной кнопки нет отклика на нажатие",
+   "fix": "transform: scale(0.97) на :active",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/emil-design-eng/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "hover-on-touch",
+   "level": "warn",
+   "check": "code",
+   "what": "hover без проверки, что есть мышь: на телефоне залипает",
+   "fix": "@media (hover: hover) and (pointer: fine)",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "tap-target",
+   "level": "advice",
+   "check": "code",
+   "what": "кнопка или поле меньше 24 px для пальца",
+   "fix": "увеличить область нажатия, лучше до 44 px",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "px": 24
+   },
+   "when": "кнопки и поля; ссылки текстом и спрятанное не считаются",
+   "changed": "понижено после замера на 10 хороших сайтах 06.12.2026: порог 44 давал находку на всех 10; 24 px как в WCAG 2.2 AA (2.5.8); и с ним 8 из 10 (точки каруселей), уровень совет"
+  },
+  {
+   "id": "vh-on-mobile",
+   "level": "warn",
+   "check": "code",
+   "what": "100vh на телефоне режется адресной строкой",
+   "fix": "100dvh",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "safe-area",
+   "level": "warn",
+   "check": "code",
+   "what": "viewport-fit=cover без safe-area: содержимое уходит под вырез",
+   "fix": "padding env(safe-area-inset-*)",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/mobile-native/SKILL.md"
+   },
+   "lift": "слова человека"
+  },
+  {
+   "id": "stress-overflow",
+   "level": "warn",
+   "check": "code",
+   "what": "на длинных данных текст вылезает или перекрывается: длинное имя, большая сумма, длинный список",
+   "fix": "перенос строк, min-width: 0, числа и суммы не обрезать, имена переносить",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/break-ui/SKILL.md"
+   },
+   "lift": "слова человека",
+   "when": "только на снимке телефона, данные подменяются в браузере, файлы проекта не трогаются",
+   "changed": "у источника ручной разбор; у нас автоматическая подмена текста в браузере перед замером"
+  },
+  {
+   "id": "layout-shift",
+   "level": "advice",
+   "check": "code",
+   "what": "макет прыгает при загрузке",
+   "fix": "размеры картинок и шрифтов заранее",
+   "source": {
+    "project": "Skills For Design Engineers (Emil Kowalski)",
+    "commit": "f2a50de",
+    "license": "MIT",
+    "file": "skills/fix-layout-shift/SKILL.md"
+   },
+   "lift": "слова человека",
+   "threshold": {
+    "cls": 0.1
+   },
+   "when": "медленная сеть, без кеша, ширины 390 и 1440; движение по действию человека не считается",
+   "changed": "порог 0.1 наш (граница «хорошо» у Core Web Vitals); у источника числа нет; понижено после замера на 10 хороших сайтах 06.12.2026: 3 из 10 (Figma, Tilda, VK), уровень совет"
+  }
+ ]
+}

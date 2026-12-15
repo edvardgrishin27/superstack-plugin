@@ -1,0 +1,85 @@
+{
+ "mechanisms": [
+  {
+   "id": "PLAT.unverified-is-said-out-loud",
+   "layer": "дистрибуция",
+   "mechanism": "непроверенная платформа называется вслух на старте, а не выясняется человеком по непонятным ошибкам",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "def verdict"
+   }
+  },
+  {
+   "id": "PLAT.what-breaks-is-named",
+   "layer": "дистрибуция",
+   "mechanism": "на непроверенной платформе названо поимённо, что именно не работает — не «возможны проблемы»",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "ЗАВИСИТ_ОТ_ОБОЛОЧКИ"
+   }
+  },
+  {
+   "id": "PLAT.python-part-still-works",
+   "layer": "дистрибуция",
+   "mechanism": "питоновская часть остаётся рабочей там, где нет оболочки: инструменты не падают, а объявляют деградацию",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "def degraded"
+   }
+  },
+  {
+   "id": "PLAT.command-survives-backslashes",
+   "layer": "дистрибуция",
+   "mechanism": "команда проекта разбирается по правилам платформы: обратный слэш в пути не считается экранированием",
+   "evidence": {
+    "file": "plugins/superstack/tools/bar.py",
+    "contains": "posix=os.name != \"nt\""
+   }
+  },
+  {
+   "id": "PLAT.unknown-lock-means-alive",
+   "layer": "дистрибуция",
+   "mechanism": "там, где живость чужого процесса не спросить, замок считается живым — цена ошибки в другую сторону выше",
+   "evidence": {
+    "file": "plugins/superstack/tools/prove_tests.py",
+    "contains": "if os.name == \"nt\":"
+   }
+  },
+  {
+   "id": "PLAT.progress-lock-works-without-posix",
+   "layer": "дистрибуция",
+   "mechanism": "замок на файл хода стройки берётся вызовом той платформы, где он взят: там, где POSIX-запирания нет, работает запирание области файла, а не падение инструмента, которым пишется каждый шаг волны; замка не досталось — сказано вслух один раз, а не молча",
+   "evidence": {
+    "file": "plugins/superstack/tools/atomic_store.py",
+    "contains": "msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, _ОБЛАСТЬ_ЗАМКА)"
+   }
+  },
+  {
+   "id": "PLAT.liveness-never-kills-the-watchdog",
+   "layer": "дистрибуция",
+   "mechanism": "проверка «жив ли сторож» не зовёт сигнал там, где сигнала нет: на Windows та же строка не спрашивает, а завершает процесс, и охрана стоит теперь во всех трёх копиях этого кода — включая единственную, которая едет к людям",
+   "evidence": {
+    "file": "plugins/superstack/tools/watchdog.py",
+    "contains": "if os.name == \"nt\":"
+   }
+  },
+  {
+   "id": "PLAT.tool-count-is-measured",
+   "layer": "дистрибуция",
+   "mechanism": "число инструментов в паспорте платформы считается измерением папки, а не переписывается числом в текст: рядом стояли «65» и «67» при настоящих семидесяти с лишним, и обе цифры выглядели одинаково уверенно",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "len(list(Path(__file__).resolve().parent.glob(\"*.py\")))"
+   }
+  },
+  {
+   "id": "PLAT.windows-deficits-are-named-in-full",
+   "layer": "дистрибуция",
+   "mechanism": "паспорт платформы называет то, что задевает продукт: самозапуск зовёт толкователь языка одним именем и молчит, если он назван иначе; русские буквы в окне команд выходят нечитаемыми; однострочные обёртки .sh не исполняются. Прежде единственным дефицитом значились права в наборе — с припиской «сам продукт это не задевает»",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "\"самозапуск на старте и в конце сеанса\""
+   }
+  }
+ ]
+}

@@ -68,6 +68,7 @@ BUILTINS = {
     "verify": ("verify.py", "зелено ли сейчас"),
     "mutations": ("prove_tests.py", "держатся ли тесты при внесённой поломке"),
     "doctor": ("project_doctor.py", "можно ли доверять зелёному в этом репозитории"),
+    "theme": ("theme.py", "цвета и шрифты продукта взяты из утверждённого дизайна"),
 }
 
 #: Куда смотреть за планкой. Первый путь — рабочий, второй остался обещанием
@@ -206,12 +207,9 @@ def human(v: dict) -> str:
     return "\n".join(строки)
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _utf8_stdio() -> None:

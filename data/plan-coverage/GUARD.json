@@ -1,0 +1,40 @@
+{
+ "mechanisms": [
+  {
+   "id": "GUARD.checks-catalog",
+   "layer": "L5 гарантии",
+   "mechanism": "каталог из 571 проверки по первоисточникам (OWASP Top 10 2025, ASVS 5.0, CWE Top 25, NIST 800-63B, OWASP LLM и Agentic, NIST AI 100-2e2025, MCP): три уровня важности, десять тем, 472 пункта с числовым порогом",
+   "evidence": {
+    "file": "plugins/superstack/data/checks-catalog.json",
+    "contains": "superstack.checks-catalog.v1"
+   }
+  },
+  {
+   "id": "GUARD.pack-by-capability",
+   "layer": "L5 гарантии",
+   "mechanism": "набор отбирается двумя осями: тип продукта И что в нём есть (вход, платежи, ии, файлы, фон, объёмы, роли, перс-данные); тема без своей возможности не показывается — лендингу 33 обязательные вместо 104",
+   "evidence": {
+    "file": "plugins/superstack/tools/security_pack.py",
+    "contains": "def needed_topics(has: list, data: dict = None) -> list:"
+   }
+  },
+  {
+   "id": "GUARD.page-is-not-a-frame",
+   "layer": "L5 гарантии",
+   "mechanism": "проверка «это ещё каркас»: считает видимые заглушки и пустые блоки, отказывается признавать страницу результатом и печатает список вопросов к человеку",
+   "evidence": {
+    "file": "plugins/superstack/tools/page_check.py",
+    "contains": "caркас = len(seen) > PLACEHOLDER_LIMIT"
+   }
+  },
+  {
+   "id": "GUARD.repair-ladder",
+   "layer": "L5 гарантии",
+   "mechanism": "лестница починки: недоделка идёт тому же исполнителю, отказ — сразу в свежий контекст, дальше другой подход; четыре попытки, пятой нет; причина называется до починки",
+   "evidence": {
+    "file": "plugins/superstack/tools/review.py",
+    "contains": "def repair_route(data: dict, kind: str, reason: str = \"\") -> dict:"
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "gates.g2-unrun-coverage-passes",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    if cov is None:",
+   "replace": "    if False:",
+   "why": "незапущенная независимая сверка становится неотличимой от чистой — гейт выдаёт неведение за порядок ровно тогда, когда его никто не запускал"
+  },
+  {
+   "id": "gates.g3-backward-off",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    backward = [t[\"id\"] for t in rows if not (t.get(\"requirements\") or [])]",
+   "replace": "    backward = []",
+   "why": "обратная трассируемость выключена: работа, которую никто не заказывал, проходит гейт — она съедает контекст, путает приёмку и не имеет владельца"
+  },
+  {
+   "id": "gates.g4-unrun-blind-passes",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    if blind is None:",
+   "replace": "    if False:",
+   "why": "незапущенная слепая приёмка проходит гейт — всё остаётся сверенным только со спекой, то есть с собственным пересказом просьбы"
+  },
+  {
+   "id": "gates.g4-drift-blind",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    blind = data.get(\"blind\") or {}",
+   "replace": "    return []  # МУТАЦИЯ: расхождения не ищутся\n    blind = data.get(\"blind\") or {}",
+   "why": "расхождение манифеста со слепой приёмкой не вычисляется — манифест остаётся утверждающим то, что независимая проверка отрицает, и по нему пишется отчёт человеку"
+  },
+  {
+   "id": "gates.g4-unchecked-done-passes",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "            if r[\"status\"] != mf.DONE:",
+   "replace": "            if r[\"status\"] != mf.DONE or True:",
+   "why": "требование, объявленное готовым и НИ РАЗУ не оценённое слепой приёмкой, снова молча пропускается — все четыре гейта зеленеют ровно на том, ради чего приёмка и заведена, а по такому манифесту пишется отчёт человеку"
+  },
+  {
+   "id": "gates.g4-alien-verdict-is-neutral",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "        if c.get(\"verdict\") not in VERDICTS:",
+   "replace": "        if c.get(\"verdict\") not in VERDICTS and False:",
+   "why": "вердикт вне набора «реализовано / частично / нет» снова читается как нейтральный: неразобранный результат чужой проверки не совпадает ни с одной веткой и не считается расхождением"
+  },
+  {
+   "id": "gates.g4-idless-row-dropped",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "        if not rid:",
+   "replace": "        if not rid and False:",
+   "why": "запись приёмки без id снова выбрасывается молча — приёмка становится короче, чем была, и расхождения считаются по остатку, который никто не объявлял полным"
+  },
+  {
+   "id": "gates.partial-run-passes",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "        \"passed\": not red and not grey and not a[\"broken\"] and not a[\"unmeasured\"],",
+   "replace": "        \"passed\": not red and not a[\"broken\"] and not a[\"unmeasured\"],",
+   "why": "одни ворота покупают «гейты взяты»: частичный прогон становится неотличим от полного"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "precompact.no-session-id-sanitization",
+   "file": "plugins/superstack/hooks/precompact.py",
+   "find": "    чистое = re.sub(r\"[^A-Za-z0-9_-]\", \"\", session_id or \"\")",
+   "replace": "    чистое = (session_id or \"\")",
+   "why": "снята очистка session_id: значение вроде ../../evil выводит запись копии за пределы каталога состояния или ломает запись вовсе"
+  },
+  {
+   "id": "precompact.disable-flag-ignored",
+   "file": "plugins/superstack/hooks/precompact.py",
+   "find": "    if os.environ.get(\"SUPERSTACK_DISABLE\") == \"1\":\n        return 0",
+   "replace": "    if False:\n        return 0",
+   "why": "снят аварийный выключатель: SUPERSTACK_DISABLE=1 перестаёт останавливать хук, диск пишется вопреки явному запрету"
+  }
+ ]
+}

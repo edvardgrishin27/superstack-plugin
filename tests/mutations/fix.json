@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "fix.reports-last-broken-not-first",
+   "file": "plugins/superstack/tools/fix.py",
+   "find": "        if not ok:\n            return {\n                \"status\": \"broken\", \"broken_index\": i, \"total\": total,\n                \"link\": label, \"tried\": tried, \"detail\": detail,\n                \"ok_count\": i - 1, \"next\": fix_cmd, \"checked\": checked,\n            }\n    return {",
+   "replace": "        if not ok:\n            last_broken = (i, label, tried, detail, fix_cmd)\n    if 'last_broken' in dir():\n        i, label, tried, detail, fix_cmd = last_broken\n        return {\n            \"status\": \"broken\", \"broken_index\": i, \"total\": total,\n            \"link\": label, \"tried\": tried, \"detail\": detail,\n            \"ok_count\": i - 1, \"next\": fix_cmd, \"checked\": checked,\n        }\n    return {",
+   "why": "если цепочка не останавливается на первом разорванном звене, человеку называют не то звено (последнее вместо первого), и он чинит не в том порядке — звенья до настоящего разрыва молча пропускаются; проверено буквально: тест краснеет (broken_index 4 вместо ожидаемого 2)"
+  },
+  {
+   "id": "fix.pause-link-dictates-a-shell-command",
+   "file": "plugins/superstack/tools/fix.py",
+   "find": "     \"скажи «включи» или позови /stop — сама пауза не пройдёт\"),",
+   "replace": "     \"sh tools/pause.sh off\"),",
+   "why": "звено «пауза» снова отвечает командой оболочки с путём к .sh: не-разработчик её не наберёт, на Windows sh нет, а относительный путь работает только из папки плагина"
+  },
+  {
+   "id": "fix.link-names-a-hook-to-the-human",
+   "file": "plugins/superstack/tools/fix.py",
+   "find": "    (\"hooks\", \"автоматические проверки\", _link_hooks,\n     \"переустанови плагин — автоматическая проверка ссылается на файл, которого нет\"),",
+   "replace": "    (\"hooks\", \"подключение хуков\", _link_hooks,\n     \"переустанови плагин — хук ссылается на файл, которого нет\"),",
+   "why": "разорванное звено снова называется человеку словом из чужого словаря: /fix зовут словами «что-то сломалось», и единственный совет, который получает не-разработчик, начинается с термина, которого он не знает — сам скилл /fix ровно это про него и пишет"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w12s1.contrast-low-blocks",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "                    F.append(находка(\"contrast\" if отношение < 3 else \"contrast-low\", где, 0, текст))",
+   "replace": "                    F.append(находка(\"contrast\", где, 0, текст))",
+   "why": "слабый контраст, который есть у Linear и Apple, держит сдачу новичка"
+  },
+  {
+   "id": "w12s1.tap-target-links",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "  if (vw < 600) for (const e of document.querySelectorAll('button,input,select,textarea,[role=button]')) {",
+   "replace": "  if (vw < 600) for (const e of document.querySelectorAll('a,button,input,select,textarea,[role=button]')) {",
+   "why": "каждая ссылка текстом помечена маленькой целью: шум на любом сайте"
+  },
+  {
+   "id": "w12s1.contrast-by-ancestors",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    const под = document.elementsFromPoint(x, y);\n    const i0 = под.indexOf(e); if (i0 < 0) return undefined;",
+   "replace": "    const под = []; for (let n = e; n; n = n.parentElement) под.push(n);\n    const i0 = 0;",
+   "why": "контраст считается по предкам: белый текст на фото меряется против белого"
+  }
+ ]
+}

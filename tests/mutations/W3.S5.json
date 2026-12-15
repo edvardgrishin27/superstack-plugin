@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "design.alpha-dropped",
+   "file": "plugins/superstack/tools/design_color.py",
+   "find": "    if а_верх >= 1.0:\n        return верх",
+   "replace": "    if True:\n        return верх",
+   "why": "прозрачность снова отбрасывается: текст в 30% белого на чёрном получает 19.78:1 и проходит, а на экране он едва виден"
+  },
+  {
+   "id": "design.transparent-base-computed",
+   "file": "plugins/superstack/tools/design_color.py",
+   "find": "    if а_фон is None or а_фон < 1.0:\n        return None",
+   "replace": "    if а_фон is None:\n        return None",
+   "why": "контраст на прозрачной подложке считается как на непрозрачной: «проверено» там, где подложку не знает никто"
+  },
+  {
+   "id": "design.accent-text-unchecked",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    if \"текст_на_акценте\" in токены:\n        пары.append",
+   "replace": "    if False:\n        пары.append",
+   "why": "текст на кнопке акцентного цвета не проверяется: нечитаемая главная кнопка проходит гейт"
+  },
+  {
+   "id": "design.var-counted-as-family",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        стек = _раскрыть(стек, объявления)",
+   "replace": "        стек = стек",
+   "why": "переменные шрифта считаются семействами по имени: честные два шрифта через var() блокируют все интерфейсные таски"
+  },
+  {
+   "id": "design.unknown-role-allowed",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        лишние = [k for k in токены if k not in РОЛИ + НЕОБЯЗАТЕЛЬНЫЕ]",
+   "replace": "        лишние = []",
+   "why": "закрытый список ролей становится открытым: палитра без иерархии проходит гейт"
+  },
+  {
+   "id": "design.optional-role-not-in-boards",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "        for роль in РОЛИ + НЕОБЯЗАТЕЛЬНЫЕ:",
+   "replace": "        for роль in РОЛИ:",
+   "why": "цвет необязательной роли не сверяется с досками: цвет ошибки снова выбирает строитель"
+  },
+  {
+   "id": "design.mono-counted",
+   "file": "plugins/superstack/tools/design_pull.py",
+   "find": "    return len(ш[\"обычные\"]) + (len(ш[\"моно\"]) if len(ш[\"моно\"]) > 1 else 0)",
+   "replace": "    return len(ш[\"обычные\"]) + len(ш[\"моно\"])",
+   "why": "моноширинный шрифт блоков кода считается третьим голосом: дизайн с двумя шрифтами и кодом не проходит"
+  }
+ ]
+}

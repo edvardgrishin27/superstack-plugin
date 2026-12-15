@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "host.unverified-marked-verified",
+   "file": "plugins/superstack/data/hosts/codex.json",
+   "find": "  {\"id\": \"session-journals\", \"status\": \"не проверено\",",
+   "replace": "  {\"id\": \"session-journals\", \"status\": \"проверено\",",
+   "why": "путь журналов из сторонних разборов выдаётся за проверенный по документации: замер на втором хосте опирается на догадку"
+  },
+  {
+   "id": "host.required-row-missing",
+   "file": "plugins/superstack/data/hosts/codex.json",
+   "find": "  {\"id\": \"hook-trust\", \"status\": \"проверено\",",
+   "replace": "  {\"id\": \"hook-trust-x\", \"status\": \"проверено\",",
+   "why": "строка о доверии хукам пропала: установка на втором хосте молча не скажет человеку, что хуки надо проверить"
+  }
+ ]
+}

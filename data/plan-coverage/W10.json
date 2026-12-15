@@ -1,0 +1,40 @@
+{
+ "mechanisms": [
+  {
+   "id": "W10.S1.deepseek-host",
+   "layer": "хост",
+   "mechanism": "DeepSeek Harness — четвертый хост: данные внутри проекта (.superstack/host, вне снимков и git), потому что песочница не пускает в ~/.dsh; журналов расхода нет, тир помощника «неизвестно», проверка платформы называет различия; все по файлу возможностей с адресом и датой",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "        путь = прогон / \"host\""
+   }
+  },
+  {
+   "id": "W10.S2.deepseek-words-only-from-questions",
+   "layer": "L5 гарантии",
+   "mechanism": "на DeepSeek Harness слова человека берутся только из ответов ask_user_question: хук сообщений получает весь шаг вместе со служебным текстом оболочки и ответом нашего гейта, и записать его словами человека значило бы принять собственный текст за согласие",
+   "evidence": {
+    "file": "plugins/superstack/tools/said.py",
+    "contains": "        if host.хост() == host.DEEPSEEK:\n            return"
+   }
+  },
+  {
+   "id": "W10.S3.deepseek-mode",
+   "layer": "хост",
+   "mechanism": "мост хуков DeepSeek Harness ставится в отдельный режим SUPERSTACK — копию стандартного из дампа конфигурации этой же версии: в корне профиля мост сессий не слышит",
+   "evidence": {
+    "file": "plugins/superstack/tools/dsh_package.py",
+    "contains": "    блок[0] = \"- id: preset-superstack\""
+   }
+  },
+  {
+   "id": "W10.S6.design-by-files",
+   "layer": "интерфейс",
+   "mechanism": "на хостах без холста записанный этап дизайна не откатывается к «Описали, что строим», когда дизайн лежит файлами в папке дизайна; записанное ожидание человека на том же этапе не превращается в «работаю я»",
+   "evidence": {
+    "file": "plugins/superstack/tools/derive_phase.py",
+    "contains": "    владелец = HUMAN if same and was.get(\"owner\") == HUMAN else got[\"owner\"]"
+   }
+  }
+ ]
+}

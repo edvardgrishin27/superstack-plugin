@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "reference.polish-runs-without-a-sample",
+   "file": "plugins/superstack/tools/reference.py",
+   "find": "    if not есть:",
+   "replace": "    if False:",
+   "why": "доводка разрешается без образца: цикл сравнения идёт сверять работу с вкусом модели, и человек впервые видит этот вкус на сдаче"
+  }
+ ]
+}

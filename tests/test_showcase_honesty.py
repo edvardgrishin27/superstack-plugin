@@ -47,7 +47,11 @@ class TestGateNamesItsOwnRelease(unittest.TestCase):
         self.project.mkdir()
         self.plug = base / "plug"
         (self.plug / "hooks").mkdir(parents=True)
-        (self.plug / "tools").mkdir(parents=True)
+        # Настоящая раскладка: фразу отпуска хук берёт из словаря плагина.
+        shutil.copytree(PKG / "tools", self.plug / "tools",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        (self.plug / "tools" / "verify.py").unlink()
+        shutil.copytree(PKG / "data", self.plug / "data")
         self.script = self.plug / "hooks" / "verify-gate.py"
         shutil.copy2(GATE, self.script)
 

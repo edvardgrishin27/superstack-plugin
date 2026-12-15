@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "checkpoint.target-is-the-latest-snapshot",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "next((s for s in снимки if _возврат_меняет_папку(root, s[\"sha\"])),\n                None)",
+   "replace": "снимки[0]",
+   "why": "«верни как было» берёт самый свежий снимок, равный текущей папке: человек слышит «верну», а правка остаётся на месте"
+  },
+  {
+   "id": "checkpoint.back-to-an-equal-snapshot-succeeds",
+   "file": "plugins/superstack/tools/checkpoint.py",
+   "find": "    if not _возврат_меняет_папку(root, sha):",
+   "replace": "    if False:",
+   "why": "возврат к снимку, равному папке, кончается кодом 0 и словами «файлы вернулись», хотя ничего не изменилось"
+  },
+  {
+   "id": "change.no-snapshot-bootstrap",
+   "file": "plugins/superstack/skills/change/SKILL.md",
+   "find": "checkpoint.py\" . init",
+   "replace": "checkpoint.py\" . list",
+   "why": "правка в папке без снимков идёт без точки возврата, а человеку об этом не говорят"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "look.no-verdict-required",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "        return {\"code\": RED, \"lines\": [\"вид ещё не оценил независимый судья\"]}",
+   "replace": "        return {\"code\": OK, \"lines\": [\"вид ещё не оценил независимый судья\"]}",
+   "why": "фаза 5.5 проходит без вердикта судьи: шаблонный интерфейс уходит к человеку, как и раньше"
+  },
+  {
+   "id": "look.fingerprint-not-checked",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "    if вердикт.get(\"shots\") != есть:",
+   "replace": "    if False:",
+   "why": "вердикт не сверяется со снимками: после переделки страницы старое «нет шаблона» продолжает действовать"
+  },
+  {
+   "id": "look.place-optional",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "        elif ответ == \"есть\" and not место:",
+   "replace": "        elif False:",
+   "why": "«есть» без места принимается: строителю нечего исправлять, находка висит словом"
+  },
+  {
+   "id": "look.third-round-passes",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "        return {\"code\": RED, \"findings\": плохо, \"to_human\": True, \"lines\": [",
+   "replace": "        return {\"code\": OK, \"findings\": плохо, \"to_human\": True, \"lines\": [",
+   "why": "третий круг отдаёт зелёный при нерешённых находках: шаблон проходит, потому что надоело чинить"
+  },
+  {
+   "id": "look.phase-skips-check",
+   "file": "plugins/superstack/skills/go/phases/5.5-глазами.md",
+   "find": "python3 \"$CLAUDE_PLUGIN_ROOT/tools/look_verdict.py\" check .\n",
+   "replace": "",
+   "why": "фаза не зовёт ворота судьи: вердикт есть, а пропускает его никто не проверяет"
+  },
+  {
+   "id": "look.missing-sign-accepted",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "    ошибки += [f\"нет ответа на признак «{pid}»\" for pid in ids if pid not in строки]",
+   "replace": "    ошибки += []",
+   "why": "ответ без строки на признак принимается: судья молча пропустил самый неудобный признак"
+  },
+  {
+   "id": "look.prose-accepted",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "            ошибки.append(f\"строка {n} не по форме: «{сырая.strip()[:60]}»\")",
+   "replace": "            pass",
+   "why": "свободная проза в ответе принимается: «в целом неплохо» снова заменяет разбор по признакам"
+  },
+  {
+   "id": "report.judge-silent",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "        \"судья\": судья(run.resolve().parent),",
+   "replace": "        \"судья\": None,",
+   "why": "отчёт молчит о судье вида: человек не знает, смотрел ли вид кто-то независимый и что он нашёл"
+  }
+ ]
+}

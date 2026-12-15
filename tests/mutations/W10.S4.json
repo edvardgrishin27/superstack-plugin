@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "w10s4.ribbon-dot-glued",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  ol.phases li::before { left: 0; top: .72rem; }\n",
+   "replace": "",
+   "why": "в узкой панели точка станции прилипает к слову соседней станции"
+  },
+  {
+   "id": "w10s4.now-station-jumps",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  ol.phases li, ol.phases li[data-state=\"now\"] {",
+   "replace": "  ol.phases li {",
+   "why": "текущая станция в ленте выше остальных, строка скачет"
+  },
+  {
+   "id": "w10s4.run-without-name",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if not data.get(\"project\") and path.parent.name == \".superstack\":",
+   "replace": "    if False:",
+   "why": "ход без init показывает «без названия» вместо имени проекта"
+  },
+  {
+   "id": "w10s4.numbers-indented",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  .pg:nth-child(odd) { padding-left: 0; }\n",
+   "replace": "",
+   "why": "в узкой панели вторая строка чисел съезжает вправо от первой"
+  }
+ ]
+}

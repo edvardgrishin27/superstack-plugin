@@ -1,0 +1,88 @@
+{
+ "mutations": [
+  {
+   "id": "manifest.quote-not-checked",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    if nq in nb:\n        return True, \"\"",
+   "replace": "    if True:\n        return True, \"\"",
+   "why": "«дословно» перестаёт проверяться: пересказ записывается как цитата из брифа, и все проверки ниже честно сверяются с ним вместо слов человека"
+  },
+  {
+   "id": "manifest.brief-may-be-edited",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    if data.get(\"brief_sha\") and sha(p) != data[\"brief_sha\"]:",
+   "replace": "    if False:",
+   "why": "эталон можно подогнать под результат: подправленный бриф перестаёт замечаться, и расхождение исчезает вместе с уликой"
+  },
+  {
+   "id": "manifest.drop-without-the-humans-words",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    if not said.strip():",
+   "replace": "    if False:",
+   "why": "требование снимается без слов человека — «мне показалось неважным» и «человек передумал» дают одну и ту же строку"
+  },
+  {
+   "id": "manifest.set-reaches-dropped",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    if status == DROPPED:",
+   "replace": "    if False:",
+   "why": "агент выставляет «отменено» сам, минуя единственную узкую дверь — это и есть тихая потеря требования"
+  },
+  {
+   "id": "manifest.addition-without-parent",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "        if not parent:\n            raise ValueError(\n                f\"{rid}: добавка обязана назвать родительское требование \"",
+   "replace": "        if False:\n            raise ValueError(\n                f\"{rid}: добавка обязана назвать родительское требование \"",
+   "why": "добавка без родительского требования — это другой проект, выросший рядом с заказанным"
+  },
+  {
+   "id": "manifest.proportion-unbounded",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "        if a + 1 > r_g:",
+   "replace": "        if False:",
+   "why": "мера снята: своих добавок может стать больше, чем требований человека"
+  },
+  {
+   "id": "manifest.audit-trusts-the-file",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "                ok, hint = quote_is_in_brief(r[\"quote\"], text)",
+   "replace": "                ok, hint = True, \"\"",
+   "why": "цитаты не перепроверяются при аудите — правка файла руками проходит незамеченной, и проверка держит ровно до первого такого раза"
+  },
+  {
+   "id": "manifest.status-reason-overwrites-the-basis",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "    if reason:\n        r[\"reason\"] = reason",
+   "replace": "    if reason:\n        r[\"basis\"] = reason",
+   "why": "причина статуса затирает основание требования — у подразумеваемой строки, у которой цитаты нет по определению, стирается то, чем она является: в таблице для человека вместо «требует, чтобы фотографии существовали» оказывается «подтверждено в брифинге», и требование теряет смысл, оставаясь в списке"
+  },
+  {
+   "id": "manifest.coverage-accepts-more-closed-than-found",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            if nums[\"fixed\"] + nums[\"deferred\"] > nums[\"found\"]:",
+   "replace": "            if False:",
+   "why": "итог сверки принимает «закрыто больше, чем найдено» — это не щедрость отчёта, а признак того, что считали разные вещи, и гейт G2 пропустит непроверенное"
+  },
+  {
+   "id": "manifest.coverage-without-a-reviewer",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            if not by:",
+   "replace": "            if False:",
+   "why": "сверка записывается без имени проверяющего — самопроверка становится неотличима от независимой, а весь смысл G2 в том, что спеку читал НЕ её автор"
+  },
+  {
+   "id": "manifest.deferred-left-unnamed",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            if nums[\"deferred\"] and not data[\"coverage\"][\"deferred_what\"]:",
+   "replace": "            if False:",
+   "why": "отложенное перестаёт называться поимённо — «отложено 2» без имён неотличимо от «забыто 2», и отчёт человеку соврёт молча"
+  },
+  {
+   "id": "manifest.init-overwrites-a-started-project",
+   "file": "plugins/superstack/tools/manifest.py",
+   "find": "            if занято(path):\n                if \"--fresh\" not in rest:",
+   "replace": "            if False:\n                if \"--fresh\" not in rest:",
+   "why": "второй «хочу сайт» в той же папке снова молча обнуляет вчерашние требования: init собирает пустой файл поверх начатого, не спросив и не отложив копию"
+  }
+ ]
+}

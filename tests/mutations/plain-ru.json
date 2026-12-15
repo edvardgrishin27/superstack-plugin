@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "plain-ru.stem-ignores-declension",
+   "file": "plugins/superstack/tools/plain_ru.py",
+   "find": "        core = stem[:-1] if stem.endswith(\"й\") else stem",
+   "replace": "        core = stem",
+   "why": "жаргон в косвенных падежах проходит мимо словаря («деплоя», «репозитория»), и проверка остаётся зелёной на тексте, который человек не поймёт"
+  },
+  {
+   "id": "plain-ru.design-words-removed",
+   "file": "plugins/superstack/data/plain-ru.json",
+   "find": "      \"артборд\": \"доска дизайна\"",
+   "replace": "      \"артборд_УДАЛЕНО\": \"доска дизайна\"",
+   "why": "слово тихо выпадает из словаря — «артборд» снова доедет до человека необнаруженным, и проверка жаргона промолчит, потому что не знает этого слова"
+  },
+  {
+   "id": "plain-ru.english-jargon-list-vanishes",
+   "file": "plugins/superstack/tools/plain_ru.py",
+   "find": "        return ((data.get(\"en\") or {}).get(\"jargon\") or {}).get(\"words\") or {}",
+   "replace": "        return {}",
+   "why": "английский жаргон перестаёт находиться: проверка по-английски возвращает ноль на тексте, где стоят «gate», «deploy» и «stack trace», — то есть отвечает «чисто» вместо «не проверял»"
+  }
+ ]
+}

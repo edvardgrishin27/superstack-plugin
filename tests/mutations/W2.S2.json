@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "blind.pack-without-answers",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "СЛОВА_ЧЕЛОВЕКА = (\"explicit\", \"answer\")",
+   "replace": "СЛОВА_ЧЕЛОВЕКА = (\"explicit\",)",
+   "why": "список слов человека собирается только из брифа: ответы на вопросы интервью к судье не попадают, и вердикт по ним снова вписывает автор"
+  },
+  {
+   "id": "blind.record-matches-by-line-order",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "        rid = ключ.get(номер)",
+   "replace": "        rid = ключ.get(len(встречены) + 1)",
+   "why": "вердикт достаётся строке по месту в ответе, а не по номеру: судья переставил части — и «нет» про таблицу записано на форму заявки"
+  },
+  {
+   "id": "blind.hand-written-blind-accepted",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    подлог, неразобрано = происхождение(blind, data, base)",
+   "replace": "    подлог, неразобрано = \"\", []",
+   "why": "G4 снова принимает запись приёмки без отпечатка ответа судьи: автор вписывает «реализовано» руками туда, где судья сказал «нет», и ворота зеленеют"
+  },
+  {
+   "id": "gates.g4-requires-verdict-for-implied",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "            if r.get(\"kind\") not in СУДИМЫЕ:",
+   "replace": "            if False:",
+   "why": "G4 снова требует вердикт по подразумеваемому, добавкам и находкам сборки, которых судья не видел: пройти ворота можно только вписав вердикт самому"
+  },
+  {
+   "id": "blind.unparsed-number-ignored",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "            unparsed.append(f\"№{номер}: такого номера в списке не было\")",
+   "replace": "            pass",
+   "why": "номер, которого не было в списке, молча пропускается: ответ про несуществующую часть проходит как разобранный, и приёмка выглядит полной"
+  }
+ ]
+}

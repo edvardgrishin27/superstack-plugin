@@ -1,0 +1,22 @@
+{
+ "mechanisms": [
+  {
+   "id": "W8.S6.measure-not-measured-on-codex",
+   "layer": "хост",
+   "mechanism": "замер расхода берет каталог журналов у прослойки хоста; на Codex его нет, и ответ «не измерено», код 2",
+   "evidence": {
+    "file": "plugins/superstack/tools/measure_run.py",
+    "contains": "    return host.журналы(slug)"
+   }
+  },
+  {
+   "id": "W8.S6.host-differences-said",
+   "layer": "хост",
+   "mechanism": "проверка платформы называет хост и поименно, что на нем иначе: модель помощника, замер, холст дизайна, доверие хукам, сторож хода",
+   "evidence": {
+    "file": "plugins/superstack/tools/platform_check.py",
+    "contains": "def хост_иначе() -> list:"
+   }
+  }
+ ]
+}

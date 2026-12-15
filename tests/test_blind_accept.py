@@ -21,6 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import PKG  # noqa: E402
+import run_start_kit as kit  # noqa: E402
+import blind_kit as bkit  # noqa: E402
 
 TOOL = PKG / "tools" / "blind_accept.py"
 ENV = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"}
@@ -515,6 +517,254 @@ class TestAgentContract(unittest.TestCase):
         for phrase in ("Не сделали то", "Сделали то, о чём не просили",
                        "Сделали похожее"):
             self.assertIn(phrase, self.flat, f"не назван способ промаха: {phrase}")
+
+
+class ПакетОтНачалаПрогона(unittest.TestCase):
+    """Пакет собирает сам инструмент — от точки начала прогона.
+
+    Дефект: фаза собирала разницу с последним сохранением, а каждый таск и
+    каждый этап уже лежали в сохранениях. Судья получал пустоту или хвост, и
+    хвост проходил как «готов»: огрызок работы судился как вся работа.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.папка = kit.папка_продукта(self.tmp.name)
+        kit.новое_хранилище(self.папка)
+
+    def _начало(self):
+        код, v, err = kit.начать(self.папка)
+        self.assertEqual(код, 0, err)
+
+    def test_оба_коммита_таска_видны_судье(self):
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        kit.коммит(self.папка, "выход.py", "def выход(): pass\n", "таск 2")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, err)
+        self.assertEqual(v["status"], "ready", v["next"])
+        self.assertEqual(sorted(v["shown_files"]), ["вход.py", "выход.py"],
+                         "судья увидел не всю работу прогона")
+
+    def test_новый_файл_виден_а_индекс_человека_не_тронут(self):
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        kit.записать(self.папка, "новое.py", "x = 1\n")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, err)
+        self.assertIn("новое.py", v["shown_files"])
+        self.assertEqual(kit.git(self.папка, "diff", "--cached", "--name-only"),
+                         "", "сборка пакета записала чужое в индекс человека")
+
+    def test_имена_приходят_как_есть(self):
+        """Кириллическое имя не кодируется у источника: граница файла не
+        проверяется в самой хрупкой форме на каждом прогоне."""
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        сырой = ba._дифф_от(self.папка, kit.точка(self.папка)["sha"])
+        self.assertIn("diff --git a/вход.py b/вход.py", сырой)
+
+    def test_без_точки_начала_судить_не_с_чем(self):
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 2, err)
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("не знаю, с чего началась работа", v["next"])
+
+    def test_служебный_файл_вырезан_и_назван(self):
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        замок = "".join(f'"пакет-{i}": "1.0.{i}",\n' for i in range(12_000))
+        self.assertGreater(len(замок), ba.MAX_DIFF)
+        kit.коммит(self.папка, "package-lock.json", замок, "зависимости")
+        kit.коммит(self.папка, "dist/app.min.js", "var a=1;\n", "сборка")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, v["next"])
+        self.assertEqual(v["status"], "ready")
+        self.assertEqual(v["shown_files"], ["вход.py"])
+        скрыто = {h["path"]: h["why"] for h in v["hidden_files"]}
+        self.assertEqual(скрыто.get("package-lock.json"),
+                         "служебный файл, не работа человека", скрыто)
+        self.assertIn("dist/app.min.js", скрыто)
+
+    def test_двоичный_файл_вырезан_и_назван(self):
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        (self.папка / "лого.png").write_bytes(bytes(range(256)))
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, v["next"])
+        скрыто = {h["path"]: h["why"] for h in v["hidden_files"]}
+        self.assertEqual(скрыто.get("лого.png"), "двоичный файл", скрыто)
+
+    def test_слишком_большая_работа_не_готова_и_названа(self):
+        self._начало()
+        kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
+        большое = "".join(f"строка_{i} = {i}\n" for i in range(20_000))
+        self.assertGreater(len(большое), ba.MAX_DIFF)
+        kit.коммит(self.папка, "огромное.py", большое, "таск 2")
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 2, v.get("next"))
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("огромное.py", v["truncated"])
+        self.assertIn("не показано: огромное.py", v["next"])
+        self.assertNotIn("строка_19999", v["changes"],
+                         "файл показан судье обрезанным посередине")
+
+
+class СписокСловЧеловека(unittest.TestCase):
+    """Судья получает слова человека нумерованным списком — и только их.
+
+    Раньше приёмщик делил просьбу на части сам, а ответы человека на вопросы
+    интервью не видел вовсе: они лежат в рабочем каталоге и вырезаются как
+    пересказ. Строку из интервью вписывал автор.
+    """
+
+    СТРОКИ = [("R01", "explicit", "принимает заявки на ремонт техники", "done"),
+              ("R02i", "implied", "форма заявки должна существовать", "done"),
+              ("G01", "answer", "статус клиенту по SMS", "done"),
+              ("R03", "explicit", "складывает их в Google-таблицу", "in-spec")]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.папка = kit.папка_продукта(self.tmp.name)
+        kit.новое_хранилище(self.папка)
+        bkit.манифест(self.папка, self.СТРОКИ)
+        self.assertEqual(kit.начать(self.папка)[0], 0)
+        kit.коммит(self.папка, "заявки.py", "def принять(): pass\n", "таск 1")
+
+    def test_ответ_интервью_есть_в_пакете(self):
+        """г) Слова из интервью попадают к судье рядом с цитатами брифа."""
+        код, v, err = kit.собрать(self.папка)
+        self.assertEqual(код, 0, err)
+        self.assertEqual([w["n"] for w in v["words"]], [1, 2, 3])
+        self.assertEqual([w["quote"] for w in v["words"]],
+                         ["принимает заявки на ремонт техники",
+                          "статус клиенту по SMS",
+                          "складывает их в Google-таблицу"])
+
+    def test_в_пакете_нет_идентификаторов_и_статусов(self):
+        код, v, err = kit.собрать(self.папка)
+        сырой = json.dumps(v["words"], ensure_ascii=False)
+        for лишнее in ("R01", "G01", "R03", "done", "in-spec", "R02i"):
+            self.assertNotIn(лишнее, сырой)
+
+    def test_ключ_лежит_отдельно_и_судье_не_дан(self):
+        код, v, err = kit.собрать(self.папка)
+        ключ = json.loads((self.папка / ".superstack" / "blind-key.json")
+                          .read_text("utf-8"))
+        self.assertEqual(ключ["key"], {"1": "R01", "2": "G01", "3": "R03"})
+        манифест = json.loads((self.папка / ".superstack" / "manifest.json")
+                              .read_text("utf-8"))
+        self.assertEqual(ключ["brief_sha"], манифест["brief_sha"])
+        self.assertNotIn("key", v)
+        self.assertNotIn("blind-key", json.dumps(v, ensure_ascii=False))
+
+
+class ЗаписьИзОтветаСудьи(unittest.TestCase):
+    """Ответ судьи разбирает инструмент и сам пишет запись в манифест."""
+
+    СТРОКИ = [("R01", "explicit", "принимает заявки на ремонт техники", "done"),
+              ("R02", "explicit", "складывает их в Google-таблицу", "done")]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.папка = Path(self.tmp.name)
+        bkit.манифест(self.папка, self.СТРОКИ)
+        bkit.список(self.папка)
+
+    def _запись(self, ответ: str) -> tuple:
+        bkit.записать_ответ(self.папка, ответ)
+        return bkit.записать_вердикт(self.папка)
+
+    def _blind(self) -> dict:
+        return json.loads((self.папка / ".superstack" / "manifest.json")
+                          .read_text("utf-8"))["blind"]
+
+    def test_порядок_строк_ответа_не_важен(self):
+        """в) Сопоставление идёт по номеру из ключа, а не по порядку строк."""
+        код, v, err = self._запись(
+            "частично\n\n№2 — нет\nдоказательство: таблицы нет\n"
+            "№1 — реализовано\nдоказательство: заявка принята\n")
+        self.assertEqual(код, 0, err)
+        вердикты = {c["id"]: c["verdict"] for c in self._blind()["checked"]}
+        self.assertEqual(вердикты, {"R01": "реализовано", "R02": "нет"})
+        где = {c["id"]: c["where"] for c in self._blind()["checked"]}
+        self.assertEqual(где["R02"], "таблицы нет")
+
+    def test_номер_не_из_ключа_не_разобран(self):
+        """б) Номера 3 в списке не было — «не вынесла вердикт», код 2."""
+        код, v, err = self._запись(
+            "то самое\n\n№1 — реализовано\nдоказательство: да\n"
+            "№2 — реализовано\nдоказательство: да\n"
+            "№3 — реализовано\nдоказательство: да\n")
+        self.assertEqual(код, 2, err)
+        self.assertIn("№3", " ".join(self._blind()["unparsed"]))
+        код, g, err = bkit.ворота_g4(self.папка)
+        self.assertEqual(код, 2, err)
+        self.assertEqual(bkit.g4_из(g)["status"], "unknown")
+
+    def test_повтор_чужое_слово_и_молчание_не_разобраны(self):
+        код, v, err = self._запись(
+            "то самое\n\n№1 — реализовано\nдоказательство: да\n"
+            "№1 — нет\nдоказательство: нет\n")
+        self.assertEqual(код, 2)
+        сырое = " ".join(self._blind()["unparsed"])
+        self.assertIn("дважды", сырое)
+        self.assertIn("№2", сырое)
+        код, v, err = self._запись(
+            "то самое\n\n№1 — скорее да\nдоказательство: да\n"
+            "№2 — реализовано\nдоказательство: да\n")
+        self.assertEqual(код, 2)
+        self.assertIn("скорее да", " ".join(self._blind()["unparsed"]))
+
+    def test_нет_в_списке_с_цитатой_из_брифа_не_разобрано(self):
+        """е) Часть просьбы без строки в манифесте называется человеку."""
+        код, v, err = self._запись(
+            "частично\n\n№1 — реализовано\nдоказательство: да\n"
+            "№2 — реализовано\nдоказательство: да\n"
+            "нет в списке: ремонт техники\n")
+        self.assertEqual(код, 2, err)
+        self.assertIn("ремонт техники", " ".join(self._blind()["unparsed"]))
+
+    def test_не_смог_проверить_попадает_в_запись(self):
+        """ж) Блок «чего проверить не смог» — в `undisclosed`, его читает отчёт."""
+        код, v, err = self._запись(
+            "то самое\n\n№1 — реализовано\nдоказательство: да\n"
+            "№2 — реализовано\nдоказательство: да\n\n"
+            "## Чего проверить не смог\n- запись в таблицу: нужен ключ доступа\n\n"
+            "## Сделано сверх просьбы\n- тёмная тема\n")
+        self.assertEqual(код, 0, err)
+        b = self._blind()
+        self.assertEqual(b["undisclosed"], ["запись в таблицу: нужен ключ доступа"])
+        self.assertEqual(b["extras"], ["тёмная тема"])
+        self.assertEqual(b["overall"], "то самое")
+
+    def test_запись_несёт_отпечаток_ответа(self):
+        код, v, err = self._запись("то самое\n\n№1 — реализовано\n"
+                                   "доказательство: да\n№2 — реализовано\n"
+                                   "доказательство: да\n")
+        b = self._blind()
+        self.assertEqual(b["answer_sha"], bkit.mf.sha(
+            self.папка / ".superstack" / "blind-answer.txt"))
+        self.assertEqual(b["unparsed"], [])
+        self.assertEqual(bkit.g4_из(bkit.ворота_g4(self.папка)[1])["status"],
+                         "pass")
+
+    def test_первая_строка_не_вердикт_не_разобрана(self):
+        код, v, err = self._запись("всё хорошо\n\n№1 — реализовано\n"
+                                   "№2 — реализовано\n")
+        self.assertEqual(код, 2)
+        self.assertIn("первая строка", " ".join(self._blind()["unparsed"]))
+
+    def test_без_ключа_записывать_нечего(self):
+        (self.папка / ".superstack" / "blind-key.json").unlink()
+        код, v, err = self._запись("то самое\n\n№1 — реализовано\n")
+        self.assertEqual(код, 2)
+        self.assertIsNone(json.loads((self.папка / ".superstack" / "manifest.json")
+                                     .read_text("utf-8"))["blind"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "w8s3.gate-reads-claude-state-on-codex",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "    if host is not None:\n        return host.данные()\n",
+   "replace": "",
+   "why": "на Codex хук конца хода ищет отметки и паузу в каталоге Claude Code: в проекте, где SUPERSTACK звали, ход не держится вовсе"
+  },
+  {
+   "id": "w8s3.guard-claimed-without-proof",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    return any(c.get(\"id\") == \"stop-guard\" and c.get(\"status\") == \"проверено\"",
+   "replace": "    return True or any(c.get(\"id\") == \"stop-guard\" and c.get(\"status\") == \"проверено\"",
+   "why": "сторож хода назван на хосте, который его не подтвердил: «готово» кажется защищенным там, где его держит только инструмент сдачи"
+  },
+  {
+   "id": "w8s3.event-codex-lacks",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "    \"PreCompact\": [",
+   "replace": "    \"PreCompaction\": [",
+   "why": "объявлено событие, которого на Codex нет: хук сжатия там молча не запускается"
+  }
+ ]
+}

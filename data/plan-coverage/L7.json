@@ -1,0 +1,283 @@
+{
+ "mechanisms": [
+  {
+   "id": "L7.doctor",
+   "layer": "L7 эволюция",
+   "mechanism": "доктор актуальности: версии, вытеснение нативом, протухание апстрима",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_supersession"
+   }
+  },
+  {
+   "id": "L7.supersession",
+   "layer": "L7 эволюция",
+   "mechanism": "реестр вытеснения нативом: что выбросить и с какой версии",
+   "evidence": {
+    "file": "plugins/superstack/data/supersession.json",
+    "contains": "\"entries\""
+   }
+  },
+  {
+   "id": "L7.skill-tests",
+   "layer": "L7 эволюция",
+   "mechanism": "скиллы проверяются сценарием: делает ли скилл то, что заявлено",
+   "evidence": {
+    "file": "plugins/superstack/tools/skill_test.py",
+    "contains": "def check_frontmatter"
+   }
+  },
+  {
+   "id": "L7.ceiling",
+   "layer": "L7 эволюция",
+   "mechanism": "потолок: новое входит, только вытесняя старое — иначе накопление, а не улучшение",
+   "evidence": {
+    "file": "plugins/superstack/rules/evolution.rules.json",
+    "contains": "ev.no-budget-ceiling"
+   }
+  },
+  {
+   "id": "L7.measurement",
+   "layer": "L7 эволюция",
+   "mechanism": "эталонные задачи: правка, ухудшившая метрику, откатывается",
+   "evidence": {
+    "file": "plugins/superstack/tools/baseline.py",
+    "contains": "def build_metrics"
+   }
+  },
+  {
+   "id": "L7.axis-upstream",
+   "layer": "L7 эволюция",
+   "mechanism": "протухание апстрима: архивирован ли репозиторий, когда последний коммит",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_upstream"
+   }
+  },
+  {
+   "id": "L7.axis-drift",
+   "layer": "L7 эволюция",
+   "mechanism": "расхождение объявленного и подключённого",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_drift"
+   }
+  },
+  {
+   "id": "L7.axis-self",
+   "layer": "L7 эволюция",
+   "mechanism": "доктор проверяет сам себя: для какой версии собран против установленной",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_self"
+   }
+  },
+  {
+   "id": "L7.lesson-trigger",
+   "layer": "L7 эволюция",
+   "mechanism": "вопрос «что забрать навсегда» задаётся фазой 7 после сдачи: журнал был построен целиком и стоял пустым, потому что его никто не вызывал",
+   "evidence": {
+    "file": "plugins/superstack/skills/go/phases/7-переживёт.md",
+    "contains": "tools/learn.py"
+   }
+  },
+  {
+   "id": "L7.mutation-lock",
+   "layer": "L7 эволюция",
+   "mechanism": "два харнесса не мутируют одно дерево — замок с самоснятием мёртвой блокировки",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def acquire_lock"
+   }
+  },
+  {
+   "id": "L7.lock-names-the-holder",
+   "layer": "L7 эволюция",
+   "mechanism": "замок называет не номер, а прогон: рядом с пидом в файле замка лежит, ЧЕЙ это прогон, и отказ показывает виновника — по одному числу установить его не удалось ни разу, к моменту чтения отчёта процесса уже нет в ps",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def _чей_прогон"
+   }
+  },
+  {
+   "id": "L7.wiring-gate",
+   "layer": "L7 эволюция",
+   "mechanism": "инструмент обязан быть достижим от точки входа, иначе красное",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "def gate_wiring"
+   }
+  },
+  {
+   "id": "L7.wiring-ignores-prose",
+   "layer": "L7 эволюция",
+   "mechanism": "достижимость считается по исполняемому тексту: имя, упомянутое только в докстринге или комментарии, вызовом не считается",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "text[f] = executable_text(f)"
+   }
+  },
+  {
+   "id": "L7.hooks-are-the-python-ones",
+   "layer": "L7 эволюция",
+   "mechanism": "точками входа считаются работающие хуки, а не однострочные обёртки рядом с ними, которых продукт не запускает ниоткуда",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "\"*/hooks/*.py\""
+   }
+  },
+  {
+   "id": "L7.path-into-the-void",
+   "layer": "L7 эволюция",
+   "mechanism": "скилл не может звать инструмент соседнего пакета через свой корень",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "wrong_paths"
+   }
+  },
+  {
+   "id": "L7.bar-shows-it-is-alive",
+   "layer": "L7 эволюция",
+   "mechanism": "долгие ворота подают признак жизни в stderr: номер, имя и оценка остатка по факту, а выжившая объявляется сразу",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "мутация {n}/{всего}"
+   }
+  },
+  {
+   "id": "L7.doctor-health",
+   "layer": "L7 эволюция",
+   "mechanism": "ось здоровья: отвечают ли MCP, не падают ли хуки, не спорят ли скиллы за одну просьбу",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_health"
+   }
+  },
+  {
+   "id": "L7.trigger-collision",
+   "layer": "L7 эволюция",
+   "mechanism": "два скилла, претендующих на одну просьбу, названы парой — иначе выигрывает случайный",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def trigger_collisions"
+   }
+  },
+  {
+   "id": "L7.config-security",
+   "layer": "L7 эволюция",
+   "mechanism": "ось безопасности конфигурации: разрешение шире нужного, MCP со всеми правами, скилл с shell при загрузке",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "def axis_config_security"
+   }
+  },
+  {
+   "id": "L7.wide-permission-named",
+   "layer": "L7 эволюция",
+   "mechanism": "широкое разрешение называется вместе с тем, что оно на самом деле разрешает",
+   "evidence": {
+    "file": "plugins/superstack/tools/doctor.py",
+    "contains": "ШИРОКИЕ"
+   }
+  },
+  {
+   "id": "L7.doctor-on-schedule",
+   "layer": "L7 эволюция",
+   "mechanism": "доктор ходит по расписанию сам: событие «протухло» приходит от чужих релизов, вспомнить о нём вовремя нельзя",
+   "evidence": {
+    "file": "plugins/superstack/tools/schedule_doctor.py",
+    "contains": "def installed"
+   }
+  },
+  {
+   "id": "L7.finding-without-a-reader",
+   "layer": "L7 эволюция",
+   "mechanism": "задача без шага доставки не засчитывается: находка, которую никто не прочитал, равна ненайденной",
+   "evidence": {
+    "file": "plugins/superstack/tools/schedule_doctor.py",
+    "contains": "ДОСТАВКА not in текст"
+   }
+  },
+  {
+   "id": "L7.prune-by-silence",
+   "layer": "L7 эволюция",
+   "mechanism": "не срабатывавшее дольше срока предлагается к удалению: файл на месте всегда, работает он или нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/prune.py",
+    "contains": "def candidates"
+   }
+  },
+  {
+   "id": "L7.silence-is-not-uselessness",
+   "layer": "L7 эволюция",
+   "mechanism": "«не срабатывало» и «не нужно» разведены: у тормоза молчание — лучшая новость, и он под нож не идёт",
+   "evidence": {
+    "file": "plugins/superstack/tools/prune.py",
+    "contains": "МОЛЧАНИЕ_ЭТО_ХОРОШО"
+   }
+  },
+  {
+   "id": "L7.young-log-judges-nobody",
+   "layer": "L7 эволюция",
+   "mechanism": "журнал короче срока наблюдения не даёт вердикта: поставленное вчера не срабатывало вчера",
+   "evidence": {
+    "file": "plugins/superstack/tools/prune.py",
+    "contains": "самое_старое > порог"
+   }
+  },
+  {
+   "id": "L7.payoff-question",
+   "layer": "L7 эволюция",
+   "mechanism": "«окупился ли дорогой тир» отвечается числами: признаки выбора сводятся с исходами заходов и ценой прогона, а не с мнением того, кто тратил",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "def свести("
+   }
+  },
+  {
+   "id": "L7.payoff-threshold",
+   "layer": "L7 эволюция",
+   "mechanism": "ниже порога записей ответ «мерить нечем», а не осторожная догадка: порог назван числом и обоснован тем, насколько одна запись двигает долю",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "ПОРОГ_ЗАПИСЕЙ = 10"
+   }
+  },
+  {
+   "id": "L7.payoff-shows-not-disables",
+   "layer": "L7 эволюция",
+   "mechanism": "подозрительный признак показывается вместе с тем, кто по нему решает: выключить признак — решение владельца, а не измерителя",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "ВЛАДЕЛЕЦ = "
+   }
+  },
+  {
+   "id": "L7.payoff-one-spend-source",
+   "layer": "L7 эволюция",
+   "mechanism": "расход берётся у существующего измерителя прогона: второй источник разошёлся бы с первым ровно тогда, когда нужен точный ответ",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "measure_run.measure("
+   }
+  },
+  {
+   "id": "L7.payoff-spend-named-when-absent",
+   "layer": "L7 эволюция",
+   "mechanism": "журнала сессий нет — сказано «расход не измерен», а не подставлен ноль: отсутствие данных и нулевая трата — разные утверждения",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "РАСХОД_НЕ_ИЗМЕРЕН = \"расход не измерен\""
+   }
+  },
+  {
+   "id": "L7.payoff-one-attempt-counter",
+   "layer": "L7 эволюция",
+   "mechanism": "исход захода считается по журналу выбора и статусу задачи: третий счётчик заходов не заводится, спорить двум числам не о чем",
+   "evidence": {
+    "file": "plugins/superstack/tools/tier_payoff.py",
+    "contains": "def исходы("
+   }
+  }
+ ]
+}

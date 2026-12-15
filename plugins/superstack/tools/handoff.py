@@ -79,6 +79,14 @@ TESTING_CONTRACT = """Тесты пиши только на швах, назва
 Пустой catch, захардкоженный happy path и тест, подтверждающий сам себя, —
 это невыполненный критерий приёмки, а не выполненный."""
 
+#: Проверки по объёму (волна 7, шаг 6). По ходу работы строитель гоняет
+#: только тесты своей зоны: полный набор на каждой правке — это плата за
+#: чужие тесты, которые его правка не трогает. Полный набор — один раз перед
+#: сдачей, и сдача без него не примется: `task_return.py` гоняет его сам.
+ПО_ХОДУ = ("По ходу работы гоняй только тесты своей зоны ({zone}) — те, что "
+           "касаются твоих файлов. Весь набор `{cmd}` — один раз перед сдачей: "
+           "сдача без полного зелёного не примется, его прогонит инструмент сдачи.")
+
 #: Контракт возврата. Без него нечем обновить состояние и нечего передать
 #: следующему таску — то есть таск формально сделан и практически потерян.
 RETURN_CONTRACT = """STATUS: DONE | DONE_WITH_CONCERNS | HANDOFF | BLOCKED | NEEDS_CONTEXT
@@ -227,6 +235,31 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
+#: Что в зоне таска значит «он трогает интерфейс». Одно определение на всю
+#: систему: гейт дизайна применяется только к таким таскам, и серверная часть
+#: не ждёт дизайна, которого ей не нужно.
+ИНТЕРФЕЙС_РАСШИРЕНИЯ = (".html", ".css", ".tsx", ".jsx", ".vue", ".svelte", ".astro")
+ИНТЕРФЕЙС_ПАПКИ = ("src/components", "src/pages", "app", "pages", "public")
+
+
+def трогает_интерфейс(task: dict) -> bool:
+    """Зона таска содержит файл интерфейса или папку интерфейса."""
+    for путь in task.get("zone") or []:
+        п = str(путь).strip().strip("/").replace("\\", "/").lower()
+        if п.endswith(ИНТЕРФЕЙС_РАСШИРЕНИЯ):
+            return True
+        if any(п == d or п.startswith(d + "/") for d in ИНТЕРФЕЙС_ПАПКИ):
+            return True
+    return False
+
+
+def режим_картинками(state: dict) -> bool:
+    """Записан ли режим «дизайн принесён картинками» вместе с тем, что принесли."""
+    m = state.get("design_mode")
+    return (isinstance(m, dict) and m.get("mode") == "картинками"
+            and bool(str(m.get("brought") or "").strip()))
+
+
 def design_status(каталог: "Path") -> "tuple":
     """Дизайн подтянут и пригоден? Отвечает КОД ВОЗВРАТА, а не пересказ.
 
@@ -303,8 +336,29 @@ def blockers(state: dict, task: dict, interfaces: str, spec: str,
                    "«я не запускал»")
     if not (task.get("zone") or []):
         bad.append("нет зоны — границы, за которые нельзя, не названы")
+    # Согласие на план нужно на любой ступени (решение владельца №10): «да»
+    # записано из слов человека, а не со слов ведущего.
+    if корень is not None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import said
+        if not said.согласие(корень):
+            bad.append("ты ещё не подтвердил план — скажи «да», когда посмотришь его")
+    if not str(task.get("goal") or "").strip():
+        bad.append("нет поля «что заработает» (goal) — строитель получит имя "
+                   "задачи вместо результата и решит сам, что считать сделанным")
 
-    first = not any(rows(state)) or task["id"] == min(t["id"] for t in rows(state))
+    first = первая(state, task)
+    # Пакеты из спеки ставит первая задача. Следующая не уходит, пока они не
+    # стоят на самом деле: проверяется факт на диске, а не запись в тексте.
+    if not first:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import env_check
+        deps = env_check.зависимости(spec)
+        if deps and deps["packages"]:
+            итог = env_check.packages(корень or Path("."))
+            if итог["code"] == 1:
+                bad.append("пакеты из раздела «Зависимости» ещё не стоят: "
+                           + ", ".join(итог["missing"]) + " — их ставит первая задача")
     if not interfaces.strip() and not first:
         bad.append("interfaces.md пуст, а задача не первая — архитектуру задаст "
                    "тот, кто увидел одну восьмую задачи, и остальные будут её "
@@ -334,14 +388,30 @@ def blockers(state: dict, task: dict, interfaces: str, spec: str,
         if код:
             bad.append(f"критерии без адреса: {почему}")
 
+    # Гейт дизайна — только для тасков, которые трогают интерфейс. Серверный
+    # таск ждать дизайна не должен: иначе дизайн, принесённый картинками,
+    # останавливает всю сборку.
+    интерфейсный = трогает_интерфейс(task)
+    картинками = режим_картинками(state)
+    if state.get("has_ui") is False and интерфейсный:
+        bad.append("у продукта объявлено «интерфейса нет», а зона таска — файлы "
+                   "интерфейса: признак разошёлся с фактами, исправь одно из двух")
     заявлен = state.get("design_dir")
+    if not интерфейсный:
+        return bad
+    if state.get("has_ui") is True and not заявлен and not картинками:
+        bad.append("у продукта есть интерфейс, а дизайна нет — палитру и "
+                   "типографику выберет исполнитель; объяви дизайн или запиши "
+                   "режим «картинками»")
     if заявлен and design_dir is None:
         bad.append(f"проект объявил дизайн в `{заявлен}`, а передача идёт без "
                    "него — палитру и типографику выберет исполнитель, и "
                    "человек увидит их впервые уже работающими")
     elif заявлен and design_dir is not None:
         код, почему = design_status(design_dir)
-        if код:
+        # Код 2 «проверять нечем» пропускается только при записанном режиме
+        # «картинками»: без записи пустой каталог по-прежнему блокирует.
+        if код == 1 or (код == 2 and not картинками):
             bad.append(f"дизайн не подтянут: {почему}")
     return bad
 
@@ -398,8 +468,44 @@ def _критерий(c) -> str:
     return "\n".join(строки)
 
 
+def design_block(design_dir: "Path | None") -> str:
+    """Блок утверждённого дизайна или пусто, если дизайн не передан.
+
+    Импорт узкий и вслух, как у гейта: пропажа модуля — это падение здесь,
+    а не промпт без дизайна, который выглядит целым.
+    """
+    if design_dir is None:
+        return ""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import design_context
+    return design_context.блок(Path(design_dir))
+
+
+#: Замена строки запрета для первой задачи, когда спека называет пакеты.
+#: Решение о пакетах приняла спека, а не строитель: ставить можно ровно их.
+ПАКЕТЫ_ПЕРВОЙ = """Ставь пакеты только из раздела «Зависимости» спеки: {пакеты}.
+Других не ставь: не хватает пакета вне раздела — это BLOCKED с названием и
+вопросом о правке спеки. После установки запиши в interfaces.md команду
+установки и команду проверки."""
+ЗАПРЕТ_ПАКЕТОВ = "Не добавляй зависимостей сам: не хватает пакета — это BLOCKED с названием."
+
+
+def первая(state: dict, task: dict) -> bool:
+    """Первая задача хода: других нет или у неё наименьший id."""
+    return not any(rows(state)) or task["id"] == min(t["id"] for t in rows(state))
+
+
+def границы(state: dict, task: dict, deps: "dict | None") -> str:
+    """Границы строителя. Первая задача ставит пакеты из спеки, прочие — нет."""
+    if deps and deps.get("packages") and первая(state, task):
+        return BOUNDS.replace(ЗАПРЕТ_ПАКЕТОВ, ПАКЕТЫ_ПЕРВОЙ.format(
+            пакеты=", ".join(deps["packages"])))
+    return BOUNDS
+
+
 def build(state: dict, task: dict, interfaces: str, spec_excerpt: str,
-          test_cmd: str, adrs: list = None) -> str:
+          test_cmd: str, adrs: list = None, design_dir: "Path | None" = None,
+          deps: "dict | None" = None) -> str:
     """Промпт исполнителю. Обязательные куски вложены здесь, а не вспомнены.
 
     Поле `holdout` сюда НЕ попадает намеренно: см. `holdout_leak`.
@@ -417,7 +523,7 @@ def build(state: dict, task: dict, interfaces: str, spec_excerpt: str,
         "",
         "## Что должно заработать",
         "",
-        task.get("goal") or task.get("name", ""),
+        task.get("goal", ""),
     ]
     if quotes:
         # Дословные слова человека стоят около сорока токенов и стоят между
@@ -431,14 +537,36 @@ def build(state: dict, task: dict, interfaces: str, spec_excerpt: str,
         parts += ["", "## Решения, которые правят твоей зоной — отменять нельзя", ""]
         for a in ruling:
             parts += [a["body"].strip(), ""]
+    дизайн = design_block(design_dir)
+    тема = Path(design_dir) / "theme.css" if design_dir is not None else None
+    if дизайн and тема is not None and тема.is_file():
+        # Тема собрана кодом из утверждённых токенов. Подключить её и звать
+        # цвета переменными — единственный способ, который сверка примет.
+        дизайн += ("\n\n## Тема\n\n"
+                   f"Подключи `{тема}`. Цвета — только через её переменные "
+                   "(`var(--color-…)`), числом цвет не пиши. Шрифтов сверх "
+                   "названных выше не добавляй. Сверка `theme.py` проверит это "
+                   "кодом и назовёт файл и строку.")
+    if режим_картинками(state) and трогает_интерфейс(task):
+        # Пометка режима: строитель знает, что значений нет и что их нельзя
+        # выдумать как «утверждённые».
+        дизайн = ("## Дизайн принесён картинками\n\n"
+                  f"Человек принёс: {state['design_mode']['brought']}. Утверждённых "
+                  "значений цвета и шрифта нет: держись принесённого, а каждое "
+                  "своё число назови в CONCERNS.")
+    if дизайн:
+        # Дизайн идёт до спеки и до кода, как решения: это рамка, внутри
+        # которой строят, а не справка, которую читают после.
+        parts += ["", дизайн]
     if spec_excerpt.strip():
         parts += ["", "## Разделы спецификации", "", spec_excerpt.strip()]
     parts += [
         "", "## Что уже построено — прочти до начала", "",
         interfaces.strip() or "(пусто — ты первый; границы задаёшь ты)",
-        "", "## Как запускать", "", f"Тесты: `{test_cmd}`",
+        "", "## Как запускать", "", f"Тесты: `{test_cmd}`", "", ПО_ХОДУ.format(
+            zone=", ".join(task.get("zone") or []) or "твоих файлов", cmd=test_cmd),
         "", "## Тесты — обязательное", "", TESTING_CONTRACT,
-        "", "## Границы", "", BOUNDS,
+        "", "## Границы", "", границы(state, task, deps),
         "", "## Сколько тебя хватит", "", CEILING,
         "", "## Чем закончить — обязательное", "",
         "Верни ровно этот блок, ничего к нему не добавляя:", "",
@@ -447,111 +575,9 @@ def build(state: dict, task: dict, interfaces: str, spec_excerpt: str,
     return "\n".join(parts) + "\n"
 
 
-def single_blockers(просьба: str, зона: str, признак: str, тесты: str) -> list:
-    """Чего не хватает, чтобы одну правку вообще можно было передать.
-
-    Те же три вопроса, что и у таска из хода /go, только заданные без спеки:
-    что просили, где позволено писать, чем доказывается «готово». Ответа нет —
-    промпт не собирается. Собранный наполовину хуже несобранного: исполнитель
-    получает задание, выглядящее целым, и додумывает недостающее молча.
-    """
-    плохо = []
-    if not просьба.strip():
-        плохо.append("не сказано, что править — исполнитель начнёт с догадки")
-    if not зона.strip():
-        плохо.append("не названа зона — правка растечётся по чужим файлам")
-    if not признак.strip():
-        плохо.append("не назван признак готовности — исполнитель не узнает, "
-                     "когда закончил")
-    if not тесты.strip():
-        плохо.append("нет команды тестов — «зелёный прогон» будет означать "
-                     "«я не запускал»")
-    return плохо
-
-
-def build_single(просьба: str, зона: str, признак: str, тесты: str) -> str:
-    """Промпт исполнителю на ОДНУ правку готового продукта.
-
-    Просьба уходит ДОСЛОВНО и первой: пересказ — это и есть место, где «убери
-    поле телефона» превращается в «упростил форму». Зона, признак готовности и
-    команда тестов идут отдельными строками, а не одним абзацем: строку,
-    стоящую отдельно, нельзя выполнить наполовину незаметно.
-
-    Границы и контракт возврата — те же тексты, что у таска из хода /go
-    (BOUNDS, RETURN_CONTRACT). Второй, «маленький» набор запретов для мелкой
-    правки означал бы, что мелкой правке позволено больше, — а именно на ней и
-    ломают соседнее: она кажется настолько незначительной, что заодно чинят
-    ещё что-нибудь.
-    """
-    parts = [
-        "# Одна правка того, что уже работает",
-        "",
-        "## Что поправить — дословно",
-        "",
-        f"> {просьба.strip()}",
-        "",
-        "## Где можно менять",
-        "",
-        f"{зона.strip()}. Больше нигде.",
-        "",
-        "## Готово, когда",
-        "",
-        признак.strip(),
-        "",
-        "## Как запускать",
-        "",
-        f"Тесты: `{тесты.strip()}` — прогнать до возврата, красное не сдавать.",
-        "",
-        # Раздел назван так же, как в промпте таска: на него ссылается общий
-        # текст границ. Без него исполнитель читал бы запрет, указывающий в
-        # пустоту, — а запрет, которому нечего запрещать, не соблюдают.
-        "## Что уже построено — прочти до начала",
-        "",
-        "Продукт работает. Всё, что вне твоей зоны, — уже построенное: зови "
-        "готовое, не переписывай его под себя.",
-        "",
-        "## Границы", "", BOUNDS,
-        "",
-        "Заодно ничего не чини: найденное рядом — строкой в CONCERNS, "
-        "а не правкой.",
-        "", "## Чем закончить — обязательное", "",
-        "Верни ровно этот блок, ничего к нему не добавляя:", "",
-        "```", RETURN_CONTRACT, "```",
-    ]
-    return "\n".join(parts) + "\n"
-
-
-def _одна_правка(argv: list) -> int:
-    """Ветка `--single`: промпт на одну правку, без состояния и спеки."""
-    просьба = _flag(argv, "--single", "") or ""
-    зона = _flag(argv, "--zone", "") or ""
-    признак = _flag(argv, "--done", "") or ""
-    тесты = _flag(argv, "--tests", "") or ""
-
-    плохо = single_blockers(просьба, зона, признак, тесты)
-    if плохо:
-        print("ПЕРЕДАВАТЬ НЕЧЕГО", file=sys.stderr)
-        for b in плохо:
-            print(f"  ! {b}", file=sys.stderr)
-        print(json.dumps({"task": "single", "status": "fail", "blockers": плохо},
-                         ensure_ascii=False, indent=1))
-        return 1
-
-    prompt = build_single(просьба, зона, признак, тесты)
-    if "--json" in argv:
-        print(json.dumps({"task": "single", "status": "pass", "prompt": prompt},
-                         ensure_ascii=False, indent=1))
-    else:
-        print(prompt)
-    return 0
-
-
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _flag(argv: list, name: str, default=None):
@@ -564,8 +590,11 @@ def main() -> int:
     halt_if_paused()
     argv = sys.argv[1:]
     if "--single" in argv:
-        return _одна_правка(argv)
-    takes = {"--interfaces", "--spec", "--test-cmd", "--adr", "--design"}
+        # Одна правка живёт в своём файле: этот подошёл к границе длины.
+        import handoff_single
+        return handoff_single.одна_правка(argv)
+    takes = {"--interfaces", "--spec", "--test-cmd", "--adr", "--design", "--repair",
+             "--reason"}
     plain, skip = [], False
     for a in argv:
         if skip:
@@ -614,9 +643,12 @@ def main() -> int:
                          ensure_ascii=False, indent=1))
         return 1
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import env_check
     prompt = build(state, task, interfaces,
                    extract_sections(spec, task.get("spec_sections") or []),
-                   test_cmd, read_adrs(adr_dir))
+                   test_cmd, read_adrs(adr_dir), design_dir,
+                   env_check.зависимости(spec))
 
     # Скрытые проверки сверяются с готовым текстом, а не с намерением его
     # автора: скрытность — свойство того, что уехало агенту.
@@ -632,6 +664,15 @@ def main() -> int:
                           "holdout_leaked": leaked}, ensure_ascii=False, indent=1))
         return 1
 
+    if "--repair" in argv:
+        import handoff_repair
+        try:
+            prompt = handoff_repair.собрать(_flag(argv, "--repair", ""),
+                                            _flag(argv, "--reason", "") or "",
+                                            prompt, task, test_cmd, RETURN_CONTRACT)
+        except ValueError as e:
+            print(f"ПЕРЕДАВАТЬ НЕЧЕГО: {e}", file=sys.stderr)
+            return 1
     if "--json" in argv:
         print(json.dumps({"task": task["id"], "status": "pass", "prompt": prompt},
                          ensure_ascii=False, indent=1))

@@ -185,14 +185,31 @@ class AcceptWaveTest(unittest.TestCase):
         self.assertEqual(d["line"], "Волна 1 принята")
 
     def test_real_waves_file_names_existing_tests_and_mutations(self):
-        data = json.loads((REPO / "data" / "waves.json").read_text("utf-8"))
-        known = {m["id"] for m in json.loads(
-            (REPO / "tests" / "mutations.json").read_text("utf-8"))["mutations"]}
+        sys.path.insert(0, str(REPO / "tools"))
+        import registry
+        data = registry.чисто(registry.прочитать(REPO, "волны"))
+        known = {m["id"] for m in registry.прочитать(REPO, "мутации")["mutations"]}
         for step, rec in data.items():
             for t in rec["tests"]:
                 self.assertTrue((REPO / t).is_file(), f"{step}: нет {t}")
             for m in rec["mutations"]:
                 self.assertIn(m, known, f"{step}: нет поломки {m}")
+
+
+class TestTheBarsOwnMapIsNotAnEdit(unittest.TestCase):
+    """Карту поломок пишет сама планка: отпечаток дерева от нее не меняется."""
+
+    def test_mutation_map_does_not_change_the_fingerprint(self):
+        tool = load_tool()
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "data").mkdir()
+            (root / "tools.py").write_text("x = 1\n", "utf-8")
+            до = tool.tree_fingerprint(root)
+            (root / "data" / "mutation-map.json").write_text('{"mutations": {}}', "utf-8")
+            self.assertEqual(tool.tree_fingerprint(root), до)
+            (root / "tools.py").write_text("x = 2\n", "utf-8")
+            self.assertNotEqual(tool.tree_fingerprint(root), до)
 
 
 if __name__ == "__main__":

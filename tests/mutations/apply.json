@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "apply.backup-trusts-the-old-findings",
+   "file": "plugins/superstack/tools/settings_copy.py",
+   "find": "    return свои + [h for h in _свежие_находки(данные)\n                   if h.get(\"location\") not in места]",
+   "replace": "    return свои",
+   "why": "копия снова очищается по списку находок, собранному раньше и, возможно, другим чтением: пустой список означает «сканер ничего не увидел», и секрет уезжает в копию невырезанным"
+  },
+  {
+   "id": "apply.copy-is-saved-without-a-fresh-look",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "        остатки = _остатки_в_тексте(текст)",
+   "replace": "        остатки = []",
+   "why": "текст копии больше не проверяется перед сохранением: обход по структуре не читает имена полей, и секрет, оказавшийся в имени, уезжает в копию открытым"
+  },
+  {
+   "id": "apply.unparsed-settings-are-copied-raw",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if непроверенные:\n        raise SystemExit(_отказ_непроверенное(непроверенные))",
+   "replace": "    непроверенные = []",
+   "why": "неудача разбора снова читается как утверждение о содержимом: файл, о котором не известно ничего, молча выпадает из копии, человеку про непроверенное не сказано — и он считает копию полной, а откат по ней вернёт не то, что было"
+  },
+  {
+   "id": "apply.unreadable-bytes-crash-instead-of-refusal",
+   "file": "plugins/superstack/tools/settings_copy.py",
+   "find": "    except UnicodeDecodeError as e:",
+   "replace": "    except json.JSONDecodeError as e:",
+   "why": "байты, не складывающиеся в текст, снова доходят до вызывающего трейсбеком: настройки в UTF-16 роняют инструмент вместо честного «не проверено», и человек не узнаёт ни причины, ни того, что копии нет"
+  },
+  {
+   "id": "apply.config-dir-built-by-hand-again",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "CLAUDE, CLAUDE_SOURCE = _проба().config_dir()",
+   "replace": "CLAUDE, CLAUDE_SOURCE = HOME / \".claude\", \"домашний каталог\"",
+   "why": "единственный пишущий инструмент правит домашний каталог по диагнозу, собранному про назначенный профиль, и выходит нулём"
+  },
+  {
+   "id": "apply.backup-lands-in-another-profile",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "BACKUPS = CLAUDE / \"superstack\" / \"backups\"",
+   "replace": "BACKUPS = HOME / \".claude\" / \"superstack\" / \"backups\"",
+   "why": "копия ложится не в тот профиль, который правится, и откат ищет её не там — потеря данных с успешным кодом возврата"
+  },
+  {
+   "id": "apply.brake-follows-the-assigned-profile",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "STATE = HOME / \".claude\" / \"superstack\"",
+   "replace": "STATE = CLAUDE / \"superstack\"",
+   "why": "тормоз пишущего инструмента ищется в назначенном профиле, а кладут его в домашний: остановленная система продолжает править настройки"
+  },
+  {
+   "id": "apply.profile-is-named-from-memory",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    return f\"Профиль настроек: {CLAUDE}   путь взят: {CLAUDE_SOURCE}\"",
+   "replace": "    return \"Профиль настроек: ~/.claude\"",
+   "why": "инструмент, который ПИШЕТ, называет каталог по памяти, а не тот, в который пойдёт правка: человек соглашается на изменение не того файла"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "mechanisms": [
+  {
+   "id": "OBS.log",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "единый журнал: что делал инструмент, сколько занял, чем кончил",
+   "evidence": {
+    "file": "plugins/superstack/tools/log.py",
+    "contains": "def event"
+   }
+  },
+  {
+   "id": "OBS.log-no-secrets",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "секрет не попадает в журнал: место и отпечаток, никогда значение",
+   "evidence": {
+    "file": "plugins/superstack/tools/log.py",
+    "contains": "redact"
+   }
+  },
+  {
+   "id": "OBS.log-wired",
+   "layer": "L6 наблюдаемость",
+   "mechanism": "журнал подключён во всех инструментах, а не только объявлен",
+   "evidence": {
+    "file": "tools/gauntlet.py",
+    "contains": "from log import"
+   }
+  }
+ ]
+}

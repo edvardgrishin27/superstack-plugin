@@ -156,12 +156,9 @@ def verdict(data: dict, mode: str = "semi") -> dict:
             "detail": (f"{n} находок" if data["ran"] else "не проводился")}
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 _TAKES = {"--q", "--what", "--then", "--outcome", "--mode"}

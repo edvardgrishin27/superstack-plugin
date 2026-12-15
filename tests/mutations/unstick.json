@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "unstick.restore-not-verified",
+   "file": "tools/gauntlet.py",
+   "find": "            back = f.read_text(\"utf-8\", errors=\"replace\")",
+   "replace": "            back = m[\"find\"]  # МУТАЦИЯ: файл не перечитан",
+   "why": "починка перестаёт ПРОВЕРЯТЬСЯ: результат берётся из намерения, а не из файла — невосстановленное дерево объявляется чистым, и человек уходит чинить несуществующий дефект"
+  },
+  {
+   "id": "unstick.reverts-all-occurrences",
+   "file": "tools/gauntlet.py",
+   "find": "            f.write_text(t.replace(m[\"replace\"], m[\"find\"], 1), encoding=\"utf-8\")",
+   "replace": "            f.write_text(t.replace(m[\"replace\"], m[\"find\"]), encoding=\"utf-8\")",
+   "why": "обратная замена идёт по ВСЕМ вхождениям, хотя прямая была одна: починка правит места, которых мутация не касалась — в том числе живой код человека"
+  },
+  {
+   "id": "unstick.write-failure-reported-as-success",
+   "file": "tools/gauntlet.py",
+   "find": "        except OSError as e:\n            failed.append({\"id\": m[\"id\"], \"file\": m[\"file\"], \"why\": str(e)})\n            continue",
+   "replace": "        except OSError:\n            restored.append({\"id\": m[\"id\"], \"file\": m[\"file\"]})\n            continue",
+   "why": "отказ записи (файл без права записи, диск полон) отчитывается как успешная починка — дерево осталось отравленным, а человеку сказано, что оно чистое"
+  }
+ ]
+}

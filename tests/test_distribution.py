@@ -534,7 +534,13 @@ class TestVerifyGateHook(unittest.TestCase):
         self.project.mkdir()
         self.plug = base / "plug"
         (self.plug / "hooks").mkdir(parents=True)
-        (self.plug / "tools").mkdir(parents=True)
+        # Раскладка плагина настоящая: тексты человеку хук берёт из словаря,
+        # а признак сборки — из соседних инструментов. Пустая папка tools/
+        # роняла бы хук в последний рубеж, и его фраза о сбое проходила бы
+        # тесты на любое сообщение. Подменяется только verify.py.
+        shutil.copytree(PKG / "tools", self.plug / "tools",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(PKG / "data", self.plug / "data")
         self.script = self.plug / "hooks" / "verify-gate.py"
         shutil.copy2(GATE, self.script)
         #: отметка «подставная проверка была запущена». Пустой файл — улика,
@@ -569,9 +575,19 @@ class TestVerifyGateHook(unittest.TestCase):
         "            except OSError:\n"
         "                continue\n"
         "            h.update(('%s:%s' % (f, st.st_size)).encode())\n"
-        "    return h.hexdigest()\n")
+        "    return h.hexdigest()\n"
+        # След зелёного — тоже часть контракта: где он лежит и как пишется,
+        # говорит verify.py, хук только спрашивает.
+        "def green_trace(project):\n"
+        "    import os\n"
+        "    from pathlib import Path\n"
+        "    return Path(os.environ['SUPERSTACK_STATE_DIR']) / 'gate-green' / 'p.fp'\n"
+        "def write_green(trace, fingerprint, project):\n"
+        "    trace.parent.mkdir(parents=True, exist_ok=True)\n"
+        "    trace.write_text(fingerprint + '\\n')\n")
 
-    def stub(self, code: int, text: str = "", fingerprint: bool = False) -> None:
+    def stub(self, code: int, text: str = "", fingerprint: bool = False,
+             answer: "dict | None" = None) -> None:
         """Подставная проверка: печатает что велено и выходит заданным кодом.
 
         Тело закрыто `if __name__ == "__main__"`, как у настоящего verify.py.
@@ -585,6 +601,9 @@ class TestVerifyGateHook(unittest.TestCase):
                + 'if __name__ == "__main__":\n'
                "    open(%r, 'a').close()\n" % str(self.ran) +
                "    sys.stderr.write(%r)\n" % text +
+               # Ответ на стандартный вывод — в форме настоящего verify.py:
+               # счётчик попыток хук читает оттуда.
+               ("    print(%r)\n" % json.dumps(answer) if answer else "") +
                "    sys.exit(%d)\n" % code)
         (self.plug / "tools" / "verify.py").write_text(src, encoding="utf-8")
 
@@ -792,17 +811,38 @@ class TestVerifyGateHook(unittest.TestCase):
                           "отметку не записать, а предупреждение всё равно вышло")
 
     def test_second_pass_does_not_block_again(self):
-        """stop_hook_active=true — ход уже продолжен нашим же блоком.
+        """Вне сборки stop_hook_active=true — ход уже продолжен нашим же блоком.
 
-        Второй одинаковый блок означает, что починить не вышло; дальше гейт
-        перестаёт быть проверкой и становится ловушкой, где каждый круг стоит
-        полного прогона тестов. Разрыв цикла обязателен.
+        Правило «один блок» осталось там, где сборки нет: плана нет, задач
+        нет или прогон сдан. Второй одинаковый блок там означает, что
+        починить не вышло, и разрыв цикла обязателен. Во время сборки
+        правило другое (решение владельца №11) — см. тест ниже и
+        tests/test_gate_build_hold.py.
         """
         self.stub(1)
         d = self.decision(self.gate(self.stdin_for(active=True)))
         self.assertNotIn("decision", d or {}, "хук заблокировал ход второй раз подряд")
         self.assertFalse(self.ran.exists(),
                          "на повторном заходе проверка запустилась снова")
+
+    def test_second_pass_blocks_again_during_the_build(self):
+        """Тот же случай во время сборки — обратное ожидание.
+
+        План нарезан и записан, итога сдачи нет: повторная остановка на
+        красном сама по себе ход больше не отпускает. Цикл рвут потолок
+        попыток и нетронутое дерево, а не флаг повторного захода.
+        """
+        run = self.project / ".superstack"
+        run.mkdir()
+        (run / "state.json").write_text(json.dumps(
+            {"waves": {"1": [{"id": "01", "name": "часть", "status": "waiting"}]}}),
+            encoding="utf-8")
+        self.stub(1, "НЕ ПРОШЛО\n", answer={"status": "fail", "attempt": 1,
+                                             "gave_up": False})
+        d = self.decision(self.gate(self.stdin_for(active=True)))
+        self.assertEqual((d or {}).get("decision"), self.BLOCK_DECISION,
+                         f"во время сборки повторная остановка отпустила красное: {d}")
+        self.assertTrue(self.ran.exists(), "во время сборки проверку не запустили")
 
     def test_an_untouched_tree_is_not_verified_a_second_time(self):
         """Ход, в котором ничего не меняли, не стоит полного прогона набора.
@@ -994,9 +1034,14 @@ class TestHookWiring(unittest.TestCase):
     def test_manifest_is_valid_and_points_at_the_script(self):
         cfg = json.loads((PKG / "hooks" / "hooks.json").read_text("utf-8"))
         entries = cfg["hooks"]["SessionStart"]
-        self.assertEqual([e["matcher"] for e in entries], ["startup"],
+        первый = [e for e in entries if any("first-run.py" in h["command"] for h in e["hooks"])]
+        self.assertEqual([e["matcher"] for e in первый], ["startup"],
                          "resume и compact — тот же человек посреди работы, не новый")
-        cmd = entries[0]["hooks"][0]["command"]
+        # Волна 5: на compact и resume стоит другой хук — срез продолжения.
+        продолжение = [e["matcher"] for e in entries
+                       if any("resume-brief.py" in h["command"] for h in e["hooks"])]
+        self.assertEqual(sorted(продолжение), ["compact", "resume"])
+        cmd = первый[0]["hooks"][0]["command"]
         self.assertIn("first-run.py", cmd)
         self.assertIn("CLAUDE_PLUGIN_ROOT", cmd)
         self.assertTrue(HOOK.is_file())

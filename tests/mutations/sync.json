@@ -1,0 +1,151 @@
+{
+ "mutations": [
+  {
+   "id": "sync.push-is-default",
+   "file": "tools/sync_public.py",
+   "find": "    push = \"--push\" in sys.argv[1:]",
+   "replace": "    push = True",
+   "why": "выкладка становится побочным эффектом подготовки: необратимое действие выполняется без явного намерения — опубликованное кэшируется и индексируется, «отменить» означает лишь «убрать из виду»"
+  },
+  {
+   "id": "sync.leaks-do-not-block",
+   "file": "tools/sync_public.py",
+   "find": "    if a[\"leaks\"]:\n        blocking.append(f\"КЛЮЧИ ЧЕЛОВЕКА В ДЕРЕВЕ: {a['leaks']}\")",
+   "replace": "    if False:\n        blocking.append(f\"КЛЮЧИ ЧЕЛОВЕКА В ДЕРЕВЕ: {a['leaks']}\")",
+   "why": "утечка ключей человека перестаёт останавливать выкладку: единственная ошибка, которую нельзя отменить, выполняется молча"
+  },
+  {
+   "id": "sync.red-suite-does-not-block",
+   "file": "tools/sync_public.py",
+   "find": "    if code != 0:\n        blocking.append(f\"набор красный (код {code})",
+   "replace": "    if False:\n        blocking.append(f\"набор красный (код {code})",
+   "why": "красный набор перестаёт останавливать выкладку: публикуется то, что не проходит собственные проверки"
+  },
+  {
+   "id": "sync.readme-lies-silently",
+   "file": "tools/sync_public.py",
+   "find": "    if not fresh:\n        blocking.append(почему_не_обновилась(nums, passed, pub))",
+   "replace": "    if not False:\n        pass",
+   "why": "витрина публикуется с числами, которых никто не измерял, — ровно то, что продукт про себя запрещает"
+  },
+  {
+   "id": "sync.literals-not-split",
+   "file": "tools/sync_public.py",
+   "find": "    chopped = split_literals(pub / \"tests\")",
+   "replace": "    chopped = 0",
+   "why": "длинные литералы уезжают как есть: push отклоняется сканером, и человек каждый раз чинит это руками — то, ради чего скрипт и написан"
+  },
+  {
+   "id": "sync.readme-stays-behind",
+   "file": "tools/sync_public.py",
+   "find": "\".github\", \".superstack\", \"README.md\", \"README.en.md\", \"assets\")",
+   "replace": "\".github\", \".superstack\", \"README.en.md\", \"assets\")",
+   "why": "главная витрина перестаёт переноситься — она отстаёт от кода и продолжает велеть то, что уже не работает; так публичный файл несколько заходов советовал `/plugin install`, которого на десктопе нет"
+  },
+  {
+   "id": "sync.file-entry-crashes-carry",
+   "file": "tools/sync_public.py",
+   "find": "        if src.is_file():\n            shutil.copy2(src, dst)\n            continue",
+   "replace": "        if False:\n            shutil.copy2(src, dst)\n            continue",
+   "why": "перенос одиночного файла падает на rmtree/copytree — выкладка рушится целиком, и последнее, что видит человек, это стектрейс вместо витрины"
+  },
+  {
+   "id": "sync.literal-split-breaks-fixtures",
+   "file": "tests/test_project_doctor.py",
+   "find": "FAKE_TOKEN = \"ghp_\" + \"A1b2C3d4E5f6G7h8I9j0K1\"",
+   "replace": "FAKE_TOKEN = \"ghp_A1b2C3d4E5f6G7h8I9j0K1\"",
+   "why": "секрет-фикстура снова цельным литералом — выкладка разобьёт её прямо внутри строки, которую тест пишет в файл, доктор перестанет находить токен, и три теста покраснеют уже в опубликованном дереве"
+  },
+  {
+   "id": "sync.bar-not-carried",
+   "file": "tools/sync_public.py",
+   "find": "\".github\", \".superstack\", \"README.md\", \"README.en.md\", \"assets\")",
+   "replace": "\".github\", \"README.md\", \"README.en.md\", \"assets\")",
+   "why": "каталог с уликой не переносится в публичное дерево: у себя зелёное, у людей красное — механизм есть в карте и отсутствует в выложенном"
+  },
+  {
+   "id": "sync.fresh-clone-not-checked",
+   "file": "tools/sync_public.py",
+   "find": "        if проверка[\"status\"] == \"fail\":\n",
+   "replace": "        if False:\n",
+   "why": "красный свежий клон перестаёт ронять выкладку: «выложено» снова означает «байты уехали», и разницу первым замечает скачавший"
+  },
+  {
+   "id": "sync.clone-failure-reads-as-green",
+   "file": "tools/sync_public.py",
+   "find": "            return {\"status\": \"unknown\",\n                    \"detail\": f\"склонировать выложенное не удалось: {почему}\"}",
+   "replace": "            return {\"status\": \"pass\", \"detail\": \"клон не проверялся\"}",
+   "why": "несостоявшийся клон засчитывается за проверенную публикацию — «не смог проверить» превращается в «проверено»"
+  },
+  {
+   "id": "sync.readme-refresh-always-succeeds",
+   "file": "tools/sync_public.py",
+   "find": "            заменено += сколько\n        if not заменено:\n            return False",
+   "replace": "            заменено += сколько",
+   "why": "витрина отчитывается «обновлено», когда в ней не совпала ни одна подстановка: механизм «витрина не врёт» выключается молча, а числа прошлого релиза уезжают в публичное дерево как измеренные. С двумя витринами цена выше — молчание одной половины прикрывается успехом другой"
+  },
+  {
+   "id": "sync.showcase-version-never-refreshed",
+   "file": "tools/sync_public.py",
+   "find": "        версий = 0\n        for шаблон, флаги in ВЕРСИЯ_В_ВИТРИНЕ:\n            t, сколько = re.subn(шаблон, rf\"\\g<1>{версия}\", t, flags=флаги)\n            версий += сколько\n        if not версий:\n            return False\n",
+   "replace": "",
+   "why": "версия в витрине перестаёт пересчитываться при выкладке: бейдж и раздел «Статус» в обеих половинах остаются от прошлого релиза, а скрипт отчитывается «обновлено» по строке-сводке. Ровно так витрина и застряла на 0.10.0, пока оба манифеста и маркетплейс показывали 0.11.0 — она утверждала то, чего никто не измерял, и делала это молча"
+  },
+  {
+   "id": "sync.english-showcase-not-refreshed",
+   "file": "tools/sync_public.py",
+   "find": "        (r\"^\\d+ tests · \\d+ mutations, (?:all caught|caught \\d+ of \\d+)\"\n         r\" · \\d+ mechanisms\\.\", сводка(nums, tests, \"en\"), re.M),\n",
+   "replace": "",
+   "why": "выкладка перестаёт переписывать числа в АНГЛИЙСКОЙ витрине, а она главная: её видят со всего мира и на неё ведёт переключатель языка. Русская при этом обновляется, скрипт печатает «обновлено», и расхождение половин заметит только тот, кто откроет обе"
+  },
+  {
+   "id": "sync.english-showcase-not-carried",
+   "file": "tools/sync_public.py",
+   "find": "\"README.md\", \"README.en.md\", \"assets\")",
+   "replace": "\"README.md\", \"assets\")",
+   "why": "вторая половина витрины остаётся в приватном дереве: в публичном переключатель языка первой строкой ведёт на файл, которого там нет, и человек с рабочей на вид ссылки попадает на 404"
+  },
+  {
+   "id": "sync.hero-image-not-carried",
+   "file": "tools/sync_public.py",
+   "find": "\"README.en.md\", \"assets\")",
+   "replace": "\"README.en.md\")",
+   "why": "картинки витрины остаются в приватном дереве: в публичном README ссылается на assets/superstack-hero.jpg, которого там нет, и вместо обложки человек видит битую картинку"
+  },
+  {
+   "id": "sync.stale-files-stay-in-the-public-tree",
+   "file": "tools/sync_public.py",
+   "find": "    имена = лишнее(pub)\n    if not применить:\n        return имена",
+   "replace": "    имена = лишнее(pub)\n    if True:\n        return имена",
+   "why": "файл, который перестали переносить, остаётся в публичном дереве: пришедший по ссылке открывает прошлую редакцию витрины как текущую"
+  },
+  {
+   "id": "sync.unreachable-number-passes",
+   "file": "tools/sync_public.py",
+   "find": "чужие = чужие_числа_мутаций(t, nums[\"mutations\"])",
+   "replace": "чужие = []",
+   "why": "витрина снова отчитывается об успехе, имея внутри число, которого никто не мерил: подстановки считают свои совпадения и не смотрят, что осталось. Так на живой странице и разошлись шапка и таблица сравнения — 577 против 576, обе со ссылкой на файл, по которой это проверяется за один клик"
+  },
+  {
+   "id": "sync.attribution-window-is-the-whole-file",
+   "file": "tools/sync_public.py",
+   "find": "окно = text[max(0, m.start() - ОКНО):m.end() + ОКНО]",
+   "replace": "окно = text",
+   "why": "правило расползается с окна вокруг ссылки на весь файл: справочник источников фактов, где ссылки на CVE и документацию лежат в одном JSON рядом со словом «основан», начинает числиться признанием в заимствовании — и выкладка встаёт на том, что продукт как раз усиливает"
+  },
+  {
+   "id": "sync.attribution-is-a-name-list",
+   "file": "tools/sync_public.py",
+   "find": "if ЗАИМСТВОВАНИЕ.search(окно):",
+   "replace": "if \"fable-advisor\" in окно:",
+   "why": "проверка по форме подменяется перечнем известных имён — ровно тем способом, которым чистка уже отчиталась «ноль» на дереве, где чужая ссылка жила с версии 0.3.x: любое имя вне перечня проезжает молча"
+  },
+  {
+   "id": "sync.chopping-stays-flat",
+   "file": "tools/sync_public.py",
+   "find": "sorted(tests_dir.rglob(\"*.py\"))",
+   "replace": "sorted(tests_dir.glob(\"*.py\"))",
+   "why": "обход при разбиении литералов снова плоский, а осмотр остаётся рекурсивным: вложенный каталог тестов не разбивается, выкладка встаёт на литерале, который сама же обязана была разбить, и человек чинит это руками каждый релиз"
+  }
+ ]
+}

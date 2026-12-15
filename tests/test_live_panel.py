@@ -37,6 +37,7 @@ import socketserver
 import subprocess
 import sys
 import tempfile
+import time
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -207,6 +208,10 @@ class TestTheBarGrowsOnlyFromProof(unittest.TestCase):
                                           f"{lp.BRAND} · {words['title']}"})
         for t in texts:
             if not t or t in allowed:
+                continue
+            # Гравировка на фигуре линии: номера станций и ноль циферблата.
+            # Это цифры на детали, а не формулировка, и переводить их нечего.
+            if t.isdigit():
                 continue
             # Бренд приезжает подстановкой и стоит в строке с разделителем.
             self.assertNotIn(t, self.html.split("<body>")[1],
@@ -579,6 +584,58 @@ class TestThePanelLivesWithoutAServer(unittest.TestCase):
         self.assertEqual(снимок["phase"]["name"], "Дизайн-система")
         self.assertEqual(снимок["phase"]["owner"], "человек")
 
+    def test_a_forgotten_phase_does_not_hide_a_finished_run(self):
+        """Панель без сервера (DeepSeek Harness) читают только по снимку.
+        Записанный этап отстал («Пишем код»), а следы говорят «готово»:
+        в снимке более поздний из двух."""
+        self._progress("init", str(self.state), "проба")
+        self._progress("phase", str(self.state), "Пишем код", "исполнитель")
+        (self.run / "2026-12-05-brief.md").write_text("хочу сайт", "utf-8")
+        (self.run / "spec.md").write_text("# спека", "utf-8")
+        s = json.loads(self.state.read_text("utf-8"))
+        (self.run / "result.json").write_text(json.dumps(
+            {"schema": "superstack.result.v1", "verdict": "ready",
+             "at": "2099-01-01T00:00:00+00:00", "reasons": [], "notice": ["", ""]}), "utf-8")
+        html = lp.write_panel(self.run).read_text("utf-8")
+        a, b = html.find(lp.SNAPSHOT_BEGIN), html.find(lp.SNAPSHOT_END)
+        снимок = json.loads(re.search(r'id="snapshot">(.*)</script>',
+                                      html[a + len(lp.SNAPSHOT_BEGIN):b], re.S).group(1))
+        self.assertEqual((снимок["phase"]["name"], снимок["phase"]["owner"]), ("Отчёт", "человек"))
+
+    def test_the_embedded_snapshot_also_takes_the_later_phase(self):
+        """Запись хода вписывает снимок без пересборки (embed_state): там то же
+        правило, что при сборке страницы."""
+        (self.run / "2026-12-05-brief.md").write_text("хочу сайт", "utf-8")
+        (self.run / "spec.md").write_text("# спека", "utf-8")
+        состояние = json.loads(json.dumps(pr.EMPTY))
+        состояние["phase"] = {"name": "Пишем код", "owner": "исполнитель"}
+        self.state.write_text(json.dumps(состояние, ensure_ascii=False), "utf-8")
+        (self.run / "result.json").write_text(json.dumps(
+            {"schema": "superstack.result.v1", "verdict": "ready",
+             "at": "2099-01-01T00:00:00+00:00", "reasons": [], "notice": ["", ""]}), "utf-8")
+        html = lp.embed_state(self.run, состояние).read_text("utf-8")
+        a, b = html.find(lp.SNAPSHOT_BEGIN), html.find(lp.SNAPSHOT_END)
+        снимок = json.loads(re.search(r'id="snapshot">(.*)</script>',
+                                      html[a + len(lp.SNAPSHOT_BEGIN):b], re.S).group(1))
+        self.assertEqual(снимок["phase"]["name"], "Отчёт")
+
+    def test_same_phase_takes_the_derived_owner(self):
+        """Этап записан тот же («Отчёт», система), а сдача «готово» в силе:
+        в снимке ход у человека, как на живой странице."""
+        (self.run / "2026-12-05-brief.md").write_text("хочу сайт", "utf-8")
+        (self.run / "spec.md").write_text("# спека", "utf-8")
+        состояние = json.loads(json.dumps(pr.EMPTY))
+        состояние["phase"] = {"name": "Отчёт", "owner": "система"}
+        self.state.write_text(json.dumps(состояние, ensure_ascii=False), "utf-8")
+        (self.run / "result.json").write_text(json.dumps(
+            {"schema": "superstack.result.v1", "verdict": "ready",
+             "at": "2099-01-01T00:00:00+00:00", "reasons": [], "notice": ["", ""]}), "utf-8")
+        html = lp.write_panel(self.run).read_text("utf-8")
+        a, b = html.find(lp.SNAPSHOT_BEGIN), html.find(lp.SNAPSHOT_END)
+        снимок = json.loads(re.search(r'id="snapshot">(.*)</script>',
+                                      html[a + len(lp.SNAPSHOT_BEGIN):b], re.S).group(1))
+        self.assertEqual(снимок["phase"]["owner"], "человек")
+
     def test_the_page_speaks_both_languages(self):
         """Панель уезжает человеку одним файлом, и кто его откроет — заранее
         не известно. Второй язык обязан ехать вместе с ней: догружать словарь
@@ -628,6 +685,346 @@ class TestOpeningTheFileIsAnExitCode(unittest.TestCase):
         self.assertEqual(self._run(0).returncode, 0)
 
 
+class TestOpenShowsTheLivePageNotTheFile(unittest.TestCase):
+    """Сервер панели работал, а открывался файл с диска.
+
+    Страница с диска не может читать `state.json`, и человек видел «снимок в
+    файле, живого обновления нет»: цифры менялись только по ручному
+    обновлению. Живой сервер стоял рядом и простаивал.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name).resolve()
+        (self.d / "state.json").write_text(json.dumps(pr.EMPTY), encoding="utf-8")
+        self.куда = self.d / "куда.txt"
+        self.открыватель = self.d / "открыватель.sh"
+        self.открыватель.write_text(
+            f'#!/bin/sh\nprintf "%s" "$1" > "{self.куда}"\n', encoding="utf-8")
+        self.открыватель.chmod(0o755)
+
+    def _env(self, **ещё):
+        return {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1",
+                lp.OPENER_ENV: str(self.открыватель), **ещё}
+
+    def _свободный_порт(self) -> int:
+        import socket
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            return s.getsockname()[1]
+
+    def test_a_live_server_is_opened_by_its_address(self):
+        порт = self._свободный_порт()
+        # Страница пишется до сервера, как в фазе: иначе --check честно
+        # отвечает «панель еще не собрана» раньше, чем сервер успел ее записать.
+        subprocess.run([sys.executable, str(TOOL), str(self.d)],
+                       capture_output=True, timeout=60, env=self._env())
+        сервер = subprocess.Popen(
+            [sys.executable, str(TOOL), str(self.d), str(порт), "--serve"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=self._env())
+        self.addCleanup(сервер.wait, 10)
+        self.addCleanup(сервер.terminate)
+        проверка = subprocess.run(
+            [sys.executable, str(TOOL), str(self.d), str(порт), "--check"],
+            capture_output=True, text=True, timeout=60, env=self._env())
+        self.assertEqual(проверка.returncode, 0, проверка.stderr[-300:])
+        r = subprocess.run(
+            [sys.executable, str(TOOL), str(self.d), str(порт), "--open"],
+            capture_output=True, text=True, timeout=60, env=self._env())
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        self.assertEqual(self.куда.read_text("utf-8"),
+                         f"http://localhost:{порт}/{lp.PANEL}",
+                         "живой сервер отвечает, а открыт файл без обновления")
+
+    def test_without_a_server_the_file_is_opened(self):
+        порт = self._свободный_порт()
+        r = subprocess.run(
+            [sys.executable, str(TOOL), str(self.d), str(порт), "--open"],
+            capture_output=True, text=True, timeout=60, env=self._env())
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        self.assertEqual(self.куда.read_text("utf-8"), str(self.d / lp.PANEL))
+
+    def test_opening_can_be_switched_off_for_unattended_runs(self):
+        порт = self._свободный_порт()
+        r = subprocess.run(
+            [sys.executable, str(TOOL), str(self.d), str(порт), "--open"],
+            capture_output=True, text=True, timeout=60,
+            env=self._env(**{lp.NO_OPEN_ENV: "1"}))
+        self.assertEqual(r.returncode, lp.OPEN_FAILED)
+        self.assertFalse(self.куда.exists(), "окно открыто, хотя открытие выключено")
+
+
+def погасить_панель(d: Path, порт: int) -> None:
+    """Сначала сторож (иначе он поднимет погашенный сервер), потом сервер."""
+    try:
+        кто = json.loads((d / lp.ХРАНИТЕЛЬ).read_text("utf-8"))
+        os.kill(int(кто["keeper"]), 15)
+        time.sleep(0.3)
+    except (OSError, ValueError, KeyError):
+        pass
+    pids = subprocess.run(["lsof", "-t", f"-iTCP:{порт}", "-sTCP:LISTEN"],
+                          capture_output=True, text=True).stdout.split()
+    for pid in pids:
+        try:
+            os.kill(int(pid), 15)
+        except OSError:
+            pass
+
+
+class _Процесс:
+    """Подставной сервер для сторожа: сразу «падает» с заданным кодом."""
+    счет = 0
+
+    def __init__(self, код, после=None):
+        _Процесс.счет += 1
+        self.pid, self.код, self.после = 40000 + _Процесс.счет, код, после
+
+    def wait(self):
+        if self.после:
+            self.после()
+        return self.код
+
+    def poll(self):
+        return self.код
+
+    def terminate(self):
+        pass
+
+
+class TestTheServerComesBack(unittest.TestCase):
+    """Упавший сервер панели поднимается на том же адресе, вкладка ждет его.
+
+    Как у соседнего автопилота (2.0.1). Сервер — дочерний процесс сторожа;
+    падающий в цикле сервер сторож бросает, а не крутит вечно.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name)
+
+    def test_a_crashed_server_is_raised_again(self):
+        коды = [1, 1, lp.PORT_BUSY]
+        запуски = []
+
+        def поднять(run_dir, port):
+            запуски.append(port)
+            return _Процесс(коды[len(запуски) - 1])
+        живая = lp.panel_is_live
+        lp.panel_is_live = lambda *_: (True, "")
+        self.addCleanup(setattr, lp, "panel_is_live", живая)
+        self.assertEqual(lp.сторожить(self.d, 8799, поднять, пауза=0), 0)
+        self.assertEqual(запуски, [8799, 8799, 8799], "сервер поднимают на том же порту")
+
+    def test_a_server_crashing_in_a_loop_is_given_up(self):
+        запуски = []
+
+        def поднять(run_dir, port):
+            запуски.append(1)
+            return _Процесс(1)
+        self.assertEqual(lp.сторожить(self.d, 8799, поднять, пауза=0), 1)
+        self.assertEqual(len(запуски), lp.ПЕРЕЗАПУСКОВ_В_МИНУТУ + 1)
+
+    def test_the_keeper_ends_with_its_run(self):
+        import shutil
+        запуски = []
+
+        def поднять(run_dir, port):
+            запуски.append(1)
+            return _Процесс(1, после=lambda: shutil.rmtree(run_dir))
+        self.assertEqual(lp.сторожить(self.d, 8799, поднять, пауза=0), 0)
+        self.assertEqual(len(запуски), 1)
+
+    @unittest.skipUnless(hasattr(os, "fork"), "отвязка через fork")
+    def test_a_killed_server_answers_again_on_the_same_address(self):
+        import shutil
+        import signal
+        if not shutil.which("lsof"):
+            self.skipTest("нет lsof, чтобы погасить сервер")
+        d = self.d.resolve()
+        (d / "state.json").write_text(json.dumps(pr.EMPTY), encoding="utf-8")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            порт = s.getsockname()[1]
+        env = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"}
+        subprocess.run([sys.executable, str(TOOL), str(d), str(порт), "--serve", "--detach"],
+                       capture_output=True, timeout=20, env=env)
+        self.addCleanup(погасить_панель, d, порт)
+
+        def ждать(условие, сек=15):
+            конец = time.monotonic() + сек
+            while time.monotonic() < конец:
+                if условие():
+                    return True
+                time.sleep(0.2)
+            return False
+        self.assertTrue(ждать(lambda: lp.panel_is_live(d, порт)[0]), "панель не поднялась")
+        первый = json.loads((d / lp.ХРАНИТЕЛЬ).read_text("utf-8"))["server"]
+        os.kill(первый, signal.SIGKILL)
+
+        def новый():
+            try:
+                кто = json.loads((d / lp.ХРАНИТЕЛЬ).read_text("utf-8"))["server"]
+            except (OSError, ValueError, KeyError):
+                return False
+            return кто != первый and lp.panel_is_live(d, порт)[0]
+        self.assertTrue(ждать(новый), "убитый сервер не поднялся на том же адресе")
+
+    def test_the_tab_keeps_the_last_live_state_and_reconnects(self):
+        страница = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn("if (SEEN && (SEEN.live || LOST)) { LOST = true; draw(SEEN.s, false);",
+                      страница)
+        self.assertIn("W.copy.connection_lost", страница)
+        слова = json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8"))
+        self.assertIn("переподключаюсь", слова["copy"]["map"]["connection_lost"])
+        self.assertIn("reconnecting", слова["en"]["copy"]["connection_lost"])
+
+
+class TestTheEndDoesNotAskHowLong(unittest.TestCase):
+    """Все части сданы — «сколько еще» не показывается (найдено снимком витрины:
+    на этапе отчета панель писала «пока не с чем сравнивать»)."""
+
+    def test_unknown_left_needs_an_open_part(self):
+        страница = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn("const open = tasks.some(t => t.status === 'running' || "
+                      "t.status === 'waiting');", страница)
+        self.assertIn("(open ? W.copy.say_left_unknown : '')", страница)
+
+    def test_the_dash_never_starts_a_line(self):
+        слова = json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8"))
+        for копия in (слова["copy"]["map"], слова["en"]["copy"]):
+            self.assertIn("\u00a0—", копия["say_left_unknown"])
+
+
+class TestTheServerLeavesTheCallerAlone(unittest.TestCase):
+    """`--serve --detach` возвращается сразу, сервер живет сам.
+
+    В прогоне без человека модель запустила `--serve` обычной командой, и
+    вызов висел на сервере, пока прогон не убили руками.
+    """
+
+    @unittest.skipUnless(hasattr(os, "fork"), "отвязка через fork")
+    def test_detach_returns_at_once_and_the_panel_answers(self):
+        import shutil
+        import socket
+        if not shutil.which("lsof"):
+            self.skipTest("нет lsof, чтобы погасить сервер")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name).resolve()
+        (d / "state.json").write_text(json.dumps(pr.EMPTY), encoding="utf-8")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            порт = s.getsockname()[1]
+        env = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"}
+        начало = time.monotonic()
+        r = subprocess.run([sys.executable, str(TOOL), str(d), str(порт), "--serve", "--detach"],
+                           capture_output=True, timeout=20, env=env)
+        прошло = time.monotonic() - начало
+
+        self.addCleanup(погасить_панель, d, порт)
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        self.assertLess(прошло, 8, "вызов ждал сервер вместо того, чтобы вернуться")
+        проверка = subprocess.run([sys.executable, str(TOOL), str(d), str(порт), "--check"],
+                                  capture_output=True, text=True, timeout=60, env=env)
+        self.assertEqual(проверка.returncode, 0, проверка.stderr[-300:])
+
+    def test_the_skill_starts_the_server_detached(self):
+        self.assertIn('live_panel.py" .superstack --serve 8787 --detach', skill_text("go"))
+
+
+class TestTheLineFollowsTheWork(unittest.TestCase):
+    """Фигура линии на панели стоит у станции текущего этапа.
+
+    Этап без позы оставил бы короб у последней показанной станции, и картинка
+    говорила бы одно, а заголовок другое. Станция без слова в одном из языков
+    печатала бы пустое место рядом с фигурой.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.line = json.loads(lp.LINE_JSON.read_text("utf-8"))
+        cls.words = lp._words()
+
+    def test_every_phase_has_a_pose_and_a_station(self):
+        for phase in lp.PHASES:
+            self.assertIn(phase, self.line["poses"], f"у этапа «{phase}» нет позы")
+            self.assertIn(phase, self.line["station"], f"у этапа «{phase}» нет станции")
+
+    def test_every_station_is_named_in_both_languages(self):
+        for st in set(self.line["station"].values()):
+            for lang in ("ru", "en"):
+                self.assertTrue(self.words[lang]["copy"].get("station_" + st),
+                                f"станция {st} без слова на {lang}")
+
+    def test_the_box_moves_forward_along_the_line(self):
+        xs = [self.line["poses"][p]["x"] for p in lp.PHASES]
+        self.assertEqual(xs, sorted(xs), "короб едет назад при движении вперед")
+
+    def test_the_figure_ships_inside_the_page(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        (d / "state.json").write_text(json.dumps(pr.EMPTY), encoding="utf-8")
+        html = lp.write_panel(d).read_text("utf-8")
+        for место in ("__LINE_SVG__", "__LINE_JSON__", "__ISO_CSS__"):
+            self.assertNotIn(место, html, f"{место} не подставлено")
+        self.assertIn('data-part="parcelA"', html)
+        self.assertIn("drawLine(ph);", html)
+
+
+class TestThePanelHasALightTheme(unittest.TestCase):
+    """Вторая тема и маленькая кнопка смены. Смена идет кругом от кнопки, где
+    браузер это умеет, и мгновенно, где нет; выбор помнится."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.page = lp.PAGE.read_text("utf-8")
+
+    def test_light_values_exist_for_the_page_colors(self):
+        self.assertIn('html[data-theme="light"] {', self.page)
+        for var in ("--bg:", "--primary:", "--secondary:", "--border:"):
+            блок = self.page.split('html[data-theme="light"] {', 1)[1].split("}", 1)[0]
+            self.assertIn(var, блок, f"светлой теме не задан {var}")
+
+    def test_the_toggle_reveals_with_a_circle_and_falls_back(self):
+        self.assertIn("document.startViewTransition", self.page)
+        self.assertIn("::view-transition-new(root)", self.page)
+        self.assertIn("if (!document.startViewTransition || CALM.matches) { applyTheme(next); return; }",
+                      self.page)
+
+    def test_the_choice_is_remembered_and_read_before_first_paint(self):
+        self.assertIn("localStorage.setItem('superstack-theme', next)", self.page)
+        голова = self.page.split("</head>", 1)[0]
+        self.assertIn("superstack-theme", голова, "тема читается после отрисовки: вспышка")
+
+    def test_a_turn_on_the_person_is_shown_without_motion(self):
+        """Ход на человеке виден плашкой под заголовком, а не только
+        мерцанием короба: при отключенной анимации мерцания нет вовсе."""
+        self.assertIn('<p class="needyou" id="needyou" hidden></p>', self.page)
+        self.assertIn("$('needyou').hidden = !need;", self.page)
+        w = lp._words()
+        for lang in ("ru", "en"):
+            self.assertTrue(w[lang]["copy"].get("need_you_now"))
+
+    def test_the_panel_says_whose_screen_it_is(self):
+        """Название инструмента со знаком вверху рельса: человек открывает
+        панель рядом с чатом и должен понять, что за программа ему пишет."""
+        self.assertIn('<b id="productname"></b>', self.page)
+        self.assertIn("$('productname').textContent = W.copy.product_name || '';", self.page)
+        w = lp._words()
+        for lang in ("ru", "en"):
+            self.assertEqual(w[lang]["copy"].get("product_name"), "SUPERSTACK")
+
+    def test_the_button_names_itself_in_both_languages(self):
+        w = lp._words()
+        for lang in ("ru", "en"):
+            for k in ("theme_to_light", "theme_to_dark"):
+                self.assertTrue(w[lang]["copy"].get(k), f"{k} нет на {lang}")
+
+
 class TestTheSkillOpensThePanel(unittest.TestCase):
     """Панель, которую никто не открывает, — это файл на диске, а не панель."""
 
@@ -655,6 +1052,17 @@ class TestTheSkillOpensThePanel(unittest.TestCase):
         t = skill_text("go")
         self.assertIn('live_panel.py" .superstack --check', t,
                       "ссылка выдаётся без подтверждения, что сервер отвечает")
+
+    def test_the_skill_prefers_the_built_in_browser(self):
+        """В десктопе панель открывается рядом с чатом, во встроенном браузере
+        Claude. Системный браузер только там, где встроенного нет."""
+        t = skill_text("go")
+        for слово in ("Claude_Browser", "preview_start",
+                      "http://localhost:8787/panel.html"):
+            self.assertIn(слово, t, f"фаза не называет {слово}")
+        self.assertLess(t.index("Claude_Browser"),
+                        t.index('live_panel.py" .superstack --open 8787'),
+                        "системный браузер стоит раньше встроенного")
 
 
 if __name__ == "__main__":

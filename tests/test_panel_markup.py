@@ -157,5 +157,127 @@ class ПропажаРазметкиЭтоОтказ(Песочница):
                       "отказ не назвал путь, по которому искали разметку")
 
 
+class TestStationDotsStayWithTheirStation(unittest.TestCase):
+    """В узкой панели (боковое окно Antigravity) станции идут лентой. Точка
+    станции стоит внутри нее, а не на месте, где в ленте кончается соседняя."""
+
+    def test_the_narrow_ribbon_keeps_the_dot_inside(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        лента = css[css.index("@media (max-width: 68.75rem) {\n  .rail"):]
+        лента = лента[:лента.index("\n}\n")]
+        self.assertIn("ol.phases li::before { left: 0;", лента)
+        self.assertIn('ol.phases li[data-state="now"] {', лента)
+        self.assertIn("padding: .3rem 0 .3rem 1.15rem", лента)
+
+    def test_two_by_two_numbers_start_at_the_same_edge(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        два = css[css.index("@media (max-width: 62.5rem)"):]
+        два = два[:два.index("\n}\n")]
+        self.assertIn(".pg:nth-child(odd) { padding-left: 0; }", два)
+        self.assertIn(".pg:nth-child(even) { border-right: 0; }", два)
+
+
+class TestNothingStartedIsNotPartZero(unittest.TestCase):
+    """До первой начатой части панель не пишет «это часть 0 из 3»."""
+
+    def test_copy_and_branch(self):
+        page = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn("fill('say_sub_not_started', { total: p.total || tasks.length })", page)
+        self.assertIn("tasks.length && !начато", page)
+        слова = json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8"))
+        текст = json.dumps(слова, ensure_ascii=False)
+        self.assertEqual(текст.count('"say_sub_not_started"'), 2)
+
+
+class TestRunningPartReadsAsRussian(unittest.TestCase):
+    """Имя части приходит именительным падежом («публичная страница»):
+    «Пишу публичная страница» — не по-русски, нужна форма без глагола."""
+
+    def test_building_line_takes_a_name_as_is(self):
+        слова = json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8"))
+        текст = json.dumps(слова, ensure_ascii=False)
+        self.assertIn('"say_building": "В работе: {what}."', текст)
+
+
+class TestTheFinishedRunReadsFinished(unittest.TestCase):
+    """Законченный прогон: «Готово.», без «идёт уже» и «ждём давно», ноль
+    минут ожидания, время работы до последней записи."""
+
+    def test_done_branches_are_in_the_page(self):
+        page = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn("$('say').textContent = готово && W.copy.say_done ? W.copy.say_done", page)
+        self.assertIn("$('since').textContent = ph.since && !кончено ?", page)
+        self.assertIn("bigSmall('etav', '0', W.copy.unit_min);", page)
+        self.assertIn("? new Date(s.updated) : Date.now();", page)
+        слова = json.dumps(json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8")),
+                           ensure_ascii=False)
+        self.assertEqual(слова.count('"say_done"'), 2)
+        self.assertIn("$('means').textContent = кончено ? '' : (W.phases[ph.name] || '');", page)
+        self.assertIn("document.documentElement.classList.toggle('done', кончено);", page)
+        self.assertIn("html.done .ticks, html.done #why, html.done .who-line { display: none; }", page)
+        self.assertIn("a.href = 'report.html';", page)
+        self.assertIn("$('you').hidden = кончено;", page)
+        self.assertEqual(слова.count('"say_sub_done"'), 2)
+        self.assertEqual(слова.count('"n_took"'), 2)
+
+
+class TestOtherHostsLayout(unittest.TestCase):
+    """Узкая боковая панель (Antigravity) и широкий браузер (DeepSeek Harness)."""
+
+    def test_narrow_ledger_has_one_line_per_requirement(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        узко = css[css.index("@media (max-width: 45rem)"):]
+        узко = узко[:узко.index("\n}\n")]
+        self.assertIn(".vr .r { border-left: 0; padding: .3rem 0 1rem; margin-top: 0; border-top: 0;", узко)
+
+    def test_narrow_ruler_label_sits_above_the_bar(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        узко = css[css.index("@media (max-width: 45rem)"):]
+        узко = узко[:узко.index("\n}\n")]
+        self.assertIn(".rulers .rl .k { grid-column: 1 / -1; }", узко)
+        self.assertIn("html.done .who-line, html.done #why { display: none; }", узко)
+
+    def test_wide_ledger_keeps_the_proof_next_to_the_promise(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn(".vh, .vr { display: grid; grid-template-columns: minmax(0, 1fr) max-content;", css)
+
+    def test_wide_screen_centres_the_column(self):
+        css = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        self.assertIn("padding-left: max(3rem, calc((100% - 65rem) / 2));", css)
+
+
+class TestFinishedRunPolish(unittest.TestCase):
+    """Готовый прогон в сторонних агентах: без повторов и противоречий,
+    узкая панель без лишних строк над заголовком."""
+
+    MUST = [
+        "  $('you').hidden = кончено;",
+        "  if (need && кончено && W.copy.open_report) {",
+        "  const спрятать = !!всё && document.documentElement.classList.contains('done');",
+        "    .sort((a, b) => (new Date(b.at) - new Date(a.at)) || 0);",
+        "    if (r.inferred && !выведено && W.copy.ledger_inferred) {",
+        "  $('ledgertotal').textContent = rows.length && !хвост && W.copy.ledger_total_clean",
+        "  if (кончено) {\n    $('etarub').textContent = W.copy.n_finished;",
+        "  items.forEach((it, i) => {",
+        "  .topright { position: absolute; top: 2.25rem; right: 1.7rem; }",
+        "  .rail > ol.phases li .t { display: none; }",
+        "  html.done .sayline { font-size: 32px; }",
+    ]
+
+    def test_mechanisms_are_in_the_page(self):
+        page = (PKG / "data" / "panel-page.html").read_text("utf-8")
+        for кусок in self.MUST:
+            self.assertEqual(page.count(кусок), 1, кусок)
+
+    def test_both_languages_have_the_new_words(self):
+        слова = json.dumps(json.loads((PKG / "data" / "plain-ru.json").read_text("utf-8")),
+                           ensure_ascii=False)
+        for ключ in ("open_report", "need_done", "need_also", "need_also_link",
+                     "n_finished", "n_promises", "n_promises_note", "coverage_all",
+                     "ledger_total_clean", "ledger_inferred", "fine_kind_stub",
+                     "fine_kind_env", "fine_kind_assumption"):
+            self.assertEqual(слова.count('"%s"' % ключ), 2, ключ)
+
+
 if __name__ == "__main__":
     unittest.main()

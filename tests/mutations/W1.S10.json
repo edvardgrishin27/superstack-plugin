@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "chain.verify-record-name-split",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "RECORD = \".superstack/verify-last.json\"",
+   "replace": "RECORD = \".superstack/verify-result.json\"",
+   "why": "проверка пишет запись под одним именем, автономия и «доказано» читают под другим: ступень 2 и слово «проверено машиной» недостижимы, а тесты по одному инструменту зелёные"
+  },
+  {
+   "id": "chain.report-trusts-claimed",
+   "file": "plugins/superstack/tools/report.py",
+   "find": "\"проверено\": [t for t in tasks if t.get(\"status\") == PROVEN],",
+   "replace": "\"проверено\": [t for t in tasks if t.get(\"status\") in (PROVEN, CLAIMED)],",
+   "why": "отчёт называет «проверено машиной» то, что только заявлено со слов: человек принимает непроверенное за доказанное"
+  }
+ ]
+}

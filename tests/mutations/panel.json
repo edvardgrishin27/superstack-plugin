@@ -1,0 +1,151 @@
+{
+ "mutations": [
+  {
+   "id": "panel.dollar-after-first-lang-call",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "const $ = (id) => document.getElementById(id);\n// Языков два, и ОБА вшиты в файл. Догружать второй словарь панели неоткуда:\n// она обязана работать открытой с диска, где соседние файлы читать нельзя.\nlet LANG = firstLang();",
+   "replace": "let LANG = firstLang();\n// Языков два, и ОБА вшиты в файл. Догружать второй словарь панели неоткуда:\n// она обязана работать открытой с диска, где соседние файлы читать нельзя.\nconst $ = (id) => document.getElementById(id);",
+   "why": "firstLang() зовёт snapshot(), а та немедленно читает $('snapshot') — если $ объявлен НИЖЕ этого вызова, он в момент вызова лежит в мёртвой зоне константы, и на чистом профиле браузера (пустой localStorage) страница падает раньше первой цифры: панель молча остаётся пустой"
+  },
+  {
+   "id": "panel.you-bar-hides-real-debt",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  } else if (debt.total) {",
+   "replace": "  } else if (false) {",
+   "why": "не твой ход и есть незакрытый долг — полоса «от тебя» печатает «сейчас от тебя ничего не нужно» вместо списка заглушек: честная строка становится ложной именно тогда, когда долг реален"
+  },
+  {
+   "id": "panel.bar-counts-claimed",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    tasks.length ? Math.round(100 * proven / tasks.length) + '%' : '0';",
+   "replace": "    tasks.length ? Math.round(100 * (proven + claimed) / tasks.length) + '%' : '0';",
+   "why": "полоса растёт от заявленного — «агент сказал готово» становится неотличимо от «гейт вернул ноль», и зелёная шкала даёт уверенность ровно там, где её быть не должно"
+  },
+  {
+   "id": "panel.holder-not-validated",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    if owner not in OWNERS:",
+   "replace": "    if False:",
+   "why": "держателем хода становится любая строка — опечатка в имени делает панель бессмысленной молча, и человек снова не знает, ждут ли его"
+  },
+  {
+   "id": "panel.stale-wait-not-marked",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  $('since').className = 'since' + (!кончено && ph.owner === 'человек' && ph.since &&",
+   "replace": "  $('since').className = 'since' + (false &&",
+   "why": "долгое ожидание на человеке перестаёт выделяться — «идёт» и «забыли» выглядят одинаково, и вечер уходит на взаимное ожидание"
+  },
+  {
+   "id": "panel.drift-from-the-work-is-hidden",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  const off = running > 0 && ph.name && ph.name !== BUILD_PHASE;",
+   "replace": "  const off = false;",
+   "why": "панель перестаёт замечать, что разошлась с работой, и уверенно показывает устаревший этап — такой панели верят, поэтому молчащая хуже отсутствующей"
+  },
+  {
+   "id": "panel.estimate-counts-unfinished-parts",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "    .filter(t => t.started && t.finished)",
+   "replace": "    .filter(t => t.started)",
+   "why": "оценка «сколько ещё» считается по незаконченным частям, то есть по ничему: срок становится выдуманным, а выдуманному верят и по нему планируют день"
+  },
+  {
+   "id": "panel.serves-the-written-phase-instead-of-the-derived",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "    return {\"name\": got[\"name\"], \"owner\": владелец,",
+   "replace": "    return {\"name\": was.get(\"name\") or got[\"name\"], \"owner\": владелец,",
+   "why": "этап на панели снова приходит из записи, которую делают отдельной командой и забывают: за один вечер забыли дважды, и панель уверенно показывала не тот этап"
+  },
+  {
+   "id": "panel.keeps-a-caption-from-another-phase",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "(was.get(\"detail\", \"\") if same else \"\")",
+   "replace": "(was.get(\"detail\", \"\"))",
+   "why": "заголовок этапа верный, а объяснение под ним от прошлого часа — самая тихая форма вранья: несоответствие нечем заметить"
+  },
+  {
+   "id": "panel.resets-the-clock-on-every-poll",
+   "file": "plugins/superstack/tools/derive_phase.py",
+   "find": "\"since\": was.get(\"since\") if same else None,",
+   "replace": "\"since\": None,",
+   "why": "«идёт уже» обнуляется каждые три секунды: застрявший на час этап выглядит вечно свежим, то есть признак застревания показывает обратное тому, что есть"
+  },
+  {
+   "id": "panel.empty-tasks-read-as-all-done",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if (!tasks.length) { $('eta').textContent = W.copy.no_tasks; return null; }",
+   "replace": "  if (false) { $('eta').textContent = W.copy.no_tasks; return null; }",
+   "why": "пустой список снова читается как «всё сделано»: работа ещё не разбита на части — это вся первая половина прогона, часы, — а панель показывает «все части закончены» с первой минуты"
+  },
+  {
+   "id": "panel.run-owners-never-go-stale",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if ((ph.owner === 'система' || ph.owner === 'исполнитель') && ph.since &&",
+   "replace": "  if (false &&",
+   "why": "застревание перестаёт замечаться у держателей «система» и «исполнитель» — упавшая сессия на этапе «Пишем код» выглядит живой бесконечно, и человек ждёт того, чего уже нет"
+  },
+  {
+   "id": "panel.check-always-confirms",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "        if not ok:",
+   "replace": "        if False:",
+   "why": "проверка живости отдаёт ссылку даже на мёртвом или чужом порту — человек получает нерабочую ссылку в первые минуты знакомства, ровно тот отказ, ради которого она заведена"
+  },
+  {
+   "id": "panel.snapshot-not-written-into-the-page",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "    снимок_на_панель(path, data)",
+   "replace": "    pass",
+   "why": "запись хода работ перестаёт вписывать снимок в страницу: панель снова живёт только вместе с сервером — вкладку закрыли, ноутбук перезагрузили, и файл, открытый двойным кликом, показывает пустые полосы, то есть «ничего не происходит» вместо «нечего показывать»"
+  },
+  {
+   "id": "panel.english-words-gone",
+   "file": "plugins/superstack/data/plain-ru.json",
+   "find": " \"en\": {",
+   "replace": " \"en_\": {",
+   "why": "английская пара надписей пропадает из словаря, и панель уезжает человеку только на русском — переключатель на странице остаётся, но переключать нечего"
+  },
+  {
+   "id": "panel.stale-run-text-reverts-to-human",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": ".since.stale-run::after { content: \"__STALE_RUN_SUFFIX__\"; color: var(--muted); }",
+   "replace": ".since.stale-run::after { content: \"__WAIT_LONG__\"; color: var(--muted); }",
+   "why": "адресный текст застревания у держателей «система» и «исполнитель» подменяется общим «ждём давно» — слово «ждём» не про тех, кого никто не ждёт, и человек не поймёт, что смотреть надо в разговор"
+  },
+  {
+   "id": "panel.claimed-counts-as-proven",
+   "file": "plugins/superstack/tools/panel_facts.py",
+   "find": "    доказано = сколько[PROVEN]\n",
+   "replace": "    доказано = сколько[PROVEN] + сколько[CLAIMED]\n",
+   "why": "доля на панели начинает расти от слов помощника: часть, названную готовой, но не подтверждённую ни одним кодом возврата, главное число страницы засчитывает наравне с проверенной — и человек видит движение там, где его нет"
+  },
+  {
+   "id": "panel.requirements-are-not-read-from-the-file",
+   "file": "plugins/superstack/tools/panel_facts.py",
+   "find": "    reqs = d.get(\"requirements\")\n",
+   "replace": "    reqs = []\n",
+   "why": "покрытие просьбы перестаёт читаться из файла требований: ведомость пустеет, а «сколько из твоей просьбы закрыто» показывает ноль из нуля — то есть отвечает «нечего показывать» там, где требования записаны"
+  },
+  {
+   "id": "panel.snapshot-written-without-the-lock",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    with atomic_store.Lock(p):\n        # Снимок едет с фактами: файл, открытый без сервера, обязан показывать",
+   "replace": "    if True:\n        # Снимок едет с фактами: файл, открытый без сервера, обязан показывать",
+   "why": "снят замок с цикла «прочитал страницу, вписал снимок, записал»: пересборка страницы, случившаяся между чтением и записью, затирается прочитанной ДО неё — панель остаётся на прежней версии и выглядит свежей, оба вызова возвращают успех"
+  },
+  {
+   "id": "panel.markup-path-is-relative",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "PAGE = Path(__file__).resolve().parent.parent / \"data\" / \"panel-page.html\"",
+   "replace": "PAGE = Path(\"plugins/superstack/data/panel-page.html\")",
+   "why": "путь к разметке стал считаться от текущего каталога: панель собирается только у того, кто запускает из корня репозитория, а у установленной копии страница пуста"
+  },
+  {
+   "id": "panel.missing-markup-is-silent",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    except OSError as e:\n        raise FileNotFoundError(\n            f\"нет разметки панели: {PAGE} ({e}) — она едет в поставке рядом \"\n            \"с инструментом, значит пакет установлен не целиком\") from e",
+   "replace": "    except OSError:\n        return \"\"",
+   "why": "пропажа файла разметки перестала быть отказом: панель отдаёт пустую страницу, и «ничего не происходит» неотличимо от «пакет установлен не целиком»"
+  }
+ ]
+}

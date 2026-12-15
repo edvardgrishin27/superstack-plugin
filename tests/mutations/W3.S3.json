@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "probe.source-instead-of-rendered",
+   "file": "plugins/superstack/tools/page_probe.py",
+   "find": "        найдено = заглушки(текст)",
+   "replace": "        найдено = заглушки(\"\")",
+   "why": "заглушки снова ищутся не в отрисованном тексте: страница из данных с пятью «[ВПИШИ:» при чистом исходнике .vue проходит"
+  },
+  {
+   "id": "probe.console-errors-ignored",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "             \"errors\": page_probe.ошибки_из_событий(вкладка.события),",
+   "replace": "             \"errors\": [],",
+   "why": "ошибки при загрузке страницы не слушаются: упавшая корзина проходит как годная"
+  },
+  {
+   "id": "probe.no-width-measure",
+   "file": "plugins/superstack/tools/page_probe.py",
+   "find": "                and int(z.get(\"scrollWidth\") or 0) > int(z.get(\"viewport\") or ТЕЛЕФОН)):",
+   "replace": "                and False):",
+   "why": "ширина документа не сверяется с окном: страница, уезжающая вбок на телефоне, проходит"
+  },
+  {
+   "id": "probe.white-screen-passes",
+   "file": "plugins/superstack/tools/page_probe.py",
+   "find": "        if not текст and not z.get(\"media\"):",
+   "replace": "        if False:",
+   "why": "белый экран проходит: страница без текста и картинок засчитана как готовая"
+  },
+  {
+   "id": "shots.verdict-ignored",
+   "file": "plugins/superstack/tools/shots.py",
+   "find": "    for п in провалы:\n        строки.append(",
+   "replace": "    for п in []:\n        строки.append(",
+   "why": "вердикт отрисованной страницы не входит в итог: снимок пустой страницы даёт код 0"
+  }
+ ]
+}

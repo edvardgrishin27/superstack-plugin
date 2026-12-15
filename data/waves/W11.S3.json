@@ -1,0 +1,13 @@
+{
+ "W11.S3": {
+  "mutations": [
+   "w11s3.shard-without-map"
+  ],
+  "tests": [
+   "tests/test_accept_wave_local.py"
+  ],
+  "files": [
+   "tools/accept_wave.py"
+  ]
+ }
+}

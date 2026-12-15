@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "exit_codes.unreadable-called-a-lie",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "        if missing and why:",
+   "replace": "        if False:",
+   "why": "неразобранный возврат из main перестаёт давать «не смог»: честная таблица кодов объявляется враньём"
+  },
+  {
+   "id": "exit_codes.bool-counts-as-code",
+   "file": "plugins/superstack/tools/skill_test.py",
+   "find": "            and not isinstance(node.value, bool):",
+   "replace": "            and True:",
+   "why": "`return True` засчитывается кодом возврата 1: таблица подтверждается совпадением типов, а не поведением инструмента"
+  }
+ ]
+}

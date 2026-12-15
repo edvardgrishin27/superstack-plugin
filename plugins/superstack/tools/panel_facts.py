@@ -191,9 +191,23 @@ def ведомость(reqs: list, tasks: list, снимки_: list) -> list:
     return строки
 
 
-def _события(tasks: list, снимки_: list) -> list:
+def вопросы(run_dir: Path) -> list:
+    """Журнал вопросов человеку (interview.py): спросили и ответил."""
+    try:
+        d = json.loads((run_dir / "interview.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    журнал = d.get("log")
+    return [e for e in журнал if isinstance(e, dict)] if isinstance(журнал, list) else []
+
+
+def _события(tasks: list, снимки_: list, вопросы_: "list | None" = None) -> list:
     """Лента «что произошло» — только из того, что уже записано с временем."""
     лента = []
+    for в in вопросы_ or []:
+        if в.get("key") in ("asked", "answered"):
+            лента.append({"at": в.get("at"), "key": в["key"], "name": "",
+                          "code": в.get("count")})
     for t in tasks:
         имя = t.get("name") or t.get("id") or ""
         статус = t.get("status")
@@ -212,6 +226,20 @@ def _события(tasks: list, снимки_: list) -> list:
     return лента[:СОБЫТИЙ]
 
 
+def пропавшие_коммиты(data: dict, tasks: list, root: Path) -> list:
+    """«Доказано», чей коммит ушел из истории, — у сверки, а не по памяти.
+
+    Отказ сверки не молчит, но и «доказано» не снимает: не смог проверить и
+    проверил, что пропало, — разные утверждения.
+    """
+    try:
+        mod = _подгрузить("task_commits.py", "ss_task_commits_facts")
+        return mod.пропавшие(root, tasks, mod.прогон_из(data))
+    except (OSError, ValueError, ImportError, AttributeError) as e:
+        print(f"НЕ СМОГ сверить коммиты задач ({e})", file=sys.stderr)
+        return []
+
+
 def панель_факты(data: dict, run_dir: Path, phases: tuple) -> dict:
     """Всё, что панель показывает числами, — посчитанное здесь и из файлов.
 
@@ -220,6 +248,9 @@ def панель_факты(data: dict, run_dir: Path, phases: tuple) -> dict:
     «этап 7 из 10» при девяти этапах.
     """
     tasks = [t for w in (data.get("waves") or {}).values() for t in w]
+    пропали = пропавшие_коммиты(data, tasks, run_dir.parent)
+    if пропали:
+        tasks = _подгрузить("task_commits.py", "ss_task_commits_facts").снять(tasks, пропали)
     сколько = {s: sum(1 for t in tasks if t.get("status") == s)
                for s in TASK_STATES}
     всего = len(tasks)
@@ -258,7 +289,8 @@ def панель_факты(data: dict, run_dir: Path, phases: tuple) -> dict:
         "verify": проверка(run_dir),
         "checkpoints": {"count": len(снимки_),
                         "last": снимки_[0] if снимки_ else None},
-        "events": _события(tasks, снимки_),
+        "events": _события(tasks, снимки_, вопросы(run_dir)),
+        "lost_commits": [п["name"] for п in пропали],
         "started": начали[0] if начали else None,
         "caveats": sum(len(v) for v in долг.values()),
     }

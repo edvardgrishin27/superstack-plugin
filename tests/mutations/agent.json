@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "agent.judge-can-delegate",
+   "file": "plugins/superstack/agents/second-opinion.md",
+   "find": "tools: Read, Grep, Glob",
+   "replace": "tools: Read, Grep, Glob, Task",
+   "why": "судья получает право делегировать пишущему агенту: ограничение «только чтение» обходится"
+  }
+ ]
+}

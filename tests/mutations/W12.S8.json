@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "w12s8.taste-without-yes",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    if not цитата.strip() or not said.has(папка, цитата):\n        return FAILED, (\"правило вкуса",
+   "replace": "    if not цитата.strip():\n        return FAILED, (\"правило вкуса",
+   "why": "модель записывает правило вкуса без «да» человека: неверное правило повторяется в каждом таске"
+  },
+  {
+   "id": "w12s8.taste-not-delivered",
+   "file": "plugins/superstack/tools/design_context.py",
+   "find": "    if вкус:\n        строки += [\"\", \"Вкус человека",
+   "replace": "    if False:\n        строки += [\"\", \"Вкус человека",
+   "why": "утвержденный вкус человека не доходит до строителя, правку приходится повторять"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "config.wide-permission-silent",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "        что = ШИРОКИЕ.get(str(правило).strip())",
+   "replace": "        что = None",
+   "why": "разрешение, дающее произвольное исполнение, перестаёт называться: «Bash(node *)» читается как работа с node и молчит"
+  },
+  {
+   "id": "config.skill-shell-on-load-silent",
+   "file": "plugins/superstack/tools/doctor.py",
+   "find": "            if re.search(r\"(?m)^(?:command|exec|preload|onLoad|setup):\", голова):",
+   "replace": "            if False:",
+   "why": "скилл, исполняющий команду при загрузке, не называется — код выполняется раньше, чем человек прочитал, что это"
+  }
+ ]
+}

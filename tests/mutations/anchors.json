@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "anchors.stale-tolerated-silently",
+   "file": "tests/test_gauntlet.py",
+   "find": "            self.assertIn(m[\"find\"], clean,\n                          f\"якорь мутации {m['id']} протух — проверять нечего\")",
+   "replace": "            if m[\"find\"] not in clean:\n                continue",
+   "why": "проверка снова молча пропускает мутации с протухшим якорем: набор зелёный, а ворота мутаций через сорок минут скажут «не проверено»"
+  }
+ ]
+}

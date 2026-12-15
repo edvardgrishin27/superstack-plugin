@@ -1,0 +1,11 @@
+{
+ "mutations": [
+  {
+   "id": "accept.map-counts-as-edit",
+   "file": "tools/accept_wave.py",
+   "find": "SKIP_FILES = {\".mutation-lock\", \".DS_Store\", \"mutation-map.json\"}",
+   "replace": "SKIP_FILES = {\".mutation-lock\", \".DS_Store\"}",
+   "why": "прогон, впервые записавший карту поломок, отвергает сам себя: «дерево правили во время прогона»"
+  }
+ ]
+}

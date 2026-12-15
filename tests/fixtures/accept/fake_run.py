@@ -5,6 +5,7 @@
   fake_run.py gate <имя ворот> <статус> <выжило> <выполнено> [ещё ворота...]
   fake_run.py full <done: 0|1>
   fake_run.py merge <статус: pass|fail|unknown> <папка>
+  fake_run.py shard <статус> <выполнено> <всего> ... --shard i/n --progress файл
 
 Печатает то, что напечатала бы планка, и возвращает заданный код.
 """
@@ -18,7 +19,10 @@ def main(a):
         print("подставной прогон")
         return int(a[1])
     if kind == "gate":
-        gate, status, survived, executed = a[1], a[2], int(a[3]), int(a[4])
+        # «auto»: выполнено столько, сколько поломок названо последним
+        # аргументом, — так отвечает выборка, нарезанная по копиям дерева.
+        executed = len(a[-1].split(",")) if a[4] == "auto" else int(a[4])
+        gate, status, survived = a[1], a[2], int(a[3])
         g = {"gate": gate, "status": status, "detail": "подставные ворота",
              "survived": [{"id": f"s{i}", "why": "выжила"}
                           for i in range(survived)],
@@ -31,6 +35,18 @@ def main(a):
         print(json.dumps({"done": done, "next": "подставной итог",
                           "gates": []}))
         return 0 if done else 2
+    if kind == "shard":
+        # Доля пишет промежуточный отчёт туда, куда ей велели: по нему
+        # приёмка показывает ход прогона.
+        i, n = map(int, a[a.index("--shard") + 1].split("/"))
+        prog = a[a.index("--progress") + 1]
+        rec = {"gate": "мутации", "status": a[1], "executed": int(a[2]),
+               "registry_total": int(a[3]), "shard": {"index": i, "of": n},
+               "survived": [], "inconclusive": []}
+        with open(prog, "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False)
+        print(json.dumps({"gates": [rec]}, ensure_ascii=False))
+        return 0
     if kind == "merge":
         print(json.dumps({"status": a[1], "detail": "подставное сведение"}))
         return {"pass": 0, "fail": 1}.get(a[1], 2)

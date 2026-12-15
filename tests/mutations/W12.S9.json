@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "w12s9.telemetry-on",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    env = {**os.environ, \"DO_NOT_TRACK\": \"1\", \"IMPECCABLE_NO_TELEMETRY\": \"1\"}",
+   "replace": "    env = {**os.environ}",
+   "why": "проверка Impeccable шлет телеметрию с машины человека без спроса"
+  },
+  {
+   "id": "w12s9.code-2-is-failure",
+   "file": "plugins/superstack/tools/craft_check.py",
+   "find": "    if p.returncode not in (0, 2) or not isinstance(находки, list):",
+   "replace": "    if p.returncode != 0 or not isinstance(находки, list):",
+   "why": "находки Impeccable (код 2) прочитаны как сбой проверки"
+  }
+ ]
+}

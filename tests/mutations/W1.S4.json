@@ -1,0 +1,32 @@
+{
+ "mutations": [
+  {
+   "id": "verify.gate-does-not-write-its-record",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    write_record(project, v, results, след)\n",
+   "replace": "",
+   "why": "гейт не оставляет запись вердикта: ступень 2 не открывается после зелёной проверки, а «доказано» поставить не на чем"
+  },
+  {
+   "id": "progress.proven-by-hand-exit-code",
+   "file": "plugins/superstack/tools/progress.py",
+   "find": "                код = запись[\"exit_code\"] if запись else None",
+   "replace": "                код = int(code) if code is not None else None",
+   "why": "«доказано» снова ставится по числу, которое напечатал ведущий, и отчёт пишет «проверено машиной» на словах"
+  },
+  {
+   "id": "verify.build-only-is-green",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "    elif not _a_test_passed(evidence):",
+   "replace": "    elif False:",
+   "why": "проект, где есть только сборка, получает «прошло», хотя поведение не проверял ни один тест"
+  },
+  {
+   "id": "verify.record-changes-the-fingerprint",
+   "file": "plugins/superstack/tools/verify_attempts.py",
+   "find": "                     _OWN_DIR}",
+   "replace": "                     }",
+   "why": "запись вердикта сама меняет отпечаток дерева: повторная проверка без правок тратит попытку, и потолок наступает раньше"
+  }
+ ]
+}

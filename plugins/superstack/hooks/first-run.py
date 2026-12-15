@@ -34,6 +34,15 @@ import json
 import os
 import sys
 from pathlib import Path
+# Где лежат данные на этом хосте, знает прослойка среды (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+try:
+    import host  # noqa: E402
+except ImportError:  # хук скопирован отдельно от пакета (так его гоняют тесты)
+    class host:  # noqa: N801
+        @staticmethod
+        def данные() -> Path:
+            return Path.home() / ".claude" / "superstack"
 
 #: Потолок напоминаний на машину. Четвёртого не будет никогда: предложение,
 #: повторяемое без конца, читается как навязывание и портит отношение к
@@ -55,7 +64,7 @@ from pathlib import Path
 
 def состояние() -> Path:
     return Path(os.environ.get("SUPERSTACK_STATE_DIR")
-                or Path.home() / ".claude" / "superstack")
+                or host.данные())
 
 
 def счётчик() -> int:

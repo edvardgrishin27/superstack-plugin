@@ -25,15 +25,35 @@
      нечего, а работа не готова: значит зависимости замкнулись в кольцо или
      блокер некому снять. Это отдельный код возврата, а не тишина.
 
+Раунды (волна 5). Вопросы уходят раундом: не больше четырёх, у каждого уже
+выбран ответ, и одно «ок» человека принимает их все. Раунд без готового ответа
+или длиннее четырёх вопросов инструмент не выдаёт (код 1): «спроси, что
+думаешь» перекладывает на человека работу, которую он не умеет сделать.
+До плана раундов два; третий — только с причиной (`--why`), она пишется.
+«Ок» принимается, только если это слово есть в журнале реплик человека после
+показа раунда (`said.py`): иначе «человек согласился» снова было бы словом
+модели.
+
+Откуда числа, замер по текстам этапов 0-3 (5.12.2026). До правки до первой
+строки кода человек отвечал 9-10 раз: канал уведомлений на старте, раунды 1, 2
+и 3 (в раунде 1 ещё и режим), четыре обращения шага дизайна, «да» на план.
+После: два раунда, режим берётся «обычно» без вопроса, канал спрашивается
+вместе с планом, дизайн не тронут — 7 обращений. Четыре вопроса в раунде —
+сколько помещается в одно сообщение так, чтобы человек ответил на последний,
+не забыв первый; два раунда — первый решает проект, второй закрывает то, что
+знает только он.
+
   .superstack/interview.json ведётся этим инструментом.
 
   python3 interview.py <корень> add <id> --question "..." [--needs a,b] [--recommend "..."]
   python3 interview.py <корень> answer <id> --with "..."
   python3 interview.py <корень> reopen <id> --why "..."
   python3 interview.py <корень> show [--json]
+  python3 interview.py <корень> round <id,id,...> [--why "..."]
+  python3 interview.py <корень> ok --said "<его слова>"
 
   код 0 — есть что спросить или всё улажено, 1 — тупик: фронтир пуст, а узлы
-  открыты, 2 — дерева нет, 3 — ошибка вызова
+  открыты (у round и ok — раунд отклонён), 2 — дерева нет, 3 — ошибка вызова
 """
 from __future__ import annotations
 
@@ -155,6 +175,75 @@ def reopen(d: dict, id_: str, почему: str) -> dict:
             "detail": f"снято ответов: {len(снято)}"}
 
 
+МАКС_ВОПРОСОВ = 4
+МАКС_РАУНДОВ = 2
+
+
+def _отметить(d: dict, ключ: str, сколько: int) -> None:
+    """Запись в журнал вопросов со временем, которое ставит код.
+
+    Из журнала панель берет ленту «что произошло»: когда система спросила
+    человека и когда он ответил. Пересказ по памяти туда не попадет: у него
+    нет отметки времени.
+    """
+    from datetime import datetime, timezone
+    d.setdefault("log", []).append({
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "key": ключ, "count": сколько})
+
+
+def раунд(d: dict, ids: list, почему: str = "") -> dict:
+    """Проверить и завести раунд. Отказ — с причиной, дерево не трогается."""
+    по_id = {у["id"]: у for у in d["nodes"]}
+    if not ids:
+        return {"status": "fail", "detail": "в раунде нет ни одного вопроса"}
+    if len(ids) > МАКС_ВОПРОСОВ:
+        return {"status": "fail", "detail": f"вопросов {len(ids)}, а в раунде не больше "
+                f"{МАКС_ВОПРОСОВ}: человек ответит на последний, забыв первый"}
+    for id_ in ids:
+        if id_ not in по_id:
+            return {"status": "fail", "detail": f"нет такого узла: {id_}"}
+        сост, _ = _состояние(по_id[id_], по_id)
+        if сост != ФРОНТИР:
+            return {"status": "fail", "detail": f"{id_} сейчас не спросить: {сост}"}
+        if not (по_id[id_].get("recommend") or "").strip():
+            return {"status": "fail", "detail": f"у {id_} нет готового ответа: заведи "
+                    "его с --recommend, выбор не перекладывается на человека"}
+    было = int(d.get("rounds") or 0)
+    if было >= МАКС_РАУНДОВ and not почему.strip():
+        return {"status": "fail", "detail": f"раундов уже {было}: третий только с "
+                "причиной (--why), иначе интервью снова становится анкетой"}
+    d["rounds"] = было + 1
+    d["round"] = {"ids": list(ids), "n": было + 1}
+    if почему.strip():
+        d["round"]["why"] = почему
+    _отметить(d, "asked", len(ids))
+    return {"status": "pass", "round": d["round"],
+            "questions": [{"id": i, "question": по_id[i].get("question", ""),
+                           "recommend": по_id[i]["recommend"]} for i in ids]}
+
+
+def принять(d: dict, слова: str) -> dict:
+    """«Ок» на раунд: каждый его узел получает предложенный ответ."""
+    текущий = d.get("round") or {}
+    if not текущий.get("ids"):
+        return {"status": "fail", "detail": "раунда нет: принимать нечего"}
+    по_id = {у["id"]: у for у in d["nodes"]}
+    закрыто = []
+    for id_ in текущий["ids"]:
+        у = по_id.get(id_)
+        if у is None or _улажен(у):
+            continue
+        у["answer"] = у.get("recommend", "")
+        у["accepted_by"] = слова
+        закрыто.append(id_)
+    d["round"] = None
+    if закрыто:
+        _отметить(d, "answered", len(закрыто))
+    return {"status": "pass", "closed": закрыто,
+            "detail": f"принято ответов: {len(закрыто)}"}
+
+
 def human(v: dict) -> str:
     строки = []
     знак = {УЛАЖЕНО: "+", ФРОНТИР: "?", ЗАБЛОКИРОВАНО: "!"}
@@ -173,12 +262,9 @@ def human(v: dict) -> str:
     return "\n".join(строки).rstrip()
 
 
-def halt_if_paused() -> None:
-    if os.environ.get("SUPERSTACK_IGNORE_PAUSE") == "1":
-        return
-    if (Path.home() / ".claude" / "superstack" / "PAUSE").exists():
-        print("ОСТАНОВЛЕНО: система на паузе", file=sys.stderr)
-        raise SystemExit(10)
+# Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host import halt_if_paused  # noqa: E402,F401
 
 
 def _опция(argv: list, имя: str) -> "str | None":
@@ -189,7 +275,7 @@ def _опция(argv: list, имя: str) -> "str | None":
 def main() -> int:
     halt_if_paused()
     argv = sys.argv[1:]
-    берут = {"--question", "--needs", "--recommend", "--with", "--why"}
+    берут = {"--question", "--needs", "--recommend", "--with", "--why", "--said"}
     plain, пропуск = [], False
     for a in argv:
         if пропуск:
@@ -246,6 +332,7 @@ def main() -> int:
             print(f"НЕ УДАЛОСЬ: нет такого узла: {plain[2]}", file=sys.stderr)
             return 3
         по_id[plain[2]]["answer"] = ответ
+        _отметить(d, "answered", 1)
         save(root, d)
         print(f"улажено: {plain[2]}", file=sys.stderr)
 
@@ -266,6 +353,34 @@ def main() -> int:
         print(f"ВЕРНУЛИСЬ К {plain[2]}: {r['detail']}", file=sys.stderr)
         for c in r["cleared"]:
             print(f"  снят ответ: {c}", file=sys.stderr)
+
+    elif команда == "round":
+        ids = [s.strip() for s in (plain[2] if len(plain) > 2 else "").split(",")
+               if s.strip()]
+        r = раунд(d, ids, _опция(argv, "--why") or "")
+        if r["status"] != "pass":
+            print(f"РАУНД НЕ ВЫДАН: {r['detail']}", file=sys.stderr)
+            return 1
+        save(root, d)
+        import said
+        said._дописать(root, {"kind": "round", "ids": ids})
+        for в in r["questions"]:
+            print(f"{в['question']}\n  предлагаю: {в['recommend']}")
+        print("Ответь «ок» — возьму все ответы как есть, или поправь любой.")
+        return 0
+
+    elif команда == "ok":
+        слова = _опция(argv, "--said") or ""
+        import said
+        if not said.has(root, слова, after="round"):
+            print(f"НЕ ПРИНЯТО: {said.НЕТ} после показа раунда", file=sys.stderr)
+            return 1
+        r = принять(d, слова)
+        if r["status"] != "pass":
+            print(f"НЕ ПРИНЯТО: {r['detail']}", file=sys.stderr)
+            return 1
+        save(root, d)
+        print(f"ПРИНЯТО: {r['detail']}", file=sys.stderr)
 
     elif команда != "show":
         print(f"НЕ УДАЛОСЬ: неизвестная команда {команда}", file=sys.stderr)

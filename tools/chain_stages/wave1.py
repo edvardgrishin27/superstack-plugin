@@ -66,10 +66,12 @@ def _statuses(c) -> dict:
 
 
 def stage_promote_waiting_to_proven(c):
+    # С волны 4 моста нет: «доказано» ставит progress.py по записи проверки.
     state = str(c.proj / ".superstack" / "state.json")
-    r = c.tool("state_fields", "promote", state)
-    if r.returncode != 0:
-        return _bad(r, "перевод в «доказано» отказал при свежей зелёной записи")
+    for tid, name in (("T1", "Часть один"), ("T2", "Часть два")):
+        r = c.tool("progress", "task", state, tid, name, "--status", "proven")
+        if r.returncode != 0:
+            return _bad(r, "«доказано» не записано при свежей зелёной записи")
     got = _statuses(c)
     return None if got == {"T1": "proven", "T2": "proven"} else f"после перевода: {got}"
 

@@ -1,0 +1,39 @@
+{
+ "mutations": [
+  {
+   "id": "panel4.keeper-never-restarts",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "            код = сервер.wait()\n",
+   "replace": "            код = сервер.wait()\n            return 0\n",
+   "why": "упавший сервер панели остается лежать: вкладка до конца прогона показывает старое"
+  },
+  {
+   "id": "panel4.keeper-spins-forever",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "            if len(падения) > ПЕРЕЗАПУСКОВ_В_МИНУТУ:",
+   "replace": "            if len(падения) > ПЕРЕЗАПУСКОВ_В_МИНУТУ * 20:",
+   "why": "сервер, падающий в цикле, крутят без конца вместо того, чтобы сдаться"
+  },
+  {
+   "id": "panel4.second-copy-not-stopped",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "                return 0    # жива другая копия",
+   "replace": "                pass    # жива другая копия",
+   "why": "вторая копия сторожа бьется о занятый порт рядом с живой панелью"
+  },
+  {
+   "id": "panel4.detach-without-keeper",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "            return 0\n        return сторожить(run_dir, port)\n",
+   "replace": "            return 0\n",
+   "why": "отвязанный сервер живет без сторожа: упал, и панель мертва до конца прогона"
+  },
+  {
+   "id": "panel4.tab-falls-back-to-old-snapshot",
+   "file": "plugins/superstack/data/panel-page.html",
+   "find": "  if (SEEN && (SEEN.live || LOST)) { LOST = true; draw(SEEN.s, false); return; }",
+   "replace": "",
+   "why": "при потере связи вкладка откатывается к снимку из файла, старше последнего живого"
+  }
+ ]
+}

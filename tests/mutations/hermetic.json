@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "hermetic.race-read-as-a-home-dependency",
+   "file": "tools/gauntlet.py",
+   "find": "    занято = _занято_чужим(\"два харнесса на одном дереве меряют друг друга, \"\n                           \"а не код\")\n    if занято:\n        return занято",
+   "replace": "    занято = None\n    if занято:\n        return занято",
+   "why": "гонка двух харнессов за замок дерева снова выдаётся за зависимость набора от HOME: ворота краснеют от шума, и красное перестаёт что-либо значить"
+  },
+  {
+   "id": "hermetic.measures-without-holding-the-tree",
+   "file": "tools/gauntlet.py",
+   "find": "    беда_замка = acquire_lock()\n    if беда_замка:\n        return {\"status\": \"unknown\", \"detail\": беда_замка}",
+   "replace": "    беда_замка = None\n    if беда_замка:\n        return {\"status\": \"unknown\", \"detail\": беда_замка}",
+   "why": "ворота герметичности меряют молча: вторая планка спокойно уходит в тот же набор, и обе портят измерения друг другу — ровно то, ради чего замок заведён"
+  }
+ ]
+}

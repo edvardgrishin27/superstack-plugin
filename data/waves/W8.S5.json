@@ -1,0 +1,24 @@
+{
+ "W8.S5": {
+  "mutations": [
+   "w8s5.release-ignores-divergence",
+   "w8s5.version-not-compared",
+   "w8s5.codex-marketplace-not-checked",
+   "w8s5.bump-skips-codex-manifest",
+   "w8s5.codex-marketplace-not-shipped",
+   "w8s5.go-skips-the-check",
+   "w8s5.plan-skips-the-check"
+  ],
+  "tests": [
+   "tests/test_two_packages.py"
+  ],
+  "files": [
+   "tools/release.py",
+   "tools/bump.py",
+   "tools/sync_public.py",
+   "plugins/superstack/plugin.json",
+   ".agents/plugins/marketplace.json",
+   "plugins/superstack/hosts/codex/INSTALL.md"
+  ]
+ }
+}

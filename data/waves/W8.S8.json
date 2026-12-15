@@ -1,0 +1,14 @@
+{
+ "W8.S8": {
+  "mutations": [
+   "accept.map-counts-as-edit"
+  ],
+  "tests": [
+   "tests/test_accept_wave.py"
+  ],
+  "files": [
+   "tools/accept_wave.py",
+   ".gitignore"
+  ]
+ }
+}

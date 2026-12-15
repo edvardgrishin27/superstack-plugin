@@ -1,0 +1,13 @@
+{
+ "mechanisms": [
+  {
+   "id": "PANEL3.product-name",
+   "layer": "панель",
+   "mechanism": "название SUPERSTACK со знаком и подписью вверху рельса панели, ссылка на репозиторий",
+   "evidence": {
+    "file": "plugins/superstack/data/panel-page.html",
+    "contains": "<b id=\"productname\"></b>"
+   }
+  }
+ ]
+}

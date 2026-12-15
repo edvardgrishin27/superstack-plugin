@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "chain.running-status-name-split",
+   "file": "plugins/superstack/tools/wave.py",
+   "find": "              progress.RUNNING, cwd=root)",
+   "replace": "              \"in-progress\", cwd=root)",
+   "why": "старт волны пишет статус под другим именем, чем читает вывод этапа: фикстурный тест фазы зелёный, а панель показывает «План работ»"
+  },
+  {
+   "id": "chain.look-shots-folder-split",
+   "file": "plugins/superstack/tools/look_verdict.py",
+   "find": "СНИМКИ = Path(\".superstack\") / \"shots\"",
+   "replace": "СНИМКИ = Path(\".superstack\") / \"screens\"",
+   "why": "судья ищет снимки не там, куда их кладёт shots.py: каждый инструмент зелёный, а судить нечего"
+  }
+ ]
+}

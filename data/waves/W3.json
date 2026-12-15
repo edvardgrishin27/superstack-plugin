@@ -1,0 +1,99 @@
+{
+ "W3.S1": {
+  "mutations": [
+   "launch.no-wait-for-address",
+   "launch.kills-only-leader",
+   "launch.open-before-answer",
+   "memory.commands-unmarked-pass",
+   "report.command-shown-after-success"
+  ],
+  "tests": [
+   "tests/test_launch.py",
+   "tests/test_memory_file.py",
+   "tests/test_report.py"
+  ]
+ },
+ "W3.S2": {
+  "mutations": [
+   "shots.no-fingerprint-check",
+   "shots.width-swapped",
+   "shots.no-browser-passes",
+   "shots.leaves-browser-alive",
+   "shots.screen-without-address-silent",
+   "cdp.events-before-answer-lost",
+   "cdp.unmasked-frames",
+   "report.shots-not-shown",
+   "report.no-browser-silent"
+  ],
+  "tests": [
+   "tests/test_shots.py",
+   "tests/test_cdp_lite.py"
+  ]
+ },
+ "W3.S3": {
+  "mutations": [
+   "probe.source-instead-of-rendered",
+   "probe.console-errors-ignored",
+   "probe.no-width-measure",
+   "probe.white-screen-passes",
+   "shots.verdict-ignored"
+  ],
+  "tests": [
+   "tests/test_page_probe.py"
+  ]
+ },
+ "W3.S4": {
+  "mutations": [
+   "design.build-omits-tokens",
+   "design.single-omits-tokens",
+   "design.single-ignores-broken",
+   "design.intent-not-required",
+   "design.recolor-tokens-only",
+   "design.recolor-no-rollback"
+  ],
+  "tests": [
+   "tests/test_design_handoff.py"
+  ]
+ },
+ "W3.S5": {
+  "mutations": [
+   "design.alpha-dropped",
+   "design.transparent-base-computed",
+   "design.accent-text-unchecked",
+   "design.var-counted-as-family",
+   "design.unknown-role-allowed",
+   "design.optional-role-not-in-boards",
+   "design.mono-counted"
+  ],
+  "tests": [
+   "tests/test_design_pull.py"
+  ]
+ },
+ "W3.S6": {
+  "mutations": [
+   "design.gate-blocks-all-tasks",
+   "design.picture-mode-ignored",
+   "design.ui-flag-contradiction-ignored",
+   "design.no-ui-declared-passes",
+   "phase.reads-system-md",
+   "what.recorded-phase-first",
+   "report.picture-mode-silent"
+  ],
+  "tests": [
+   "tests/test_design_mode.py",
+   "tests/test_derive_phase.py",
+   "tests/test_gates.py"
+  ]
+ },
+ "W3.S7": {
+  "mutations": [
+   "chain.screens-field-name-split",
+   "chain.handoff-cli-drops-design"
+  ],
+  "tests": [
+   "tests/test_chain_run.py",
+   "tests/test_shots.py",
+   "tests/test_design_handoff.py"
+  ]
+ }
+}

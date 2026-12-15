@@ -43,6 +43,9 @@ _s.loader.exec_module(dp)
            "холст": "https://claude.ai/public/artifacts/пример"}
 
 
+НАМЕРЕНИЕ = {"reference": "как linear.app, строго", "direction": "тёмная роскошь"}
+
+
 class Холст(unittest.TestCase):
 
     def setUp(self):
@@ -54,7 +57,7 @@ class Холст(unittest.TestCase):
 
     def холст(self, палитра: dict = None, токены: dict = None,
               доска: str = None, имя: str = "Main.dc.html",
-              отметка: dict = None) -> Path:
+              отметка: dict = None, намерение: bool = True) -> Path:
         палитра = палитра or ПАЛИТРА
         (self.d / имя).write_text(доска if доска is not None
                                   else ДОСКА.format(**палитра), encoding="utf-8")
@@ -66,6 +69,9 @@ class Холст(unittest.TestCase):
             (self.d / "pulled.json").write_text(
                 json.dumps(отметка or ОТМЕТКА, ensure_ascii=False),
                 encoding="utf-8")
+        if намерение:
+            (self.d / "intent.json").write_text(
+                json.dumps(НАМЕРЕНИЕ, ensure_ascii=False), encoding="utf-8")
         return self.d
 
     def запуск(self, *флаги: str):
@@ -137,11 +143,19 @@ class РолиИКонтраст(Холст):
         self.assertEqual(код, 1)
         self.assertIn("Main.dc.html", текст)
 
-    def test_пятая_роль_валит(self):
-        self.холст(токены=dict(ПАЛИТРА, успех="#22c55e"))
+    def test_роль_вне_закрытого_списка_валит(self):
+        # Решение волны 3: необязательные роли — закрытый список. Роль вне
+        # него по-прежнему отказ: это палитра без иерархии.
+        self.холст(токены=dict(ПАЛИТРА, шестая="#22c55e"))
         код, текст = self.запуск("--check")
         self.assertEqual(код, 1)
         self.assertIn("роли не те", текст)
+
+    def test_необязательная_роль_без_цвета_в_досках_валит(self):
+        self.холст(токены=dict(ПАЛИТРА, успех="#22c55e"))
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 1)
+        self.assertIn("объявлен цвет, которого в дизайне НЕТ: успех", текст)
 
     def test_контраст_ниже_порога_валит(self):
         тёмный = dict(ПАЛИТРА, текст="#1a1a1e")
@@ -172,7 +186,7 @@ class СчётныеВеличины(Холст):
     def test_три_семейства_валят(self):
         доска = ДОСКА.format(**ПАЛИТРА) + (
             "<p style=\"font-family:Inter, sans-serif\">a</p>"
-            "<p style=\"font-family:'Fira Code', monospace\">b</p>")
+            "<p style=\"font-family:'Fraunces', serif\">b</p>")
         self.холст(доска=доска)
         код, текст = self.запуск("--check")
         self.assertEqual(код, 1)
@@ -399,6 +413,94 @@ class ФазаВедётЧерезХолст(unittest.TestCase):
     def test_третья_ветка_названа_и_у_неё_своя_отметка(self):
         """Третья ветка — не подвид «утверждён»: у неё собственное имя в --record."""
         self.assertIn("продиктован", self.текст)
+
+class ЧестныйКонтрастИРоли(Холст):
+    """Волна 3: прозрачность, необязательные роли, текст на акценте, var()."""
+
+    ФОН = "#0a0a0c"
+
+    def test_полупрозрачный_текст_смешивается_с_фоном(self):
+        # 19.78:1 — то, что давала прежняя формула, отбросив прозрачность.
+        к = dp.контраст_на("rgba(255,255,255,0.3)", self.ФОН)
+        self.assertIsNotNone(к)
+        self.assertLess(к, 19.78)
+        self.assertLess(к, dp.КОНТРАСТ_ПРИГЛУШЁННЫЙ)
+
+    def test_три_записи_прозрачности_дают_одно_число(self):
+        числа = {round(dp.контраст_на(ц, self.ФОН), 2) for ц in (
+            "rgba(255,255,255,0.3)", "rgb(255 255 255 / 30%)", "#ffffff4d")}
+        self.assertEqual(len(числа), 1, числа)
+
+    def test_прозрачный_фон_не_вычислен(self):
+        self.assertIsNone(dp.контраст_на("#ffffff", "rgba(0,0,0,0.5)"))
+
+    def test_полупрозрачный_приглушённый_валит_гейт(self):
+        п = dict(ПАЛИТРА, приглушённый="rgba(255,255,255,0.3)")
+        self.холст(палитра=п, токены=п)
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 1, текст)
+        self.assertIn("контраст приглушённый к фону", текст)
+
+    def test_роль_ошибка_с_цветом_в_досках_проходит(self):
+        доска = ДОСКА.format(**ПАЛИТРА) + "<p style=\"color:#e5484d\">ошибка</p>"
+        self.холст(доска=доска, токены=dict(ПАЛИТРА, ошибка="#e5484d"))
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 0, текст)
+        self.assertIn("контраст не считался: ошибка", текст)
+
+    def test_текст_на_акценте_ниже_порога_валит(self):
+        # #9a8cf0 на #6355d9 — около 2.2:1, тест считает порог сам: < 4.5.
+        self.assertLess(dp.контраст("#9a8cf0", "#6355d9"), 4.5)
+        доска = ДОСКА.format(**ПАЛИТРА) + "<b style=\"color:#9a8cf0\">к</b>"
+        self.холст(доска=доска, токены=dict(ПАЛИТРА, текст_на_акценте="#9a8cf0"))
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 1, текст)
+        self.assertIn("контраст текст_на_акценте к акценту", текст)
+
+    def test_приглушённый_между_порогами_это_наблюдение(self):
+        п = dict(ПАЛИТРА, приглушённый="#6e6e76")
+        к = dp.контраст(п["приглушённый"], п["фон"])
+        self.assertTrue(3.0 <= к < 4.5, к)
+        self.холст(палитра=п, токены=п)
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 0, текст)
+        self.assertIn("мелкий приглушённый текст ниже 4.5:1", текст)
+
+    ПЕРЕМЕННЫЕ = ("<style>:root{--font-sans: Inter, sans-serif;"
+                  "--font-display: 'Fraunces', serif;"
+                  "--font-mono: 'JetBrains Mono', monospace}</style>")
+
+    def доска_с_переменными(self, *стеки) -> str:
+        return (self.ПЕРЕМЕННЫЕ + ДОСКА.format(**ПАЛИТРА).replace(
+            "font-family:'Söhne', sans-serif", "font-family:var(--font-sans)")
+            + "".join(f"<p style=\"font-family:{с}\">x</p>" for с in стеки))
+
+    def test_var_раскрывается_и_моноширинное_сверх_пары(self):
+        self.холст(доска=self.доска_с_переменными("var(--font-display)",
+                                                  "var(--font-mono)"))
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 0, текст)
+        self.assertIn("моноширинное: jetbrains mono", текст)
+
+    def test_два_var_на_один_шрифт_одно_семейство(self):
+        д = self.ПЕРЕМЕННЫЕ.replace("--font-display: 'Fraunces', serif",
+                                    "--font-display: Inter, sans-serif")
+        доска = д + ДОСКА.format(**ПАЛИТРА).replace(
+            "font-family:'Söhne', sans-serif", "font-family:var(--font-sans)") + \
+            "<p style=\"font-family:var(--font-display)\">x</p>"
+        self.assertEqual(dp.шрифты(доска)["обычные"], ["inter"])
+
+    def test_нераскрытый_var_это_наблюдение(self):
+        self.холст(доска=self.доска_с_переменными("var(--font-нет)"))
+        код, текст = self.запуск("--check")
+        self.assertEqual(код, 0, текст)
+        self.assertIn("шрифт не разобран", текст)
+        self.assertIn("--font-нет", текст)
+
+    def test_цикл_переменных_не_зацикливает(self):
+        доска = ("<style>:root{--a: var(--b); --b: var(--a)}</style>"
+                 "<p style=\"font-family:var(--a)\">x</p>")
+        self.assertEqual(dp.шрифты(доска)["нераскрытые"], ["var(--a)"])
 
 
 if __name__ == "__main__":

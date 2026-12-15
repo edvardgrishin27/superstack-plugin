@@ -1,0 +1,18 @@
+{
+ "W7.S7": {
+  "mutations": [
+   "budget.invented-first-price",
+   "budget.ceiling-silent",
+   "budget.other-tier-history",
+   "budget.money-to-human"
+  ],
+  "tests": [
+   "tests/test_budget.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/budget.py",
+   "plugins/superstack/tools/state_fields.py",
+   "plugins/superstack/skills/go/phases/"
+  ]
+ }
+}

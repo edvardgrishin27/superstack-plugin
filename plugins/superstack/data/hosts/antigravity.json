@@ -1,0 +1,146 @@
+{
+ "schema": "superstack.host.v1",
+ "host": "antigravity",
+ "surfaces": [
+  "приложение",
+  "IDE",
+  "CLI (agy)"
+ ],
+ "checked": "2026-12-05",
+ "rule": "строка без источника и даты не используется; «не проверено» шаги волны 9 не используют, пока не сверены вживую",
+ "capabilities": [
+  {
+   "id": "hook-events",
+   "status": "проверено",
+   "value": "SessionStart, PreToolUse, PostToolUse, PreInvocation, PostInvocation, Stop; матчер (регулярка по имени инструмента) только у PreToolUse и PostToolUse",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-input",
+   "status": "проверено",
+   "value": "общие поля stdin: conversationId, workspacePaths, transcriptPath, artifactDirectoryPath, modelName, lastUserInput, hookEventName, cwd (рабочая папка агента, не процесса хука); Stop добавляет executionNum, terminationReason, error, fullyIdle, continuationActive",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "stop-guard",
+   "status": "проверено",
+   "value": "Stop: decision \"continue\" держит цикл, reason уходит системным сообщением; любое другое значение пускает остановку; continuationActive надо проверять, чтобы не зациклиться",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-fail-open",
+   "status": "проверено",
+   "value": "ненулевой код выхода хука пишется как ошибка и игнорируется: хук открывается при сбое; ответ обязан быть JSON с кодом 0",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-cwd",
+   "status": "проверено",
+   "value": "рабочая папка процесса хука: корень плагина; команды пишутся относительными путями, не через ${PLUGIN_ROOT}",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-env",
+   "status": "не проверено",
+   "value": "PLUGIN_ROOT и PLUGIN_DATA описаны только для процессов MCP-серверов; про переменные окружения хуков документация молчит",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "user-prompt",
+   "status": "проверено",
+   "value": "события на реплику человека нет; его последняя реплика приходит полем lastUserInput во всех событиях, PreInvocation срабатывает перед вызовом модели",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "precompact",
+   "status": "проверено",
+   "value": "события перед сжатием разговора нет",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "session-start-output",
+   "status": "проверено",
+   "value": "SessionStart, PreInvocation и PostInvocation отвечают injectSteps (systemMessage, userMessage, errorMessage)",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "plugin-manifest",
+   "status": "проверено",
+   "value": "plugin.json в корне пакета (или .antigravity-plugin/plugin.json), обязательно только name ^[a-z0-9]+(-[a-z0-9]+)*$; additionalProperties: false; $schema https://antigravity.google/schemas/v1/plugin.json",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "plugin-layout",
+   "status": "проверено",
+   "value": "в корне пакета: skills/<имя>/SKILL.md, agents/<имя>.md, rules/, scripts/, mcp_config.json, hooks.json",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "plugin-install",
+   "status": "проверено",
+   "value": "приложение и IDE берут пакет из папки ~/.gemini/config/plugins/<имя>/ (или .agents/plugins/ проекта); CLI: agy plugin install <путь или адрес GitHub>, agy plugin validate --strict",
+   "source": "https://antigravity.google/docs/plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "hook-trust",
+   "status": "проверено",
+   "value": "отдельного доверия хукам нет: хуки работают, пока плагин включен",
+   "source": "https://antigravity.google/docs/plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "subagent-declaration",
+   "status": "проверено",
+   "value": "agents/<имя>.md: name, description обязательны; mainAgent, subagent, model, tools, commandExecutionPolicy, skills; тело файла — системная подсказка",
+   "source": "https://antigravity.google/docs/build-plugins/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "main-models",
+   "status": "проверено",
+   "value": "главный агент: Gemini 4 Neon, Carbon, Hydrogen, Argon (Enterprise), Orchestrator, а также Claude Sonnet 5.5 и Claude Opus 5.5 (Google AI Pro без пробного, Ultra, Enterprise)",
+   "source": "https://antigravity.google/docs/models/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "subagent-model",
+   "status": "проверено",
+   "value": "у помощника model только уровнем: inherit, flash или pro (страница сборки добавляет flash_lite); назвать Claude Opus или Gemini 4 по имени нельзя; inherit — модель главного агента",
+   "source": "https://antigravity.google/docs/subagents/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "subagent-tools",
+   "status": "проверено",
+   "value": "tools — явный список; названы read_file, edit_file, write_file, run_command, send_message; неверное имя может подвесить помощника",
+   "source": "https://antigravity.google/docs/subagents/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "skill-scripts",
+   "status": "проверено",
+   "value": "переменной с путем к навыку или плагину в оболочке агента документация не описывает; скрипты лежат в scripts/ навыка",
+   "source": "https://antigravity.google/docs/skills/",
+   "date": "2026-12-05"
+  },
+  {
+   "id": "session-journals",
+   "status": "проверено",
+   "value": "журнал разговора: transcriptPath (transcript.jsonl в <app_data_dir>/brain/<conversationId>/.system_generated/logs/); формат записей и расход токенов не описаны",
+   "source": "https://antigravity.google/docs/hooks/",
+   "date": "2026-12-05"
+  }
+ ]
+}

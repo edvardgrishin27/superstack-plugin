@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "undo.zero-even-when-nothing-restored",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if not restored:",
+   "replace": "    if False:",
+   "why": "откат снова отдаёт ноль, не вернув ни одного файла: все файлы копии помечены вырезанным секретом и пропущены — а на нуле слой выше печатает человеку «откатил», то есть подтверждение того, чего не произошло"
+  },
+  {
+   "id": "undo.whole-file-instead-of-fields",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if формат == UNDO_FORMAT:",
+   "replace": "    if False:",
+   "why": "откат снова возвращает файл ЦЕЛИКОМ поверх новой копии: всё, что человек правил после применения, исчезает вместе с правкой плагина — плагин отменяет не своё, а код при этом ноль"
+  },
+  {
+   "id": "undo.later-edit-overwritten",
+   "file": "plugins/superstack/tools/undo_fields.py",
+   "find": "    if not есть or текущее != ожидалось:",
+   "replace": "    if False:",
+   "why": "снято сравнение с тем, что оставил плагин: поле возвращается даже там, где человек переставил его сам, — его решение стирается молча"
+  },
+  {
+   "id": "undo.created-file-takes-foreign-content-with-it",
+   "file": "plugins/superstack/tools/undo_fields.py",
+   "find": "    if осталось:",
+   "replace": "    if False:",
+   "why": "файл, созданный плагином, удаляется вместе с тем, что человек успел в него дописать: откат уносит чужое"
+  },
+  {
+   "id": "undo.manifest-name-list-ignored",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if not isinstance(имя, str) or имя not in WRITABLE:",
+   "replace": "    if False:",
+   "why": "снят список имён, которые откату разрешено трогать: подменённый манифест заставляет переписать файл человека, к которому инструмент не имеет отношения"
+  },
+  {
+   "id": "undo.journal-keeps-the-secret",
+   "file": "plugins/superstack/tools/settings_copy.py",
+   "find": "            итог[ключ] = _redact_walk(итог[ключ], поле, места)",
+   "replace": "            итог[ключ] = итог[ключ]",
+   "why": "журнал полей снова хранит секрет открытым текстом: значение «было» уезжает в manifest.json рядом с очищенной копией — та же утечка, только удвоенная"
+  },
+  {
+   "id": "undo.redacted-value-written-over-a-live-one",
+   "file": "plugins/superstack/tools/undo_fields.py",
+   "find": "    if _секрет_вырезан(вернём):",
+   "replace": "    if False:",
+   "why": "метка вырезанного секрета снова записывается поверх живого значения: откат становится потерей данных ровно там, где обещает их вернуть"
+  },
+  {
+   "id": "undo.unknown-format-parsed-anyway",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    if формат is not None and формат != UNDO_FORMAT:",
+   "replace": "    if False:",
+   "why": "копия неизвестного формата снова разбирается по догадке прежним способом: вместо честного отказа человек получает молча испорченную копию и откат, о котором нельзя сказать, что он вернул"
+  }
+ ]
+}

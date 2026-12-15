@@ -1,0 +1,18 @@
+{
+ "mutations": [
+  {
+   "id": "backup.absence-is-not-recorded",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "    return {\"before_exists\": (CLAUDE / name).is_file()}",
+   "replace": "    return {\"before_exists\": True}",
+   "why": "отсутствие файла до применения снова не записывается: созданный плагином settings.json остаётся после отката, потому что убрать его нечем"
+  },
+  {
+   "id": "backup.dir-merges-on-collision",
+   "file": "plugins/superstack/tools/apply.py",
+   "find": "            (BACKUPS / имя).mkdir(exist_ok=False)",
+   "replace": "            (BACKUPS / имя).mkdir(exist_ok=True)",
+   "why": "каталог копии снова создаётся слиянием: два применения в одну секунду пишут в один каталог, исходное состояние теряется, а откат отчитывается успехом"
+  }
+ ]
+}

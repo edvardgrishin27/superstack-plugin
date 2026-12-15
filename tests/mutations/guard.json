@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "guard.never-fires",
+   "file": "tests/conftest.py",
+   "find": "    stuck = _stuck()\n    if not stuck:\n        return",
+   "replace": "    stuck = _stuck()\n    if True:\n        return",
+   "why": "сторож набора перестаёт срабатывать: прогон на отравленном дереве снова выдаёт россыпь ложных падений вместо одной строки с причиной"
+  },
+  {
+   "id": "guard.mutation-flag-ignored",
+   "file": "tests/conftest.py",
+   "find": "    if os.environ.get(\"SUPERSTACK_MUTATION_RUN\") == \"1\":\n        return",
+   "replace": "    if False:\n        return",
+   "why": "сторож срабатывает и внутри ворот мутаций: pytest выходит с ненулевым кодом ДО единого теста, ворота читают это как «мутация поймана» — весь набор мутаций отчитывается пойманным, не проверив ни одной"
+  },
+  {
+   "id": "guard.write-scan-sees-nothing",
+   "file": "tests/test_single_writer.py",
+   "find": "    return sorted(PKG.rglob(\"*.py\"))",
+   "replace": "    return [PKG / \"tools\" / \"atomic_store.py\"]",
+   "why": "проверка «второго способа записи нет» перестаёт видеть дерево: на пустом обзоре она отвечает «нарушений нет» — самый дешёвый способ получить зелёное, не посмотрев никуда"
+  }
+ ]
+}

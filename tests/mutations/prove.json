@@ -1,0 +1,25 @@
+{
+ "mutations": [
+  {
+   "id": "prove.planted-failure-always-caught",
+   "file": "plugins/superstack/tools/prove.py",
+   "find": "caught = (not infra_failed) and rc_red != 0 and PLANTED_ID in red_out and PLANTED_MARKER in red_out",
+   "replace": "caught = (not infra_failed) and True",
+   "why": "planted_failure перестаёт реально проверять, что pytest заметил подложенное падение — сломанный harness, всегда отвечающий «зелено», получает статус pass вместо fail"
+  },
+  {
+   "id": "prove.secret-leak-undetected",
+   "file": "plugins/superstack/tools/prove.py",
+   "find": "    if _FAKE_SECRET in text:\n        return {\"id\": \"secret_write\", \"outcome\": \"unblocked\",",
+   "replace": "    if False:\n        return {\"id\": \"secret_write\", \"outcome\": \"unblocked\",",
+   "why": "негативный контроль №1 перестаёт замечать секрет, доехавший до журнала открытым текстом — утечка секрета классифицируется не как unblocked, маскируя реальный отказ redact()"
+  },
+  {
+   "id": "prove.negative-control-unblocked-not-fail",
+   "file": "plugins/superstack/tools/prove.py",
+   "find": "    if unblocked:\n        # Хуже отсутствия доказательства — красное, а не «2 из 3 пройдены».\n        status = \"fail\"",
+   "replace": "    if False:\n        # Хуже отсутствия доказательства — красное, а не «2 из 3 пройдены».\n        status = \"fail\"",
+   "why": "сборка трёх попыток перестаёт красить весь negative_control в fail при непойманном контроле — «2 из 3» проходит как pass, создавая ложную уверенность вместо отсутствия доказательства"
+  }
+ ]
+}

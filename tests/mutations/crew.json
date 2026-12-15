@@ -1,0 +1,60 @@
+{
+ "mutations": [
+  {
+   "id": "crew.wave-takes-the-minimum",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "                w = 1 + max((wave[b] for b in blockers), default=0)",
+   "replace": "                w = 1 + min((wave[b] for b in blockers), default=0)",
+   "why": "волна считается по быстрейшему блокеру вместо медленного — таск запускается раньше, чем готово то, чего он ждёт"
+  },
+  {
+   "id": "crew.zones-exact-match-only",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "            if nx == ny or nx.startswith(ny) or ny.startswith(nx):",
+   "replace": "            if nx == ny:",
+   "why": "вложенные зоны перестают считаться пересечением: два субагента правят одну территорию и перезаписывают друг друга молча"
+  },
+  {
+   "id": "crew.ceiling-lifted",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "    if n > CEILING:",
+   "replace": "    if False:",
+   "why": "потолок нарезки снят — мелкая нарезка не покупает надёжность, она покупает расход, и каждая лишняя граница это ещё один контекст на переучивание"
+  },
+  {
+   "id": "crew.serial-flight-invisible",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "        if spread > tolerance:",
+   "replace": "        if False:",
+   "why": "последовательный полёт перестаёт замечаться — единственный измеримый признак отказа, который изнутри выглядит как правильная работа"
+  },
+  {
+   "id": "crew.missing-stamps-read-as-clean",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "            unmeasured.append(f\"волна {w}: нет отметок старта у \"\n                              f\"{', '.join(sorted(missing))}\")\n            continue",
+   "replace": "            continue",
+   "why": "волна без отметок старта молча признаётся летевшей параллельно — «не смог проверить» подменяется на «чисто»"
+  },
+  {
+   "id": "crew.vanished-builder-looks-like-work",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "    for t_ in stalled(tasks):",
+   "replace": "    for t_ in []:",
+   "why": "исполнитель, не вернувшийся вовсе, снова выглядит как идущая работа: таск остаётся «в работе» навсегда, и ни контракт возврата, ни гейт верификации, ни расчёт волн этого не видят"
+  },
+  {
+   "id": "crew.stall-threshold-ignores-the-clock",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "        if minutes >= STALL_MINUTES:",
+   "replace": "        if False:",
+   "why": "порог молчания перестаёт срабатывать — проверка остаётся в коде и не проверяет ничего, что хуже её отсутствия: в отчёте она числится"
+  },
+  {
+   "id": "crew.vanished-builder-loses-the-restart",
+   "file": "plugins/superstack/tools/crew.py",
+   "find": "запусти эту задачу заново",
+   "replace": "ничего не поделаешь",
+   "why": "отказ про пропавшего исполнителя снова констатирует беду и молчит о выходе — человек ждёт задачу, которой уже нет"
+  }
+ ]
+}
