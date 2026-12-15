@@ -47,6 +47,9 @@ README_EN = (REPO / "README.en.md").read_text("utf-8")
 
 ОБЕ = (("README.md", README_RU), ("README.en.md", README_EN))
 
+#: Установка для Codex: своя, не общая. Слово «Codex» стоит только рядом с ней.
+ССЫЛКА_CODEX = "plugins/superstack/hosts/codex/INSTALL.md"
+
 
 class TestBothShowcasesPointAtEachOther(unittest.TestCase):
     """Переключатель языка — первой строкой, и он обязан вести в живой файл.
@@ -71,13 +74,23 @@ class TestBothShowcasesPointAtEachOther(unittest.TestCase):
 class TestReadmeDoesNotMisleadANewcomer(unittest.TestCase):
 
     def test_install_text_promises_claude_code_and_nothing_else(self):
+        """Команды `claude plugin …` есть только в Claude Code, и текст
+        установки обещает только его. Cursor в витрине не упоминается вовсе.
+        Codex упоминается лишь рядом со своей установкой: у него теперь свой
+        пакет и свои команды (`plugins/superstack/hosts/codex/INSTALL.md`),
+        и человек, прочитавший слово «Codex» без ссылки, снова подумал бы, что
+        общий текст установки годится и ему."""
         for имя, текст in ОБЕ:
-            for чужой in ("Cursor", "Codex"):
-                self.assertNotIn(
-                    чужой, текст,
-                    f"{имя} зовёт ставить плагин в {чужой}, где команд "
-                    "`claude plugin …` нет — человек получит отказ и решит, "
-                    "что сломан продукт")
+            self.assertNotIn(
+                "Cursor", текст,
+                f"{имя} зовёт ставить плагин в Cursor, где команд "
+                "`claude plugin …` нет — человек получит отказ и решит, "
+                "что сломан продукт")
+            if "Codex" in текст:
+                self.assertIn(
+                    ССЫЛКА_CODEX, текст,
+                    f"{имя} называет Codex без ссылки на его установку — "
+                    "общий текст установки ему не подходит")
 
     def test_the_seven_packages_section_is_out_of_the_main_flow(self):
         for имя, текст in ОБЕ:

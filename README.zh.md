@@ -7,40 +7,54 @@
 </picture>
 </p>
 
-### 不经证明，绝不说“完成”的 Claude Code
+### 不经证明，绝不说“完成”的 AI 智能体
 
 **用你自己的话描述产品。得到一个能运行的版本，以及打开它的地址。宣布完成的是检查程序，而不是模型。**
 
 [![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
+[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#系统要求)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#系统要求)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#快速开始)
 [![build](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml/badge.svg)](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml)
 
-徽章上的数字由发布脚本根据完整检查的结果自动写入，不是手工填写的。完整的技术说明见
+## 你能得到什么
+
+SUPERSTACK 是一个插件。你写一句话，比如
+*“我想要一个可以预约理发的网站”*，就能得到一个能运行的版本。不需要会编程。
+最后你会收到一份报告，其中 **“如何打开”** 一节给出成品的链接。
+
+插件可以在三个程序里使用。
+
+- **Claude Code。** 安装方法见下面的“快速开始”。
+- **Google Antigravity。** 2026 年 12 月 5 日完成了从需求到成品网站的实际运行，并通过全部检查。安装说明在 `plugins/superstack/hosts/antigravity/INSTALL.md`。
+- **DeepSeek Harness。** 同一天完成了同样的实际运行，也通过全部检查。安装说明在 `plugins/superstack/hosts/deepseek/INSTALL.md`。
+
+Codex 的插件包已完成，安装说明在 `plugins/superstack/hosts/codex/INSTALL.md`。
+
+徽章上的数字由发布脚本根据完整检查的结果自动写入。完整的技术说明见
 [英文版](README.en.md)。
 
-## 它是什么，为什么需要它
-
-SUPERSTACK 是 Claude Code 的插件。你写一句话，比如
-*“我想要一个可以预约理发的网站”*，就能得到一个能运行的版本。不需要会编程。
-最后你会收到一份报告，其中 **“如何打开”** 一节给出在浏览器里打开产品的链接。
+## 它解决什么问题
 
 AI 智能体写代码很快，但什么时候算“做完”，由它自己决定。熟悉的麻烦就从这里来。
 SUPERSTACK 用单独的机制解决每一个问题，每个机制都在一个你可以打开查看的文件里。
 
 | 通常出什么问题 | 怎么解决 |
 | --- | --- |
-| 智能体说“完成了”，网站却打不开 | 项目的自动检查没通过，智能体就不能结束工作。聊天里的话不算数。连续三次失败后，它会停下来并在报告里写明“没修好” |
+| 智能体说“完成了”，网站却打不开 | 项目的自动检查通过，工作才算关闭，聊天里的话不算数。连续三次失败后，智能体会停下，“没修好”会写在报告第一行。做好的网站会自动打开 |
 | 需求做着做着丢了一半 | 你的原话被逐字记录，每条需求都有编号。只有用你自己的话才能删掉一条需求 |
 | 审查者拿着构建时用的同一份计划审查，自然挑不出问题 | 验收智能体只看到你的原始请求和改动，拿不到计划 |
+| 智能体替你决定计划已经批准 | 你对计划说的“好”只取自你自己的消息。你没说之前，不会写代码 |
 | 一次修改把原本能用的东西弄坏了 | 每次修改前都会拍快照。一句“恢复原样”就能回去 |
 | 不知道进展如何、还剩多少 | 浏览器里有进度页。上面的主数字只统计机器验证过的部分 |
+| 网站在真实页面上出毛病 | 做好的网站会在浏览器里打开并检查。文字不溢出、不重叠，图片不破损，过长的名字和价格不会撑坏版面，手机上不用放大。同意勾选框保持正常大小，字体带有俄文字母 |
+| 每次都要重新解释你的品味 | 你的品味（“大标题”“不要卡片”）和你有意定下的例外，会用你的原话记下来。后面的页面都会照着做 |
 | 网站把编造的信息当成关于你业务的事实 | 你没说过的事实（资质、地址、价格、评价）要么标注“示例”，要么留作可见的空位。未标注的会被页面检查拦下 |
-| 回答里全是听不懂的术语 | 回答尽量用简单的语言。俄语回答中的术语由代码拦截 |
+| 中断之后一切从头开始 | 工作从原来的地方继续。开工前，插件只问只有你知道的事 |
+| 回答里全是听不懂的术语 | 回答用简单的语言写成。俄语回答中的术语由代码拦截 |
 
 ## 工作时的样子
 
@@ -91,7 +105,7 @@ flowchart LR
 
 ## 快速开始
 
-插件只能在 Claude Code 里运行。把下面这段文字粘贴给你的 Claude Code，它会自己完成安装。
+下面是在 Claude Code 中的安装方法。Antigravity 和 DeepSeek Harness 各有自己的安装说明，见 `plugins/superstack/hosts/`。把下面这段文字粘贴给你的 Claude Code，它会自己完成安装。
 
 ```
 帮我安装 SUPERSTACK。在终端里依次执行下面这三条命令，一次一条，
@@ -148,13 +162,13 @@ SUPERSTACK 一栏给出了可以打开的文件。其他工具集的数据来自
 | 一个字就能停 | **有**（`tools/pause.py`） | 无 | 无 | 无 |
 | 你的需求清单 | **有**，逐字记录并编号，只能用你的原话删除（`tools/manifest.py`） | 计划中的任务 | 带编号的任务 | 带编号的需求，由模型编写 |
 | 怎么开始用 | 装一次插件，然后用七个命令和普通的话 | 插件，技能自动启用 | 插件，每个项目单独设置 | 单独的 Python 程序 `specify`，再逐步执行命令 |
-| 在哪里运行 | Claude Code | Claude Code 和其他智能体 | Claude Code 和其他智能体 | Claude Code 和其他智能体 |
+| 在哪里运行 | Claude Code、Google Antigravity 和 DeepSeek Harness（`plugins/superstack/hosts/`） | Claude Code 和其他智能体 | Claude Code 和其他智能体 | Claude Code 和其他智能体 |
 
 ### 什么时候其他工具集更合适
 
 | 你的情况 | 更合适的选择 |
 | --- | --- |
-| 你不在 Claude Code 里工作 | 其他工具集也能装进别的智能体 |
+| 你用的是上面列表之外的智能体 | 其他工具集也能装进别的智能体 |
 | 只需要一种方法，比如测试驱动开发，不需要整条流程 | 选 Matt Pocock 或 Superpowers 里的单个技能 |
 | 想自己写规格说明、亲手推进每个任务 | Spec Kit 为此提供了框架 |
 
@@ -171,7 +185,8 @@ SUPERSTACK 一栏给出了可以打开的文件。其他工具集的数据来自
 ## 系统要求
 
 - **Claude Code**，桌面应用或终端。
-- **其他宿主。** 除 Claude Code 外，SUPERSTACK 还能在 **Google Antigravity** 和 **DeepSeek Harness** 中运行：两者都在 2026 年 12 月 5 日完成了从需求到成品网站的实际运行，并通过全部检查。安装方法和各宿主的差异见 `plugins/superstack/hosts/`。
+- **Google Antigravity 和 DeepSeek Harness。** 两者都在 2026 年 12 月 5 日完成了从需求到成品网站的实际运行，并通过全部检查。安装方法和各程序的差异见 `plugins/superstack/hosts/<程序>/INSTALL.md`。
+- **Codex。** Codex 版本的插件包已完成。钩子和助手已对照 Codex 文档核对，并在 Codex 环境中通过测试。从需求到成品网站的实际运行尚未进行。安装说明在 `plugins/superstack/hosts/codex/INSTALL.md`。
 - **Python 3.8 或更新版本**，用系统自带的即可。没有第三方依赖。
 - **macOS 和 Linux** 已完整验证。Windows 代码已就绪，但还没有做过实际运行。
 - 产品用你写的语言回答。部分钩子和工具直接输出的消息是俄语。

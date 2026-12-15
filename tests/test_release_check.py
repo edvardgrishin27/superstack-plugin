@@ -95,6 +95,31 @@ class БыстраяПланка(unittest.TestCase):
                          sorted(n for n, _ in gauntlet.GATES if n != "мутации"))
 
 
+class ВыпускГоняетВсеПоломки(unittest.TestCase):
+    """Выборка «поломки правки» давала витрине «поймано 239 из 1153», и на
+    GitHub это читалось как 914 выживших (0.17.0). С полной картой весь набор
+    идёт минуты, поэтому выпуск гоняет все поломки, и в вердикте выполнено
+    столько, сколько записано."""
+
+    def test_вердикт_выпуска_по_всему_набору(self):
+        взято = {}
+        with mock.patch.object(release_check, "журнал_и_пакеты", lambda v: None), \
+                mock.patch.object(release_check.accept_wave, "foreign_run", lambda: None), \
+                mock.patch.object(release_check, "база_по_умолчанию", lambda: "v0"), \
+                mock.patch.object(release_check, "быстрая_планка", lambda w: [{"gate": "набор", "status": "pass"}]), \
+                mock.patch.object(release_check.gauntlet, "tree_fingerprint", lambda root=None: "д"), \
+                mock.patch.object(release_check, "поломки_в_копиях",
+                                  lambda ids, k, t, w: взято.setdefault("ids", ids) and len(ids)), \
+                mock.patch.object(release_check.gauntlet, "_записать_вердикт",
+                                  lambda в: взято.setdefault("в", в)):
+            код, строка, запись = release_check.проверить("9.9.9", None, 2, "auto")
+        self.assertEqual(код, 0, строка)
+        всего = len(release_check.registry.прочитать(release_check.ROOT, "мутации")["mutations"])
+        self.assertEqual(len(взято["ids"]), всего)
+        м = взято["в"]["mutations"]
+        self.assertEqual(м["executed"], м["registered"])
+
+
 class ПоломкиВКопиях(unittest.TestCase):
     def test_пустая_правка_ничего_не_гоняет(self):
         with mock.patch.object(release_check.accept_wave, "copy_tree") as cp:

@@ -3,7 +3,8 @@
   "mutations": [
    "w13s4.cyrillic-gate-off",
    "w13s4.russian-never-seen",
-   "w13s4.step-tests-skipped"
+   "w13s4.step-tests-skipped",
+   "w13s4.release-checks-a-sample"
   ],
   "tests": [
    "tests/test_design_pull.py",

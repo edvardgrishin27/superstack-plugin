@@ -7,29 +7,39 @@
 </picture>
 </p>
 
-### Claude Code que nunca dice «listo» hasta que está demostrado
+### Un agente de IA que nunca dice «listo» hasta que está demostrado
 
 **Describe un producto con tus palabras. Recibe una versión que funciona y la dirección para abrirla. Lo da por terminado una comprobación, no el modelo.**
 
 [![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
+[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requisitos)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#inicio-rápido)
 [![build](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml/badge.svg)](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml)
 
-Las cifras de las insignias las escribe el script de publicación a partir del
-resultado de la comprobación completa, nadie las teclea a mano. La descripción
-técnica completa está en la [versión en inglés](README.en.md).
+## Qué recibes
 
-## Qué es y para qué sirve
-
-SUPERSTACK es un plugin para Claude Code. Escribes una frase, por ejemplo
+SUPERSTACK es un plugin. Escribes una frase, por ejemplo
 *«quiero una web para reservar cita en la peluquería»*, y recibes una versión
 que funciona. No hace falta programar. Al final llega un informe con la sección
-**«Cómo abrirlo»**, que trae el enlace que abre el producto en el navegador.
+**«Cómo abrirlo»** y el enlace al producto terminado.
+
+El plugin funciona en tres programas.
+
+- **Claude Code.** La instalación está más abajo, en «Inicio rápido».
+- **Google Antigravity.** El 5 de diciembre de 2026 una ejecución real llegó de la petición a un sitio terminado y pasó todas las comprobaciones. La instalación está en `plugins/superstack/hosts/antigravity/INSTALL.md`.
+- **DeepSeek Harness.** La misma ejecución real del 5 de diciembre de 2026, también aprobada por todas las comprobaciones. La instalación está en `plugins/superstack/hosts/deepseek/INSTALL.md`.
+
+Para Codex hay un paquete hecho, instalación en `plugins/superstack/hosts/codex/INSTALL.md`.
+
+Las cifras de las insignias las escribe el script de publicación a partir del
+resultado de la comprobación completa. La descripción técnica completa está en
+la [versión en inglés](README.en.md).
+
+## Qué resuelve
 
 Un agente de IA escribe código rápido, pero decide él solo cuándo el trabajo
 está terminado. De ahí vienen los problemas de siempre. SUPERSTACK resuelve cada
@@ -37,13 +47,17 @@ uno con un mecanismo propio, y cada mecanismo está en un archivo que puedes abr
 
 | Lo que suele salir mal | Cómo se resuelve |
 | --- | --- |
-| El agente dice «listo» y la web no se abre | El agente no puede terminar hasta que pasan las comprobaciones automáticas del proyecto. Lo que se diga en el chat no cuenta. Tras tres intentos fallidos se detiene y escribe «no se arregló» en el informe |
+| El agente dice «listo» y la web no se abre | El trabajo se cierra cuando pasan las comprobaciones automáticas del proyecto. Lo que se diga en el chat no cuenta. Tras tres intentos fallidos el agente se detiene y «no se arregló» queda en la primera línea del informe. La web terminada se abre sola |
 | La mitad de lo que pediste se perdió por el camino | Tu frase se guarda palabra por palabra y cada requisito lleva número. Un requisito solo se quita con tus propias palabras |
 | El revisor da por bueno el mismo plan con el que se construyó | El agente de aceptación solo ve tu petición y el resultado. No recibe el plan |
+| El agente decide por ti que el plan está aprobado | Tu «sí» al plan sale solo de tus propios mensajes. Hasta que lo dices, no se escribe código |
 | Un cambio rompió algo que funcionaba | Antes de cada cambio se toma una instantánea. «Déjalo como estaba» la restaura con una frase |
 | No sabes qué está pasando ni cuánto falta | Una página de progreso en el navegador. Su cifra principal solo cuenta lo que la máquina verificó |
+| La web se rompe en la página real | La web terminada se abre en un navegador y se comprueba. El texto no se sale ni se superpone, las imágenes no están rotas, los nombres y precios largos no rompen el diseño y en el móvil no hace falta ampliar. La casilla de consentimiento tiene tamaño normal |
+| Explicar tu gusto de nuevo cada vez | Tu gusto («títulos grandes», «sin tarjetas») y tus excepciones a propósito se guardan con tus palabras. Las páginas siguientes las respetan |
 | La web presenta datos inventados sobre tu negocio como ciertos | Un dato que no dijiste (titulación, dirección, precios, reseñas) lleva la etiqueta «Ejemplo» o queda como hueco visible. La comprobación de la página detecta el que no está marcado |
-| Respuestas llenas de jerga | Las respuestas buscan un lenguaje sencillo. En ruso, la jerga prohibida la detecta el código |
+| Tras una pausa todo empieza de cero | El trabajo sigue desde el mismo punto. Antes de empezar, el plugin pregunta solo lo que sabes tú |
+| Respuestas llenas de jerga | Las respuestas se escriben en lenguaje sencillo. En ruso, la jerga prohibida la detecta el código |
 
 ## Cómo se ve el trabajo
 
@@ -53,7 +67,7 @@ uno con un mecanismo propio, y cada mecanismo está en un archivo que puedes abr
 <a href="assets/dash-done-en-dark.jpg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dash-done-en-dark.jpg"><img src="assets/dash-done-en-light.jpg" alt="Informe: ambas partes verificadas por una máquina" width="32%"></picture></a>
 </p>
 
-El panel de progreso se abre en el navegador integrado de Claude Code y se actualiza solo. Izquierda: qué se hace y cuánto falta. Centro: el panel te llama cuando es tu turno. Derecha: el informe, cada parte verificada por una máquina. Es la página real con datos de una ejecución del banco de pruebas (un formulario de inscripción, dos partes), traducida al inglés para estas capturas. Un botón cambia entre tema oscuro y claro.
+El panel de progreso se abre en el navegador integrado de Claude Code y se actualiza solo. A la izquierda ves qué se hace y cuánto falta. En el centro el panel te llama cuando es tu turno. A la derecha está el informe, con cada parte verificada por una máquina. Es la página real con datos de una ejecución del banco de pruebas, un formulario de inscripción de dos partes. Las capturas están traducidas. Un botón cambia entre tema oscuro y claro.
 
 <p align="center">
 <a href="assets/dash-words-en-dark.jpg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dash-words-en-dark.jpg"><img src="assets/dash-words-en-light.jpg" alt="El libro de registro: tus palabras a la izquierda, cómo lo confirmó la máquina a la derecha" width="100%"></picture></a>
@@ -100,8 +114,9 @@ flowchart LR
 
 ## Inicio rápido
 
-El plugin solo funciona en Claude Code. Pega este texto en tu Claude Code y él
-hará el resto.
+Abajo está la instalación en Claude Code. Antigravity y DeepSeek Harness
+tienen su propia instalación en `plugins/superstack/hosts/`. Pega este texto en tu
+Claude Code y él hará el resto.
 
 ```
 Instálame SUPERSTACK. Ejecuta en la terminal exactamente estos tres comandos,
@@ -144,7 +159,7 @@ Son siete. No hace falta escribirlos, cada uno responde también a palabras norm
 | `/fix` | «no funciona», «otra vez un error» | Revisa los eslabones del sistema en orden, se detiene en el primero roto y propone una acción |
 | `/superstack` | «revisa mi instalación» | Revisa cómo está configurado tu Claude Code y no cambia nada sin tu permiso |
 
-## Comparación con otros paquetes de skills conocidos
+## Comparación con otros paquetes conocidos
 
 En la columna de SUPERSTACK se indica un archivo que puedes abrir. Los datos de
 los demás salen de su código y sus descripciones del 5 de diciembre de 2026. Lo que no se pudo comprobar se indica tal cual. Las filas siguen lo que promete SUPERSTACK, por eso gana en la mayoría. Donde los demás son más fuertes se ve en la última fila y en la tabla de abajo.
@@ -161,13 +176,13 @@ los demás salen de su código y sus descripciones del 5 de diciembre de 2026. L
 | Parar con una palabra | **sí** (`tools/pause.py`) | no | no | no |
 | Tu lista de requisitos | **sí**, literal y numerada, solo se quita con tu propia cita (`tools/manifest.py`) | tareas del plan | tareas numeradas | requisitos numerados que escribe el modelo |
 | Cómo se empieza | se instala el plugin una vez, luego siete comandos y palabras normales | un plugin, las skills se activan solas | un plugin y una configuración en cada proyecto | un programa aparte en Python, `specify`, luego comandos paso a paso |
-| Dónde funciona | Claude Code | Claude Code y otros agentes | Claude Code y otros agentes | Claude Code y otros agentes |
+| Dónde funciona | Claude Code, Google Antigravity y DeepSeek Harness (`plugins/superstack/hosts/`) | Claude Code y otros agentes | Claude Code y otros agentes | Claude Code y otros agentes |
 
 ### Cuándo te conviene otro conjunto
 
 | Tu situación | Qué encaja mejor |
 | --- | --- |
-| No trabajas en Claude Code | Los demás también se instalan en otros agentes |
+| Trabajas en otro agente, fuera de la lista de arriba | Los demás también se instalan en otros agentes |
 | Necesitas una sola técnica, por ejemplo desarrollo guiado por pruebas, sin todo el recorrido | Una skill suelta del conjunto de Matt Pocock o de Superpowers |
 | Quieres llevar tú la especificación y cada tarea a mano | Spec Kit te da el armazón para eso |
 
@@ -184,7 +199,8 @@ los demás salen de su código y sus descripciones del 5 de diciembre de 2026. L
 ## Requisitos
 
 - **Claude Code**, aplicación de escritorio o terminal.
-- **Otros entornos.** Además de Claude Code, SUPERSTACK funciona en **Google Antigravity** y **DeepSeek Harness**: en ambos, el 5 de diciembre de 2026, una ejecución real llegó de la petición a un sitio terminado y pasó todas las comprobaciones. Cómo instalar y en qué se diferencia cada entorno: `plugins/superstack/hosts/`.
+- **Google Antigravity y DeepSeek Harness.** En ambos, el 5 de diciembre de 2026, una ejecución real llegó de la petición a un sitio terminado y pasó todas las comprobaciones. La instalación y las diferencias de cada programa están en `plugins/superstack/hosts/<programa>/INSTALL.md`.
+- **Codex.** El paquete para Codex está hecho. Los hooks y los ayudantes están contrastados con la documentación de Codex y probados en un entorno Codex. La ejecución real hasta un sitio terminado aún está por hacer. La instalación está en `plugins/superstack/hosts/codex/INSTALL.md`.
 - **Python 3.8 o posterior**, el que ya tenga el sistema. Sin dependencias de terceros.
 - **macOS y Linux** verificados de principio a fin. En Windows el código está listo, pero nunca se ha hecho una ejecución real.
 - El producto responde en el idioma en que escribes. Algunos mensajes que imprimen directamente los hooks y varias herramientas están en ruso.

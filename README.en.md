@@ -7,25 +7,38 @@
 </picture>
 </p>
 
-### Claude Code that never says "done" until it is proven
+### An AI agent that never says "done" until it is proven
 
-**Describe a product in your own words. Get a working version and the address to open it. A check calls it done, not the model.**
+**Describe a product in your own words. Get a working version and the link that opens it. A check calls it done, not the model.**
 
 [![version](https://img.shields.io/badge/version-0.17.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3273-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1153-8957e5)](tests/mutations/)
+[![tests](https://img.shields.io/badge/tests-3274-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1154-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requirements-and-platforms)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#under-the-hood)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](#quick-start)
 [![build](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml/badge.svg)](https://github.com/edvardgrishin27/superstack-plugin/actions/workflows/gates.yml)
 
-## What it is and why
+## What you get
 
-SUPERSTACK is a plugin for Claude Code. You write one sentence, for example
+SUPERSTACK is a plugin. You write one sentence, for example
 *"I want a site where people book a haircut"*, and you get a working version.
-No programming needed. At the end comes a report with a **How to open it**
-section. It holds the link that opens the product in a browser.
+You do not need to program. At the end comes a report with a **How to open it**
+section and a link to the finished product.
+
+The plugin works in three programs.
+
+- **Claude Code.** The install is below, in the Quick start section.
+- **Google Antigravity.** A live run on 5 December 2026 went from the request to
+  a finished site, and every check passed it. The install lives in
+  `plugins/superstack/hosts/antigravity/INSTALL.md`.
+- **DeepSeek Harness.** The same live run on 5 December 2026, passed by every
+  check too. The install lives in `plugins/superstack/hosts/deepseek/INSTALL.md`.
+
+A Codex package is built, install in `plugins/superstack/hosts/codex/INSTALL.md`.
+
+## What it fixes
 
 An AI agent writes code fast, but it decides on its own when the work is
 finished. That is where the familiar trouble comes from. SUPERSTACK closes each
@@ -33,13 +46,17 @@ one with a separate mechanism, and each sits in a file you can open.
 
 | What usually goes wrong | How it is solved |
 | --- | --- |
-| The agent says "done", and the site does not open | The agent cannot finish until the project's automatic checks pass. Words in the chat do not count. After three failed attempts it stops and writes "not fixed" into the report |
-| Half of the request got lost on the way | Your sentence is written down verbatim, requirements get numbers. A requirement can be dropped only in your own words |
+| The agent says "done", and the site does not open | The work is closed when the project's automatic checks pass. Words in the chat do not count. After three failed attempts the agent stops, and "not fixed" stands in the first line of the report. The finished site opens by itself |
+| Half of the request got lost on the way | Your sentence is written down verbatim and requirements get numbers. A requirement can be dropped only in your own words |
 | The reviewer agrees with the plan the work was built from | The acceptance agent sees only your request and the result. It gets no plan |
+| The agent decides for you that the plan is approved | Your yes to the plan is taken only from your own messages. No code is written until you say it |
 | An edit broke something that worked | A snapshot before every edit. "Put it back" restores it in one sentence |
 | No idea what is going on or how much is left | A progress page in the browser. Its main number counts only what the machine verified |
+| The site breaks on a live page | The finished site opens in a browser and gets checked. Text does not spill out or overlap, images are not broken, long names and prices do not break the layout, and a phone needs no zoom. The consent checkbox has a normal size |
+| You explain your taste again every time | Your taste ("big headings", "no cards") and your deliberate exceptions are written down in your own words. Later pages follow them |
 | The site presents made-up facts about your business as true | A fact you never stated (credentials, address, prices, reviews) carries an «Example» label or stays a visible blank. The page check catches an unlabelled one |
-| Answers full of words you do not know | Answers aim for plain language. In Russian, banned jargon is caught by code |
+| After a break everything starts over | The work continues from the same place. Before the start the plugin asks only what you alone know |
+| Answers full of words you do not know | Answers are written in plain language. In Russian, banned jargon is caught by code |
 
 ## What the work looks like
 
@@ -49,13 +66,13 @@ one with a separate mechanism, and each sits in a file you can open.
 <a href="assets/dash-done-en-dark.jpg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dash-done-en-dark.jpg"><img src="assets/dash-done-en-light.jpg" alt="Report: both parts verified by a machine" width="32%"></picture></a>
 </p>
 
-The progress panel opens in the Claude Code built-in browser and updates by itself. Left: what is happening and how long is left. Middle: the panel calls you when it is your turn. Right: the report, every part verified by a machine. This is the real page on data from a benchmark run (a sign-up form, two parts), translated for these shots. One button switches the dark and light theme.
+The progress panel opens in the Claude Code built-in browser and updates by itself. On the left you see what is happening and how long is left. In the middle the panel calls you when it is your turn. On the right is the report. The screenshots show the real plugin page. The order on it is a trial one, a sign-up form in two parts, and the machine verified both. The screenshots are translated. One button switches the dark and light theme.
 
 <p align="center">
 <a href="assets/dash-words-en-dark.jpg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dash-words-en-dark.jpg"><img src="assets/dash-words-en-light.jpg" alt="The ledger: your words on the left, how the machine confirmed them on the right" width="100%"></picture></a>
 </p>
 
-The ledger lives on the same page. Your request on the left, word for word; what the system inferred is marked apart. The check's exit code and time on the right. The "on the assistant's word" figure stands apart and is never added to the verified one.
+The ledger sits on the same page. Your request stands on the left, word for word, and what the system inferred is marked apart. The check's exit code and time stand on the right. The "on the assistant's word" figure stands apart and is never added to the verified one.
 
 ## How it works
 
@@ -66,22 +83,22 @@ The ledger lives on the same page. Your request on the left, word for word; what
 </picture>
 </p>
 
-The order box rides along the line. **1** your request, **2** the stamp adds numbered requirements, **3** the builder builds, **4** the test stand, the gate opens only at zero, otherwise the box rides back to the builder, **5** blind acceptance in a closed booth, the reviewer sees only the request slip, **6** done, with the link in the report. At the back, the stop brake and the snapshot reel for put it back.
+The order box rides along the line. **1** your request. **2** the stamp adds numbered requirements. **3** the builder builds. **4** the test stand. The gate opens when every check has passed, otherwise the box rides back to the builder. **5** blind acceptance in a closed booth, the reviewer sees only the request slip. **6** done, with the link in the report. At the back sit the stop brake and the snapshot reel for "put it back".
 
-The plugin takes six steps between the sentence and the address.
+The plugin takes six steps between the sentence and the link.
 
 1. It writes your sentence down verbatim and asks only what you alone know.
    Who books, what happens on a double booking, what the client sees afterwards.
 2. It turns the answers into a requirements list and a description of how the
-   product should work. It draws the interface on a canvas and carries colors
-   and sizes into the code as exact values.
+   product works. It draws the interface on a canvas and carries colors and
+   sizes into the code as exact values.
 3. It shows a plan. The first line of code appears after your yes.
 4. It hands tasks to a coding agent one at a time. The agent does each one from
    a clean slate, without the tail of earlier conversations.
 5. It runs the project's own checks. Until they pass, the work does not count as
-   finished.
+   finished. The finished site opens in a browser and gets checked on the live page.
 6. It asks a separate agent to read only your original request and the changes.
-   The agent answers one question. Is this what was asked for?
+   The agent answers one question. Is this what you asked for?
 
 The `/superstack` command checks how your Claude Code is set up, separately, and
 changes nothing without your consent.
@@ -101,8 +118,9 @@ flowchart LR
 
 ### Without opening a terminal
 
-The plugin runs only in Claude Code. Paste this text into your Claude Code and
-it does the rest itself.
+Below is the Claude Code install. Antigravity and DeepSeek Harness each have
+their own install in `plugins/superstack/hosts/`. Paste this text into your
+Claude Code and it does the rest itself.
 
 ```
 Install SUPERSTACK for me. Run exactly these three commands in the terminal, one
@@ -147,9 +165,9 @@ No prefix is needed here, you are already outside a session. If the catalog is
 already added, the first line exits with code 1. That is normal, and
 the second line fixes the rest.
 
-Quit Claude Code completely (Cmd+Q on a Mac) and open it again. After that,
-write what you need in plain words, no special words to learn. A hint on where
-to start arrives together with the answer to your first sentence.
+### After the install
+
+Quit Claude Code completely (Cmd+Q on a Mac) and open it again. Write what you need in plain words. The plugin answers and tells you where to start.
 
 ## Commands
 
@@ -161,9 +179,9 @@ There are seven. You do not have to type them, each also answers to plain words.
 | `/change` | "fix the button", "change the text", "add a field" | One small edit to something that already works. Snapshot before, edit by a builder, check, snapshot after. If a snapshot fails, it asks "this cannot be undone, continue?" and waits for a yes |
 | `/what` | "where am I", "what next", "where did I stop" | One line of state and one next step, which a tool reads from the project files |
 | `/stop` | "stop", "switch superstack off", and back with "switch it on" | A pause from one sentence, no terminal commands. While the brake file exists, no new step starts. It does not interrupt work already running |
-| `/oops` | "undo", "put it back" | Returns the project folder to its state before the edit, or the Claude Code settings the system changed itself. It shows what will come back first and rolls back after your consent. If there is nothing to return to, it answers "nowhere to go back to" |
+| `/oops` | "undo", "put it back" | Returns the project folder to its state before the edit. It does the same for Claude Code settings that the system changed itself. It shows what will come back first and rolls back after your consent. If there is nothing to return to, it answers "nowhere to go back to" |
 | `/fix` | "it does not work", "nothing happens", "error again" | Checks the links of the system itself in order and stops at the first broken one. Is Python there, are the plugin files in place, are the checks on in this folder, is a pause active, can the state folder be written. It answers with one link and one action. When the system is whole, it looks at your product. It runs its checks, starts it and names the break in plain words. It says "fixed" only after a green check |
-| `/superstack` | "check my install", "what do I have installed", "why does the agent behave like this" | A machine profile. Probes read settings, count skills and checks, look at memory and connections. The verdict opens as a page where every finding carries its origin, measured, derived or ambiguous |
+| `/superstack` | "check my install", "what do I have installed", "why does the agent behave like this" | A machine profile. Probes read settings, count skills and checks, look at memory and connections. The verdict opens as a page where every finding carries its origin. The origin is measured, derived or ambiguous |
 
 ## How it compares to well-known sets
 
@@ -176,8 +194,8 @@ the others are stronger shows in the last row and in the table below.
 | What is compared | SUPERSTACK | Superpowers | Skills Matt Pocock | Spec Kit |
 | --- | --- | --- | --- | --- |
 | Made for | whoever describes a product in words, and developers | developers | engineers, as their description says | developers and teams |
-| Who decides "done" | **an exit code**, non-zero means the turn is not closed; during the build for up to three attempts (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
-| Breaks that must fail the suite | **yes**, 1153 registered (`tests/mutations/`) | no | no | no |
+| Who decides "done" | **an automatic check**. While it is red, the work is not closed. Up to three attempts during the build (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
+| Breaks that must fail the suite | **yes**, 1154 registered (`tests/mutations/`) | no | no | no |
 | Tests for the tool itself | **yes**, the full suite passes in a clean environment (`tools/gauntlet.py`) | 79 files | not found | 401 files, tests of the installer program |
 | Blind acceptance | **yes**, the checker gets only the request and the changes (`tools/blind_accept.py`) | no, the reviewer is given the plan | no, the reviewer is given the spec | no, it checks against spec, plan and tasks |
 | Numbers on the panel | **from files**, "on its word" kept apart (`tools/progress.py`) | no panel | no panel | no panel |
@@ -185,21 +203,21 @@ the others are stronger shows in the last row and in the table below.
 | Stop in one word | **yes** (`tools/pause.py`) | no | no | no |
 | Your requirements list | **yes**, verbatim and numbered, dropped only with your own quote (`tools/manifest.py`) | plan tasks | numbered tickets | numbered requirements written by the model |
 | How it starts | one plugin install, then seven commands and plain words | a plugin, skills switch on by themselves | a plugin plus a setup in every project | a separate `specify` program in Python, then step by step commands |
-| Where it runs | Claude Code | Claude Code and other agents | Claude Code and other agents | Claude Code and other agents |
+| Where it runs | Claude Code, Google Antigravity and DeepSeek Harness (`plugins/superstack/hosts/`) | Claude Code and other agents | Claude Code and other agents | Claude Code and other agents |
 
 ### When another set fits better
 
 | Your situation | What fits better |
 | --- | --- |
-| You do not work in Claude Code | The others install into other agents too |
+| You work in another agent, outside the list above | The others install into other agents too |
 | You need one technique, test-driven development for example, without the whole path | A single skill from Matt Pocock's set or Superpowers |
 | You want to run the spec and every task by hand | Spec Kit gives you a frame for that |
 
 ## Why you can trust it
 
-3273 tests · 1153 mutations, caught 239 of 1153 · 637 mechanisms.
+3274 tests · 1154 mutations, all caught · 637 mechanisms.
 
-Bar run of 2026-12-15, tree 3e7433aa9216.
+Bar run of 2026-12-15, tree d447bad2c362.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -220,25 +238,21 @@ the result with the request, and it has no plan to agree with.
 
 **"Put it back" in one sentence.** `tools/checkpoint.py` snapshots the product
 folder before and after every edit. `/oops` returns the state from before the
-edit and shows what will come back first. No Claude Code setting is deleted.
-Removals go to quarantine, and a copy is written before the first change.
+edit and shows what will come back first. Claude Code settings the plugin changed itself come back the same way. The plugin never deletes them. It moves them to quarantine and makes a copy before the first change.
 
-**Answers are written without jargon.** The list of banned words lives in
+**Russian answers are written without jargon.** The list of banned words lives in
 `tools/plain_ru.py`, and a text containing one fails the check.
 
 **The plugin holds itself to a bar.** `tools/gauntlet.py` runs nine gates. The
-strictest are the mutation gates. Each of the **1153 registered mutations**
-breaks the code on purpose and must turn the test suite red. A check that cannot
-fail does not count as a check.
+strictest are the mutation gates. Each of the **1154 registered mutations**
+breaks the code on purpose and must turn the test suite red.
 
-**No third-party dependencies.** Python 3 and the standard library. Nothing to
-install, nothing to audit downstream.
+**No third-party dependencies.** Python 3 and the standard library. Apart from the plugin itself, nothing needs installing.
 
 ## How it is built
 
 `/go` runs in phases. Code is written in the fourth. Every phase before it works
-out **what** to build, every phase after it proves that **this** is what got
-built.
+out what to build. Every phase after it proves that this is what got built.
 
 ```mermaid
 flowchart TD
@@ -260,7 +274,7 @@ flowchart TD
 ```
 
 A phase may be skipped, never silently. When design or security is not needed,
-one line says so.
+the system says so in one line.
 
 ## Under the hood
 
@@ -276,24 +290,23 @@ turn. Every mechanism sits in a file you can open.
 | Plain-Russian dictionary | `tools/plain_ru.py` | Jargon in text for a person is caught by code |
 | Progress panel | `tools/live_panel.py`, `tools/progress.py` | A page on `localhost:8787` with an estimate of how much is left |
 | Turn notification | `tools/notify.py` | You are told when the turn is back with you |
-| Builder watchdog | `tools/watchdog.py`, `tools/stall.py` | A frozen agent is noticed by the system |
+| Builder watchdog | `tools/watchdog.py`, `tools/stall.py` | The system notices an agent that froze |
 | Design as values | `tools/design_pull.py` | Canvas values go into code as they are, contrast below `4.5:1` is refused |
 | Security pack | `tools/security_pack.py`, `tools/data_rollback.py` | For products that reach people. The data rollback path is declared as commands |
 | Builder contracts | `tools/contract.py` | "Done" with red tests is caught by code |
 | Brake file | `tools/pause.py`, `~/.claude/superstack/PAUSE` | No new step starts while the file exists |
-| Settings are not deleted | `tools/apply.py` | An edit is reversible, secrets are not copied even into the backup |
+| Settings stay in place | `tools/apply.py` | An edit is reversible, secrets are not copied even into the backup |
 
 ### The bar the plugin holds itself to
 
 Nine gates, run by `tools/gauntlet.py`. The numbers at the top of this page are
-measured. The release script (`tools/sync_public.py`) rewrites
-them in every language version.
+measured, and the release script rewrites them.
 
 | Gate | What it proves |
 |---|---|
 | **suite** | the whole test suite is green |
 | **hermetic** | the same suite is green under any `HOME` |
-| **mutations** | 1153 registered mutations, each must turn the suite red |
+| **mutations** | 1154 registered mutations, each must turn the suite red |
 | **wiring** | every tool is reachable from a skill or an automatic check |
 | **rules** | the rule files are intact |
 | **manifest** | marketplace entries match the tree, versions agree, schemas are valid |
@@ -302,33 +315,28 @@ them in every language version.
 | **weight** | every skill fits under the size ceiling |
 
 The numbers at the top of this page come from the verdict of a full green
-run of the bar. No green run on this tree, no release. "All caught" is printed
+run of the bar. Without a green run no new version ships. "All caught" is printed
 only while caught equals registered.
 
 ## What SUPERSTACK never does
 
-Only what a file backs is listed here. What the lead (the main agent of the
-session) follows as a working rule is called a rule.
+Every item names the file that enforces it.
 
-- **Closes the turn on the check's exit code.** During the build a red check
-  holds the turn for up to three attempts while files change. At the ceiling it
-  stops and writes "not fixed" into the report. Outside the build a red check
-  holds once. Every release without a green check is named aloud by the hook
-  (`hooks/verify-gate.py`, `tools/verify.py`).
+- **Does not say "done" on a red check.** During the build the agent tries up to three times. If that fails, it stops and writes "not fixed" into the report (`hooks/verify-gate.py`, `tools/verify.py`).
 - **Does not write code without your yes on the plan.** The yes is recorded by
-  code from your words in the log of your messages, after the plan is shown; a
+  code from your words in the log of your messages, after the plan is shown. A
   task is not handed over without it at any level (`tools/said.py`,
   `tools/handoff.py`).
 - **Does not drop your requirement without your words.** The quote is checked
-  against the log of your messages; an invented one is refused
+  against the log of your messages, and an invented one is refused
   (`tools/manifest.py`, `tools/said.py`).
 - **Does not delete Claude Code settings.** Quarantine instead of deletion, a
   copy before the first edit (`tools/apply.py`). "Put it back" returns the
   product folder.
 - **Does not copy your keys.** A backup keeps the file without the password
   value, and the value never reaches the log (`tools/apply.py`, `tools/log.py`).
-- **Does not start new steps after "stop".** The brake is a file on disk.
-  It does not interrupt work already running (`tools/pause.py`).
+- **Does not start new steps after "stop".** The brake is a file on disk, and it
+  does not interrupt work already running (`tools/pause.py`).
 - **Does not switch on the forbidden-command list without your consent**
   (`tools/deny_list.py`).
 - **Does not print a number it did not measure.** The progress page counts from
@@ -337,24 +345,28 @@ session) follows as a working rule is called a rule.
 
 ## Requirements and platforms
 
-- **Claude Code**, desktop app or terminal. `claude plugin …` exists nowhere
-  else.
-- **Other hosts.** Besides Claude Code, SUPERSTACK runs in **Google
-  Antigravity** and **DeepSeek Harness**: both had a live run on 5 December 2026,
-  from the request to a finished site, passed by every check. How to install
-  and how each host differs: `plugins/superstack/hosts/`.
+- **Claude Code**, desktop app or terminal. The `claude plugin …` commands exist
+  only there.
+- **Google Antigravity and DeepSeek Harness.** Both had a live run on 5 December
+  2026, from the request to a finished site, passed by every check. The install
+  and the differences between the programs live in
+  `plugins/superstack/hosts/<program>/INSTALL.md`.
+- **Codex.** The package is built, and hooks and helpers are checked against the
+  Codex docs and tested in a Codex environment. A live run to a finished site
+  is still ahead. The install lives in
+  `plugins/superstack/hosts/codex/INSTALL.md`.
 - **Python 3.8 or newer**, whatever the system already has. The floor comes from
   the syntax in the code, which uses assignment expressions (`:=`) and nothing
   newer. No third-party packages.
 - **pytest**, if you want to run the test suite.
 - **macOS and Linux** are verified end to end.
-- **Windows**. The code paths are there, but no live run has ever been done.
+- **Windows.** Not verified, no live run has ever been done.
 - **Language.** The product answers in the language you write in. Messages
   printed straight by the hooks and by several tools are in Russian.
 
 ## Status
 
-Version 0.17.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 3e7433aa9216.
+Version 0.17.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree d447bad2c362.
 
 ## Contributing
 
@@ -389,7 +401,7 @@ MIT (Emil Kowalski's skills), see [NOTICE](plugins/superstack/NOTICE.md).
 Before version 0.3.0 the system shipped as seven packages (`superstack-core`,
 `-install`, `-spec`, `-guard`, `-build`, `-brain`, `-control`). It is one package
 now, and the old seven must be removed. Otherwise two copies of the same skills
-sit side by side, and either one can be picked up by description.
+sit side by side.
 
 In the desktop app open **settings → plugins**, remove each of the seven old
 ones, then press **update** on the `superstack` marketplace and install

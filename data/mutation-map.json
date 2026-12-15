@@ -4289,7 +4289,7 @@
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
    ],
-   "anchor": "5f41c000ba2a633f"
+   "anchor": "2812a5672270b4ad"
   },
   "readme.silent-about-the-red-first-command": {
    "tests": [
@@ -6426,6 +6426,12 @@
     "tests/test_design_pull.py::КириллицаДоДосок::test_шрифт_без_кириллицы_при_русском_тексте_валит_и_предлагает_замену"
    ],
    "anchor": "e07c62385d24e767"
+  },
+  "w13s4.release-checks-a-sample": {
+   "tests": [
+    "tests/test_release_check.py::ВыпускГоняетВсеПоломки::test_вердикт_выпуска_по_всему_набору"
+   ],
+   "anchor": "4a145f99cfd81ffd"
   },
   "w13s4.russian-never-seen": {
    "tests": [

@@ -61,10 +61,16 @@ class TestEveryShowcaseLeadsToTheOtherThree(unittest.TestCase):
 class TestTheShortShowcasesKeepTheSamePromises(unittest.TestCase):
 
     def test_no_other_agent_is_offered_for_the_install(self):
+        """Cursor не предлагается нигде. Codex назван только вместе со своей
+        установкой: у него теперь свой пакет и свои команды, общий текст
+        установки (`claude plugin …`) ему не подходит."""
         for имя in НОВЫЕ:
-            for чужой in ("Cursor", "Codex"):
-                self.assertNotIn(чужой, текст(имя),
-                                 f"{имя} зовет ставить плагин в {чужой}")
+            self.assertNotIn("Cursor", текст(имя),
+                             f"{имя} зовет ставить плагин в Cursor")
+            if "Codex" in текст(имя):
+                self.assertIn("plugins/superstack/hosts/codex/INSTALL.md",
+                              текст(имя),
+                              f"{имя} называет Codex без ссылки на его установку")
 
     def test_install_commands_match_the_main_showcase(self):
         команды = re.findall(r"^CLAUDECODE= claude plugin .+$", текст("README.md"), re.M)
