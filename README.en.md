@@ -11,9 +11,9 @@
 
 **Describe a product in your own words. Get a working version and the link that opens it. A check calls it done, not the model.**
 
-[![version](https://img.shields.io/badge/version-0.19.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3310-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1182-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.1-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3325-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1189-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requirements-and-platforms)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#under-the-hood)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -196,7 +196,7 @@ the others are stronger shows in the last row and in the table below.
 | --- | --- | --- | --- | --- |
 | Made for | whoever describes a product in words, and developers | developers | engineers, as their description says | developers and teams |
 | Who decides "done" | **an automatic check**. While it is red, the work is not closed. Up to three attempts during the build (`hooks/verify-gate.py`) | the model, from rule text | the model, from rule text | the model, the reconcile command prints "Converged" |
-| Breaks that must fail the suite | **yes**, 1182 registered (`tests/mutations/`) | no | no | no |
+| Breaks that must fail the suite | **yes**, 1189 registered (`tests/mutations/`) | no | no | no |
 | Tests for the tool itself | **yes**, the full suite passes in a clean environment (`tools/gauntlet.py`) | 79 files | not found | 401 files, tests of the installer program |
 | Blind acceptance | **yes**, the checker gets only the request and the changes (`tools/blind_accept.py`) | no, the reviewer is given the plan | no, the reviewer is given the spec | no, it checks against spec, plan and tasks |
 | Numbers on the panel | **from files**, "on its word" kept apart (`tools/progress.py`) | no panel | no panel | no panel |
@@ -217,9 +217,9 @@ the others are stronger shows in the last row and in the table below.
 
 ## Why you can trust it
 
-3310 tests · 1182 mutations, all caught · 649 mechanisms.
+3325 tests · 1189 mutations, all caught · 653 mechanisms.
 
-Bar run of 2026-12-15, tree 68b97606e65d.
+Bar run of 2026-12-16, tree 0722a0100efa.
 
 These are project numbers. Tests check the code. A mutation breaks the code on
 purpose, and the test suite has to notice. A mechanism is a separately checkable
@@ -246,7 +246,7 @@ edit and shows what will come back first. Claude Code settings the plugin change
 `tools/plain_ru.py`, and a text containing one fails the check.
 
 **The plugin holds itself to a bar.** `tools/gauntlet.py` runs nine gates. The
-strictest are the mutation gates. Each of the **1182 registered mutations**
+strictest are the mutation gates. Each of the **1189 registered mutations**
 breaks the code on purpose and must turn the test suite red.
 
 **No third-party dependencies.** Python 3 and the standard library. Apart from the plugin itself, nothing needs installing.
@@ -308,7 +308,7 @@ measured, and the release script rewrites them.
 |---|---|
 | **suite** | the whole test suite is green |
 | **hermetic** | the same suite is green under any `HOME` |
-| **mutations** | 1182 registered mutations, each must turn the suite red |
+| **mutations** | 1189 registered mutations, each must turn the suite red |
 | **wiring** | every tool is reachable from a skill or an automatic check |
 | **rules** | the rule files are intact |
 | **manifest** | marketplace entries match the tree, versions agree, schemas are valid |
@@ -353,9 +353,9 @@ Every item names the file that enforces it.
   2026, from the request to a finished site, passed by every check. The install
   and the differences between the programs live in
   `plugins/superstack/hosts/<program>/INSTALL.md`.
-- **Codex.** The package is built, and hooks and helpers are checked against the
-  Codex docs and tested in a Codex environment. A live run to a finished site
-  is still ahead. The install lives in
+- **Codex.** A live run on 16 December 2026 went from the request to a finished
+  site. After the install you trust the SUPERSTACK hooks once, and Codex opens
+  the page in a browser only with your permission. The install lives in
   `plugins/superstack/hosts/codex/INSTALL.md`.
 - **Python 3.8 or newer**, whatever the system already has. The floor comes from
   the syntax in the code, which uses assignment expressions (`:=`) and nothing
@@ -368,7 +368,7 @@ Every item names the file that enforces it.
 
 ## Status
 
-Version 0.19.0. Bar gates: 9 of 9 green, run of 2026-12-15, tree 68b97606e65d.
+Version 0.19.1. Bar gates: 9 of 9 green, run of 2026-12-16, tree 0722a0100efa.
 
 ## Contributing
 

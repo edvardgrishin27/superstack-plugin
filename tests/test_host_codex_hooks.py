@@ -17,9 +17,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import PKG  # noqa: E402
+sys.path.insert(0, str(PKG / "tools"))
+import host  # noqa: E402
 
 HOOKS = PKG / "hooks"
 CODEX = json.loads((PKG / "data" / "hosts" / "codex.json").read_text("utf-8"))
@@ -62,7 +65,15 @@ class CodexRun(unittest.TestCase):
             "def test_x():\n    assert False\n", encoding="utf-8")
         self.transcript = база / "rollout.jsonl"
         self.transcript.write_text('{"type":"message"}\n', encoding="utf-8")
-        (self.data / "projects").write_text(f"{self.site}\n", encoding="utf-8")
+        # Живой прогон 16.12.2026: на Codex данные живут в проекте
+        # (.superstack/host), а не в PLUGIN_DATA: его нет у команд модели.
+        (self.site / ".superstack" / "host").mkdir(parents=True)
+        (self.site / ".superstack" / "host" / "projects").write_text(f"{self.site}\n", encoding="utf-8")
+        # Своя папка несет метку этой машины и пути, иначе ее считают
+        # принесенной чужим репозиторием и откладывают.
+        with mock.patch.dict(os.environ, {"HOME": self.tmp.name}):
+            своя = self.site / ".superstack" / "host"
+            (своя / host.МЕТКА).write_text(host._метка(своя), encoding="utf-8")
 
     def env(self):
         e = {k: v for k, v in os.environ.items()
@@ -92,15 +103,15 @@ class TestTheHooksSpeakCodex(CodexRun):
         self.assertEqual(ответ.get("decision"), "block", p.stdout[-300:])
         self.assertTrue(ответ.get("reason"))
 
-    def test_marks_are_read_from_plugin_data_not_from_claude(self):
-        (self.data / "projects").write_text("", encoding="utf-8")
+    def test_marks_are_read_from_the_project_not_from_claude(self):
+        (self.site / ".superstack" / "host" / "projects").write_text("", encoding="utf-8")
         p = self.run_hook("verify-gate.py", "Stop", turn_id="t1",
                           stop_hook_active=False, last_assistant_message="готово")
         self.assertEqual((p.stdout.strip(), p.returncode), ("", 0),
                          "хук держит ход в папке, где SUPERSTACK не звали")
 
-    def test_pause_in_plugin_data_releases_the_turn(self):
-        (self.data / "PAUSE").write_text("x", encoding="utf-8")
+    def test_pause_in_the_project_releases_the_turn(self):
+        (self.site / ".superstack" / "host" / "PAUSE").write_text("x", encoding="utf-8")
         p = self.run_hook("verify-gate.py", "Stop", turn_id="t1",
                           stop_hook_active=False, last_assistant_message="готово")
         self.assertEqual((p.stdout.strip(), p.returncode), ("", 0))
@@ -111,6 +122,34 @@ class TestTheHooksSpeakCodex(CodexRun):
         if p.stdout.strip():
             ответ = json.loads(p.stdout)
             self.assertEqual(ответ["hookSpecificOutput"]["hookEventName"], "SessionStart")
+
+    def test_no_hook_leaves_a_run_folder_where_nobody_called_us(self):
+        """Живой прогон 16.12.2026: первый запуск заводил .superstack в любой
+        папке. В домашней она перехватила бы поиск проекта для всех под ней."""
+        чужая = Path(self.tmp.name).resolve() / "elsewhere"
+        чужая.mkdir()
+        for с_данными in (True, False):
+            env = self.env()
+            if not с_данными:
+                env.pop("PLUGIN_DATA"), env.pop("CLAUDE_PLUGIN_DATA")
+            for имя, событие in (("first-run.py", "SessionStart"), ("resume-brief.py", "SessionStart"),
+                                 ("said-record.py", "UserPromptSubmit"), ("precompact.py", "PreCompact"),
+                                 ("verify-gate.py", "Stop")):
+                вход = {"session_id": "s1", "cwd": str(чужая), "hook_event_name": событие,
+                        "source": "startup", "prompt": "привет", "trigger": "auto"}
+                p = subprocess.run([sys.executable, str(HOOKS / имя)], input=json.dumps(вход),
+                                   capture_output=True, text=True, timeout=60, env=env, cwd=str(чужая))
+                self.assertEqual(p.returncode, 0, f"{имя}: {p.stderr[-300:]}")
+                self.assertEqual(list(чужая.iterdir()), [], f"{имя} намусорил в чужой папке")
+
+    def test_the_first_run_counter_is_one_for_the_machine(self):
+        for _ in range(5):
+            self.run_hook("first-run.py", "SessionStart", source="startup")
+        self.assertEqual((self.data / "first-run.count").read_text("utf-8").strip(), "3")
+
+    def test_a_refusal_command_points_at_the_same_counter(self):
+        p = self.run_hook("first-run.py", "SessionStart", source="startup")
+        self.assertIn(f'PLUGIN_DATA="{self.data}" python3', json.loads(p.stdout)["hookSpecificOutput"]["additionalContext"])
 
     def test_precompact_and_prompt_hooks_stay_quiet_and_succeed(self):
         for имя, событие, поля in (("precompact.py", "PreCompact", {"trigger": "auto", "turn_id": "t1"}),

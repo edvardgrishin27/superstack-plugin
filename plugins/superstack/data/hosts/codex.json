@@ -27,7 +27,7 @@
    "value": "хуки жизненного цикла работают у плагинов, установленных вручную в настольном приложении; плагин с хуками не попадает в публичный каталог",
    "source": "https://developers.openai.com/codex/plugins/build.md", "date": "2026-12-05"},
   {"id": "plugin-manifest", "status": "расходится",
-   "value": "страница хуков называет .codex-plugin/plugin.json, страница сборки — plugin.json в корне пакета; хуки по умолчанию — hooks/hooks.json, навыки — skills/, MCP — mcp.json",
+   "value": "страница хуков называет .codex-plugin/plugin.json, страница сборки — plugin.json в корне пакета с хуками в extensions.com.openai; на деле (hooks/list, 16.12.2026) корневой без extensions грузит 0 хуков на 0.174 и 0.178, с extensions — 0 на 0.174 и все на 0.178, .codex-plugin/plugin.json — все на обеих; хуки по умолчанию — hooks/hooks.json, навыки — skills/, MCP — mcp.json",
    "source": "https://learn.chatgpt.com/docs/hooks.md; https://developers.openai.com/codex/plugins/build.md", "date": "2026-12-05"},
   {"id": "plugin-install", "status": "проверено",
    "value": "CLI: codex plugin marketplace add добавляет источник, не ставит плагин; ставят и проверяют в настольном приложении: папка плагина, запись marketplace.json, перезапуск",

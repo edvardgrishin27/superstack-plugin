@@ -592,6 +592,8 @@ def main() -> int:
     global _ВХОД
     вход = "" if sys.stdin.isatty() else sys.stdin.read()
     _ВХОД = вход
+    if host is not None:
+        host.по_событию(вход)
 
     if not позвали_здесь(корень):
         корень = папка_из_входа(вход)

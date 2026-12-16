@@ -11,9 +11,9 @@
 
 **Describe un producto con tus palabras. Recibe una versión que funciona y la dirección para abrirla. Lo da por terminado una comprobación, no el modelo.**
 
-[![version](https://img.shields.io/badge/version-0.19.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3310-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1182-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.1-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3325-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1189-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requisitos)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -202,7 +202,7 @@ los demás salen de su código y sus descripciones del 5 de diciembre de 2026. L
 
 - **Claude Code**, aplicación de escritorio o terminal.
 - **Google Antigravity y DeepSeek Harness.** En ambos, el 5 de diciembre de 2026, una ejecución real llegó de la petición a un sitio terminado y pasó todas las comprobaciones. La instalación y las diferencias de cada programa están en `plugins/superstack/hosts/<programa>/INSTALL.md`.
-- **Codex.** El paquete para Codex está hecho. Los hooks y los ayudantes están contrastados con la documentación de Codex y probados en un entorno Codex. La ejecución real hasta un sitio terminado aún está por hacer. La instalación está en `plugins/superstack/hosts/codex/INSTALL.md`.
+- **Codex.** El 16 de diciembre de 2026 una ejecución real llegó de la petición a un sitio terminado. Tras la instalación hay que confiar una vez en los hooks de SUPERSTACK, y Codex abre la página en un navegador solo con tu permiso. La instalación está en `plugins/superstack/hosts/codex/INSTALL.md`.
 - **Python 3.8 o posterior**, el que ya tenga el sistema. Sin dependencias de terceros.
 - **macOS y Linux** verificados de principio a fin. En Windows el código está listo, pero nunca se ha hecho una ejecución real.
 - El producto responde en el idioma en que escribes. Algunos mensajes que imprimen directamente los hooks y varias herramientas están en ruso.

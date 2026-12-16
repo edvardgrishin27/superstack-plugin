@@ -10,8 +10,8 @@
   {
    "id": "ci.does-not-reach-the-public-tree",
    "file": "tools/sync_public.py",
-   "find": "         \".github\", \".superstack\",",
-   "replace": "         \".superstack\",",
+   "find": "         \".github\", \".superstack/bar.json\",",
+   "replace": "         \".superstack/bar.json\",",
    "why": "CI остаётся в приватном репозитории — у того, кто клонирует публичный, ворот на push нет вовсе, а по галочкам в приватном кажется, что есть"
   },
   {

@@ -1,10 +1,11 @@
 # SUPERSTACK на Codex
 
-Статус: в работе (волна 8). Хуки и помощники сверены по документации и
-проверены тестами в окружении Codex. Живого прогона на Codex еще не было,
-поэтому витрина о нем пока молчит.
+Статус: 16 декабря 2026 года живой прогон на Codex дошел от просьбы до
+готового сайта, хуки записали слова человека и держали конец хода. Браузер
+для просмотра страницы Codex запускает только с твоего разрешения: в этом
+прогоне разрешить было некому, и итог честно вышел «Сделано не всё».
 
-Все ниже взято из документации Codex и сверено 5 декабря 2026 года
+Остальное взято из документации Codex и сверено 5 декабря 2026 года
 (`data/hosts/codex.json`, строки с адресом и датой).
 
 ## Фраза для агента
@@ -47,11 +48,12 @@ Codex не запускает хуки плагина, пока ты их не �
 
 # SUPERSTACK on Codex
 
-Status: in progress (wave 8). Hooks and helpers are checked against the
-documentation and tested in a Codex environment. No live run on Codex yet, so
-the showcase does not mention it.
+Status: on 16 December 2026 a live run on Codex went from the request to a
+finished site; the hooks recorded the person's words and held the end of the
+turn. Codex starts a browser to look at the page only with your permission:
+nobody could grant it in that run, so the result honestly read "not all done".
 
-Everything below comes from the Codex documentation, checked on 5 December
+The rest comes from the Codex documentation, checked on 5 December
 2026 (`data/hosts/codex.json`, each row with its address and date).
 
 ## The sentence for the agent

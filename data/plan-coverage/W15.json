@@ -62,6 +62,42 @@
     "file": "plugins/superstack/tools/launch.py",
     "contains": "        yield {\"ok\": False, \"reason\": \"busy\", \"url\": url, \"cmd\": cmd,"
    }
+  },
+  {
+   "id": "W15.S5.codex-data-in-the-project",
+   "layer": "хост",
+   "mechanism": "на Codex плагин узнает хост по CODEX_THREAD_ID/CODEX_SESSION_ID и хранит данные в .superstack/host проекта, как на DeepSeek Harness; хуки находят проект по папке события, заведение пишет отметку в названный проект (живой прогон 16.12.2026: песочница не пускала в ~/.claude)",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "    if env.get(\"CODEX_THREAD_ID\") or env.get(\"CODEX_SESSION_ID\"):"
+   }
+  },
+  {
+   "id": "W15.S5.foreign-data-dir-set-aside",
+   "layer": "хост",
+   "mechanism": "папка данных в проекте (Codex, DeepSeek Harness) несет метку этой машины и пути; папку без метки или с чужой меткой, принесенную репозиторием, плагин откладывает как host.untrusted-<время> и начинает с чистой, так что поддельное «да» человека, реестр и пауза из чужого репозитория не читаются (проверка безопасности 16.12.2026)",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "        if (путь.is_dir() or путь.is_symlink() or прогон.is_symlink()) and not _своя(путь):"
+   }
+  },
+  {
+   "id": "W15.S5.codex-loads-the-hooks",
+   "layer": "хост",
+   "mechanism": "манифест для Codex лежит в .codex-plugin/plugin.json и называет файл хуков; переносимый plugin.json в корне выпуск не пропускает: с ним Codex не грузит хуки и молчит (проверено 16.12.2026 на 0.174 и 0.178)",
+   "evidence": {
+    "file": "tools/release.py",
+    "contains": "    if (ПАКЕТ / \"plugin.json\").exists():"
+   }
+  },
+  {
+   "id": "W15.S5.first-run-leaves-no-folder",
+   "layer": "хост",
+   "mechanism": "на Codex и DeepSeek Harness счётчик первого запуска лежит в каталоге данных плагина, а без него хук молчит: ни один хук не заводит .superstack в папке, где проект не заводили",
+   "evidence": {
+    "file": "plugins/superstack/hooks/first-run.py",
+    "contains": "    if хост in (\"codex\", \"deepseek\"):"
+   }
   }
  ]
 }

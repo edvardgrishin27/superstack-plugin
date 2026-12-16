@@ -240,6 +240,10 @@ class TestTheHooksRunAsTheBridgeRunsThem(Пакет):
         self.данные.mkdir(parents=True)
         (self.сайт / "tests" / "test_x.py").write_text("def test_x():\n    assert False\n", "utf-8")
         (self.данные / "projects").write_text(f"{self.сайт}\n", "utf-8")
+        # Своя папка несет метку этой машины и пути, иначе ее откладывают
+        # как принесенную чужим репозиторием.
+        with mock.patch.dict(os.environ, {"HOME": str(self.дом)}):
+            (self.данные / host.МЕТКА).write_text(host._метка(self.данные), "utf-8")
         h = json.loads((self.пакет / "hooks.json").read_text("utf-8"))["hooks"]
         self.стоп = h["Stop"][0]["hooks"][0]["command"]
 

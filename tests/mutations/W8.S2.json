@@ -17,9 +17,9 @@
   {
    "id": "w8s2.codex-ignores-plugin-data",
    "file": "plugins/superstack/tools/host.py",
-   "find": "        if свой:\n            return Path(свой)\n",
-   "replace": "",
-   "why": "на Codex данные пишутся мимо каталога, который хост дает плагину для записи"
+   "find": "    if хост() in (DEEPSEEK, CODEX):\n",
+   "replace": "    if хост() == DEEPSEEK:\n",
+   "why": "на Codex данные снова пишутся в ~/.codex мимо папки проекта: песочница их не пускает, а хуки и инструменты расходятся по разным каталогам"
   },
   {
    "id": "w8s2.codex-journals-guessed",

@@ -965,7 +965,7 @@
    "tests": [
     "tests/test_distribution.py::TestHookWiring::test_ci_travels_to_the_public_tree"
    ],
-   "anchor": "c47553bde2283ba6"
+   "anchor": "0ae9b76f04423d5e"
   },
   "ci.job-id-github-will-reject": {
    "tests": [
@@ -5289,9 +5289,9 @@
   },
   "sync.bar-not-carried": {
    "tests": [
-    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+    "tests/test_sync_public.py::TestPublicTreeCanPassItsOwnGates::test_every_evidence_file_is_carried"
    ],
-   "anchor": "a79f4ac8d59c0bed"
+   "anchor": "bab99c4724fc31f1"
   },
   "sync.chopping-stays-flat": {
    "tests": [
@@ -5385,9 +5385,9 @@
   },
   "sync.readme-stays-behind": {
    "tests": [
-    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+    "tests/test_sync_public.py::TestStaleFilesLeaveThePublicTree::test_a_file_no_longer_carried_is_removed"
    ],
-   "anchor": "74435902399e1be8"
+   "anchor": "e2486bee70d69a97"
   },
   "sync.red-suite-does-not-block": {
    "tests": [
@@ -5817,9 +5817,9 @@
   },
   "w10s1.deepseek-data-in-claude-home": {
    "tests": [
-    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+    "tests/test_host_deepseek.py::TestTheHostLayer::test_data_journals_and_guard"
    ],
-   "anchor": "4ea335ac79ce8dda"
+   "anchor": "bd1938c333927674"
   },
   "w10s1.deepseek-gaps-silent": {
    "tests": [
@@ -6613,6 +6613,48 @@
    ],
    "anchor": "d80b72c726d4899d"
   },
+  "w15s5.codex-manifest-without-hooks": {
+   "tests": [
+    "tests/test_chain_run.py::ChainTest::test_split_meta_name_names_the_measure_stage"
+   ],
+   "anchor": "aca223f81717756b"
+  },
+  "w15s5.codex-not-recognised-in-model-commands": {
+   "tests": [
+    "tests/test_host.py::TestWhichHost::test_codex_is_recognised_in_model_commands_even_under_claude"
+   ],
+   "anchor": "6f703d5530532bea"
+  },
+  "w15s5.first-run-litters-any-folder": {
+   "tests": [
+    "tests/test_host_codex_hooks.py::TestTheHooksSpeakCodex::test_a_refusal_command_points_at_the_same_counter"
+   ],
+   "anchor": "7bac094d8e1bd02d"
+  },
+  "w15s5.foreign-data-dir-trusted": {
+   "tests": [
+    "tests/test_host.py::TestForeignDataDir::test_a_dir_without_a_stamp_is_set_aside"
+   ],
+   "anchor": "08e890c48476f8db"
+  },
+  "w15s5.hook-ignores-event-cwd": {
+   "tests": [
+    "tests/test_chain_run.py::ChainTest::test_whole_chain_is_green_in_a_codex_environment"
+   ],
+   "anchor": "e43f9399d1200e4b"
+  },
+  "w15s5.root-manifest-not-refused": {
+   "tests": [
+    "tests/test_two_packages.py::TestCodexLoadsTheHooks::test_a_returned_root_manifest_stops_the_release"
+   ],
+   "anchor": "5b326e0a8956f0f8"
+  },
+  "w15s5.run-records-ship": {
+   "tests": [
+    "tests/test_sync_public.py::TestTheTreeFingerprintDescribesWhatShips::test_run_records_neither_ship_nor_change_it"
+   ],
+   "anchor": "acd32071c7a09161"
+  },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
@@ -6621,9 +6663,9 @@
   },
   "w8s2.codex-ignores-plugin-data": {
    "tests": [
-    "tests/test_chain_run.py::ChainTest::test_whole_chain_is_green_in_a_codex_environment"
+    "tests/test_host.py::TestWhichHost::test_codex_writes_into_the_project"
    ],
-   "anchor": "a00918ef4e2b42c1"
+   "anchor": "850585cb5d8ab9bc"
   },
   "w8s2.codex-journals-guessed": {
    "tests": [
@@ -6687,9 +6729,9 @@
   },
   "w8s5.bump-skips-codex-manifest": {
    "tests": [
-    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+    "tests/test_two_packages.py::TestTwoPackagesAgree::test_version_bump_touches_both_manifests"
    ],
-   "anchor": "88d53a52b7627abf"
+   "anchor": "3103f2784e0d96f7"
   },
   "w8s5.codex-marketplace-not-checked": {
    "tests": [
@@ -6765,7 +6807,7 @@
   },
   "w8s7.codex-chain-masks-state-lookup": {
    "tests": [
-    "tests/test_chain_run.py::ChainTest::test_codex_chain_catches_state_read_from_claude_home"
+    "tests/test_chain_run.py::ChainTest::test_whole_chain_is_green_in_a_codex_environment"
    ],
    "anchor": "e00c2d3b2980f89a"
   },

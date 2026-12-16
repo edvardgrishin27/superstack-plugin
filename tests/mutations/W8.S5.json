@@ -24,7 +24,7 @@
   {
    "id": "w8s5.bump-skips-codex-manifest",
    "file": "tools/bump.py",
-   "find": "                   *REPO.glob(\"plugins/*/plugin.json\")])",
+   "find": "                   *REPO.glob(\"plugins/*/.codex-plugin/plugin.json\")])",
    "replace": "                   ])",
    "why": "подъем версии не трогает манифест Codex: пакеты расходятся при каждом выпуске"
   },

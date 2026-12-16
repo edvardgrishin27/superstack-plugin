@@ -349,7 +349,9 @@ class Сведение(unittest.TestCase):
         return f
 
     def свести(self) -> dict:
-        return gt.merge_shards(sorted(self.дир.glob("*.json")))
+        # Отпечаток явно: ворота пишут в дерево во время своего прогона, и
+        # живой отпечаток к моменту сведения уже не тот, что при импорте.
+        return gt.merge_shards(sorted(self.дир.glob("*.json")), дерево=ДЕРЕВО)
 
     def test_все_доли_на_месте_и_сумма_сходится(self):
         for i in (1, 2, 3):

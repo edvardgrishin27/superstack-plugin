@@ -11,9 +11,9 @@
 
 **用你自己的话描述产品。得到一个能运行的版本，以及打开它的地址。宣布完成的是检查程序，而不是模型。**
 
-[![version](https://img.shields.io/badge/version-0.19.0-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3310-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1182-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.1-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3325-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1189-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#系统要求)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#系统要求)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)
@@ -188,7 +188,7 @@ SUPERSTACK 一栏给出了可以打开的文件。其他工具集的数据来自
 
 - **Claude Code**，桌面应用或终端。
 - **Google Antigravity 和 DeepSeek Harness。** 两者都在 2026 年 12 月 5 日完成了从需求到成品网站的实际运行，并通过全部检查。安装方法和各程序的差异见 `plugins/superstack/hosts/<程序>/INSTALL.md`。
-- **Codex。** Codex 版本的插件包已完成。钩子和助手已对照 Codex 文档核对，并在 Codex 环境中通过测试。从需求到成品网站的实际运行尚未进行。安装说明在 `plugins/superstack/hosts/codex/INSTALL.md`。
+- **Codex。** 2026 年 12 月 16 日完成了从需求到成品网站的实际运行。安装后需要信任一次 SUPERSTACK 的钩子，并且 Codex 只有在你允许后才会在浏览器中打开页面。安装说明在 `plugins/superstack/hosts/codex/INSTALL.md`。
 - **Python 3.8 或更新版本**，用系统自带的即可。没有第三方依赖。
 - **macOS 和 Linux** 已完整验证。Windows 代码已就绪，但还没有做过实际运行。
 - 产品用你写的语言回答。部分钩子和工具直接输出的消息是俄语。

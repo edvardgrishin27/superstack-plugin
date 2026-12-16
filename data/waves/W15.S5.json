@@ -1,0 +1,30 @@
+{
+ "W15.S5": {
+  "mutations": [
+   "w15s5.codex-not-recognised-in-model-commands",
+   "w15s5.hook-ignores-event-cwd",
+   "w15s5.foreign-data-dir-trusted",
+   "w15s5.codex-manifest-without-hooks",
+   "w15s5.root-manifest-not-refused",
+   "w15s5.first-run-litters-any-folder",
+   "w15s5.run-records-ship"
+  ],
+  "tests": [
+   "tests/test_host.py",
+   "tests/test_chain_run.py",
+   "tests/test_host_codex_hooks.py",
+   "tests/test_two_packages.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/host.py",
+   "plugins/superstack/tools/enable.py",
+   "plugins/superstack/hooks/verify-gate.py",
+   "plugins/superstack/hooks/precompact.py",
+   "plugins/superstack/hooks/said-record.py",
+   "plugins/superstack/.codex-plugin/plugin.json",
+   "tools/release.py",
+   "plugins/superstack/hooks/first-run.py",
+   "tools/sync_public.py"
+  ]
+ }
+}

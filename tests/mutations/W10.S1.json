@@ -3,7 +3,7 @@
   {
    "id": "w10s1.deepseek-data-in-claude-home",
    "file": "plugins/superstack/tools/host.py",
-   "find": "    if хост() == DEEPSEEK:\n        # data/hosts/deepseek.json, sandbox",
+   "find": "    if хост() in (DEEPSEEK, CODEX):\n        # data/hosts/deepseek.json, sandbox",
    "replace": "    if False:\n        # data/hosts/deepseek.json, sandbox",
    "why": "на DeepSeek Harness данные идут в ~/.dsh, куда песочница не пускает: проект не включается, хуки молчат"
   },

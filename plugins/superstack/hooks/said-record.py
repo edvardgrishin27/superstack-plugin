@@ -42,6 +42,8 @@ def main() -> int:
     try:
         событие = json.loads(sys.stdin.read() or "{}") if not sys.stdin.isatty() else {}
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        import host
+        host.по_событию(событие)
         корень = папка_прогона(событие if isinstance(событие, dict) else {})
         if корень is None:
             return 0

@@ -16,7 +16,7 @@
    "tools/release.py",
    "tools/bump.py",
    "tools/sync_public.py",
-   "plugins/superstack/plugin.json",
+   "plugins/superstack/.codex-plugin/plugin.json",
    ".agents/plugins/marketplace.json",
    "plugins/superstack/hosts/codex/INSTALL.md"
   ]

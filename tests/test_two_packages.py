@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -50,7 +53,7 @@ class TestTwoPackagesAgree(unittest.TestCase):
 
     def test_a_version_bumped_for_one_host_only_is_refused(self):
         d = self.copy_tree()
-        f = d / "plugins" / "superstack" / "plugin.json"
+        f = d / "plugins" / "superstack" / ".codex-plugin" / "plugin.json"
         m = json.loads(f.read_text("utf-8"))
         m["version"] = "9.9.9"
         f.write_text(json.dumps(m), "utf-8")
@@ -97,11 +100,68 @@ class TestTwoPackagesAgree(unittest.TestCase):
 
     def test_version_bump_touches_both_manifests(self):
         имена = {p.relative_to(REPO).as_posix() for p in bump.manifests()}
-        self.assertIn("plugins/superstack/plugin.json", имена)
+        self.assertIn("plugins/superstack/.codex-plugin/plugin.json", имена)
         self.assertIn("plugins/superstack/.claude-plugin/plugin.json", имена)
 
     def test_codex_marketplace_ships_with_the_release(self):
         self.assertIn(".agents", sp.CARRY)
+
+
+class TestCodexLoadsTheHooks(unittest.TestCase):
+    """16.12.2026: с переносимым plugin.json в корне Codex не видел ни одного
+    хука и молчал об этом. Без хуков модель прошла мимо отказа «нет твоего да»."""
+
+    def test_no_portable_manifest_hides_the_hooks(self):
+        self.assertFalse((PKG / "plugin.json").exists(),
+                         "корневой plugin.json отключает хуки на Codex 0.174 и 0.178")
+
+    def test_the_codex_manifest_names_the_real_hooks_file(self):
+        м = json.loads((PKG / ".codex-plugin" / "plugin.json").read_text("utf-8"))
+        self.assertEqual(м["hooks"], "./hooks/hooks.json")
+        self.assertTrue((PKG / м["hooks"]).is_file())
+        self.assertTrue((PKG / м["skills"]).is_dir())
+
+    def test_a_returned_root_manifest_stops_the_release(self):
+        d = TestTwoPackagesAgree.copy_tree(self)
+        (d / "plugins" / "superstack" / "plugin.json").write_text("{}", "utf-8")
+        беды = TestTwoPackagesAgree.check(self, d)
+        self.assertTrue(any("хуки" in b for b in беды), беды)
+
+    @unittest.skipUnless(shutil.which("codex"), "codex не установлен: живой список хуков не проверить")
+    def test_the_real_codex_lists_every_hook(self):
+        d = self.copy_tree_for_codex()
+        дом = d / "codex-home"
+        дом.mkdir()
+        env = {**os.environ, "CODEX_HOME": str(дом)}
+        for args in (["marketplace", "add", str(d)], ["add", "superstack@superstack"]):
+            r = subprocess.run(["codex", "plugin", *args], env=env, capture_output=True,
+                               text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        запросы = [
+            {"id": 1, "method": "initialize", "params": {"clientInfo": {
+                "name": "superstack-test", "title": "t", "version": "0"}}},
+            {"method": "initialized"},
+            {"id": 2, "method": "hooks/list", "params": {"cwds": [str(d)]}}]
+        p = subprocess.Popen(["codex", "app-server"], env=env, stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        сторож = threading.Timer(60, p.kill)
+        сторож.start()
+        try:
+            for з in запросы:
+                p.stdin.write(json.dumps(з) + "\n")
+            p.stdin.flush()
+            ответ = next((o for o in map(json.loads, p.stdout) if o.get("id") == 2), {})
+        finally:
+            сторож.cancel()
+            p.kill()
+            p.communicate()
+        видит = [h["eventName"] for x in ответ["result"]["data"] for h in x["hooks"]
+                 if h.get("pluginId") == "superstack@superstack"]
+        объявлено = json.loads((PKG / "hooks" / "hooks.json").read_text("utf-8"))["hooks"]
+        self.assertEqual(len(видит), sum(len(г["hooks"]) for гг in объявлено.values() for г in гг))
+
+    def copy_tree_for_codex(self) -> Path:
+        return TestTwoPackagesAgree.copy_tree(self)
 
 
 class TestTheInstallTextForCodex(unittest.TestCase):
@@ -121,8 +181,10 @@ class TestTheInstallTextForCodex(unittest.TestCase):
         self.assertIn("доверь хукам SUPERSTACK", self.t)
         self.assertIn("trust the SUPERSTACK hooks", self.t)
 
-    def test_no_live_run_is_claimed_before_it_happened(self):
-        self.assertIn("Живого прогона на Codex еще не было", self.t)
+    def test_the_live_run_is_told_with_what_it_did_not_show(self):
+        self.assertIn("16 декабря 2026 года живой прогон", self.t)
+        self.assertIn("«Сделано не всё»", self.t)
+        self.assertIn("not all done", self.t)
 
 
 if __name__ == "__main__":

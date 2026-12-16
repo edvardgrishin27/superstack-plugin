@@ -62,9 +62,23 @@ except ImportError:  # хук скопирован отдельно от пак�
 )
 
 
-def состояние() -> Path:
-    return Path(os.environ.get("SUPERSTACK_STATE_DIR")
-                or host.данные())
+def состояние() -> "Path | None":
+    """Где лежит счётчик. Он один на машину, а не на проект.
+
+    На Codex и DeepSeek Harness данные живут в самом проекте, но здесь проекта
+    ещё нет: живой прогон 16.12.2026 показал, что хук заводил `.superstack` в
+    любой открытой папке, и в домашней она перехватила бы поиск проекта для
+    всех под ней. Поэтому там — каталог данных плагина (PLUGIN_DATA дают
+    хукам). Его нет — None, и мы молчим: сосчитать напоминание негде.
+    """
+    явный = os.environ.get("SUPERSTACK_STATE_DIR")
+    if явный:
+        return Path(явный)
+    хост = getattr(host, "хост", lambda: "")()
+    if хост in ("codex", "deepseek"):
+        свой = os.environ.get("PLUGIN_DATA")
+        return Path(свой) if свой else None
+    return host.данные()
 
 
 def счётчик() -> int:
@@ -90,6 +104,9 @@ def отказались() -> Path:
 
 def больше_не_предлагать() -> int:
     """Отказ — решение. Подтверждаем только после того, как флаг лёг на диск."""
+    if состояние() is None:
+        print("НЕ УДАЛОСЬ: не знаю папку данных плагина (PLUGIN_DATA)", file=sys.stderr)
+        return 1
     f = отказались()
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -106,6 +123,9 @@ def больше_не_предлагать() -> int:
 
 
 def сколько() -> int:
+    if состояние() is None:
+        print("не предлагаю: негде вести счёт")
+        return 0
     f = отказались()
     if f.is_file():
         try:
@@ -122,6 +142,8 @@ def сколько() -> int:
 
 
 def предложить() -> int:
+    if состояние() is None:
+        return 0
     if отказались().is_file():
         return 0
     try:
@@ -165,9 +187,15 @@ def предложить() -> int:
         # Кавычки ВСЕГДА: без пробела в пути `shlex.quote` их опускает,
         # и форма команды начинает зависеть от места установки.
         сам = '"%s"' % str(Path(__file__).resolve()).replace('"', '\\"')
+        # Командам модели Codex не дает PLUGIN_DATA: без него отказ не нашел бы
+        # счётчик, который ведёт хук.
+        среда = "" if os.environ.get("SUPERSTACK_STATE_DIR") or \
+            состояние() != Path(os.environ.get("PLUGIN_DATA") or "-") \
+            else f'PLUGIN_DATA="{состояние()}" '
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "SessionStart",
-            "additionalContext": ТЕКСТ.format(стало, ПОТОЛОК, сам)}},
+            "additionalContext": ТЕКСТ.format(
+                стало, ПОТОЛОК, сам).replace("выполни python3", f"выполни {среда}python3")}},
             ensure_ascii=False))
         return 0
     finally:

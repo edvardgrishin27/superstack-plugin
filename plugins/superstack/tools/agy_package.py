@@ -57,7 +57,7 @@ def версия() -> str:
 
 
 def манифест() -> dict:
-    исходный = json.loads((ПАКЕТ / "plugin.json").read_text("utf-8"))
+    исходный = json.loads((ПАКЕТ / ".claude-plugin" / "plugin.json").read_text("utf-8"))
     return {"$schema": СХЕМА, "name": "superstack", "displayName": "SUPERSTACK",
             "description": исходный["description"], "version": версия(),
             "author": исходный.get("author", {}).get("name", ""),

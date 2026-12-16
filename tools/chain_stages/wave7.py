@@ -69,10 +69,12 @@ def stage_measure_sees_helpers_roles_and_prices(c):
 
 def stage_budget_ceiling_asks_the_human(c):
     p = _проект(c)
+    # На Codex данные в .superstack/host проекта (живой прогон 16.12.2026).
+    данные = p / ".superstack" / "host" if c.host == "codex" else c.state
     r = c.tool("budget", "estimate", str(p), cwd=p)
     if r.returncode != 0 or "первая стройка такого размера" not in r.stdout:
         return _bad(r, "первая стройка получила цену без замеров")
-    (c.state / "runs.jsonl").write_text(
+    (данные / "runs.jsonl").write_text(
         json.dumps({"tier": "T1", "cost": 1000, "minutes": 45}) + "\n", "utf-8")
     r = c.tool("budget", "estimate", str(p), cwd=p)
     if r.returncode != 0 or "около 45 мин" not in r.stdout:
@@ -83,12 +85,12 @@ def stage_budget_ceiling_asks_the_human(c):
         if r.returncode != 2 or "не измерен" not in r.stdout:
             return _bad(r, "на Codex потолок назван пройденным или целым без замера")
         r = c.tool("budget", "record", str(p), cwd=p)
-        строк = len((c.state / "runs.jsonl").read_text("utf-8").splitlines())
+        строк = len((данные / "runs.jsonl").read_text("utf-8").splitlines())
         return "" if r.returncode == 0 and строк == 1 else _bad(r, "записан замер, которого не было")
     if r.returncode != 1 or "продолжать?" not in r.stdout:
         return _bad(r, "потолок пройден, а человека не спросили")
     r = c.tool("budget", "record", str(p), cwd=p)
-    строк = len((c.state / "runs.jsonl").read_text("utf-8").splitlines())
+    строк = len((данные / "runs.jsonl").read_text("utf-8").splitlines())
     return "" if r.returncode == 0 and строк == 2 else _bad(r, "замер прогона не записан")
 
 

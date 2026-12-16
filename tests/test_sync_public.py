@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import REPO  # noqa: E402
@@ -333,11 +334,12 @@ class TestPublicTreeCanPassItsOwnGates(unittest.TestCase):
 
     def test_every_evidence_file_is_carried(self):
         cov = __import__("registry").прочитать(REPO, "карта")
+        едет = set(sp.файлы_переноса(REPO))
         for m in cov["mechanisms"]:
-            корень = Path(m["evidence"]["file"]).parts[0]
+            файл = Path(m["evidence"]["file"])
             with self.subTest(m["id"]):
-                self.assertIn(корень, sp.CARRY,
-                              f"улика {m['id']} лежит в «{корень}», "
+                self.assertIn(файл, едет,
+                              f"улика {m['id']} лежит в «{файл}», "
                               "который не переносится в публичное дерево")
 
 
@@ -681,6 +683,28 @@ class TestTheTreeFingerprintDescribesWhatShips(unittest.TestCase):
         (d / ".gauntlet" / "verdict.json").write_text("{}", encoding="utf-8")
         (d / "заметки.txt").write_text("не уезжает\n", encoding="utf-8")
         self.assertEqual(до, sp.отпечаток_дерева(d))
+
+    def test_run_records_neither_ship_nor_change_it(self):
+        """16.12.2026: страж хода писал verify-last.json в дерево во время
+        прогона, отпечаток менялся и ронял сведение долей. Тот же перенос папки
+        целиком увез бы в публичное журнал слов человека."""
+        d = self._корень()
+        (d / ".superstack" / "host" / "said").mkdir(parents=True)
+        (d / ".superstack" / "bar.json").write_text("{}", encoding="utf-8")
+        до = sp.отпечаток_дерева(d)
+        (d / ".superstack" / "verify-last.json").write_text("{}", encoding="utf-8")
+        (d / ".superstack" / "host" / "said" / "a.jsonl").write_text("да", encoding="utf-8")
+        self.assertEqual(до, sp.отпечаток_дерева(d))
+        self.assertIn(Path(".superstack/bar.json"), sp.файлы_переноса(d))
+        self.assertEqual([f for f in sp.файлы_переноса(d) if f.parts[0] == ".superstack"],
+                         [Path(".superstack/bar.json")])
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(sp, "REPO", d):
+            pub = Path(t)
+            (pub / ".superstack").mkdir()
+            (pub / ".superstack" / "старое.json").write_text("{}", encoding="utf-8")
+            sp.carry(pub)
+            self.assertEqual([f.name for f in (pub / ".superstack").iterdir()], ["bar.json"])
+            self.assertNotIn(".superstack", sp.лишнее(pub))
 
     def test_the_file_list_is_exactly_what_the_carry_copies(self):
         """Список для отпечатка и перенос — одно правило, а не два."""

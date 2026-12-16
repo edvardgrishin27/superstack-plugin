@@ -62,9 +62,9 @@ import host  # noqa: E402
 EXIT_TOO_BROAD = 4
 
 
-def registry() -> Path:
+def registry(создать: bool = False) -> Path:
     state = os.environ.get("SUPERSTACK_STATE_DIR") or \
-        str(host.данные())
+        str(host.данные(создать))
     return Path(state) / "projects"
 
 
@@ -136,7 +136,9 @@ def enable(path: Path) -> str:
     p = str(path.resolve())
     cur = known()
     if p not in cur:
-        r = registry()
+        # На Codex и DeepSeek Harness отметка ляжет в проект: папку данных
+        # заводит прослойка, с меткой этой машины, а не mkdir без нее.
+        r = registry(создать=True)
         r.parent.mkdir(parents=True, exist_ok=True)
         r.write_text("\n".join(cur + [p]) + "\n", encoding="utf-8")
     return p
@@ -180,6 +182,10 @@ def main() -> int:
         return 3
 
     path = Path(plain[0]).expanduser()
+    if path.is_dir():
+        # На Codex и DeepSeek Harness отметка лежит в самом проекте: в том,
+        # который назвали, а не в том, откуда позвали.
+        os.environ[host.HOOK_CWD] = str(path.resolve())
     if not path.is_dir():
         print(f"НЕ УДАЛОСЬ: нет каталога {path}", file=sys.stderr)
         return 3

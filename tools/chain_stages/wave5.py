@@ -61,9 +61,19 @@ def stage_fix_names_the_breakage(c):
 def stage_said_journal_outside_and_clean(c):
     p = _проект(c)
     сказал(c, p, f"вот токен {КЛЮЧ}, оплата онлайн не нужна", откуда=p / "src")
-    текст = "".join(f.read_text("utf-8") for f in (c.state / "said").glob("*.jsonl"))
-    if any(p.rglob("*.jsonl")) or КЛЮЧ in текст or "оплата онлайн не нужна" not in текст:
-        return "журнал лежит в проекте, ключ остался в нём или реплика не записана"
+    if c.host == "codex":
+        # Живой прогон 16.12.2026: на Codex данные в .superstack/host проекта
+        # (песочница не пускает дальше). Журнал там, но вне git и снимков.
+        место = p / ".superstack" / "host"
+        текст = "".join(f.read_text("utf-8") for f in (место / "said").glob("*.jsonl"))
+        вне = (место / ".gitignore").is_file() and \
+            (место / ".gitignore").read_text("utf-8").strip() == "*"
+        if not вне or КЛЮЧ in текст or "оплата онлайн не нужна" not in текст:
+            return "журнал не спрятан от git, ключ остался в нём или реплика не записана"
+    else:
+        текст = "".join(f.read_text("utf-8") for f in (c.state / "said").glob("*.jsonl"))
+        if any(p.rglob("*.jsonl")) or КЛЮЧ in текст or "оплата онлайн не нужна" not in текст:
+            return "журнал лежит в проекте, ключ остался в нём или реплика не записана"
     m = str(p / ".superstack" / "manifest.json")
     r = c.tool("manifest", "drop", m, "R01", "--said", "оплату убираем", cwd=p)
     r2 = c.tool("manifest", "drop", m, "R01", "--said", "оплата онлайн не нужна", cwd=p)

@@ -67,9 +67,11 @@ REPO = Path(__file__).resolve().parent.parent
 #: десктопе нет, — и предлагать три пакета из семи, что даёт рабочий на вид
 #: `/go`, падающий на первом гейте. Правки входа жили в приватном и не доезжали
 #: до тех, кто по ним ставит.
+#: Из `.superstack` едет один файл: рядом лежат записи прогона и журнал слов
+#: человека, им в публичном не место, и отпечаток от них меняться не должен.
 CARRY = ("plugins", "tests", "tools", "data", ".claude-plugin", ".agents", "README.zh.md",
          "README.es.md",
-         ".github", ".superstack", "README.md", "README.en.md", "assets")
+         ".github", ".superstack/bar.json", "README.md", "README.en.md", "assets")
 
 #: Что не переезжает ни при переносе, ни в отпечаток дерева. Одно место на
 #: оба: отпечаток обязан описывать ровно то, что уедет.
@@ -617,6 +619,11 @@ def carry(pub: Path) -> None:
         if not src.exists():
             continue
         dst = pub / name
+        if dst.parent != pub:
+            # Файл из папки: сама папка в публичном кладется заново, иначе
+            # в ней осталось бы то, что ездить перестало.
+            shutil.rmtree(dst.parent, ignore_errors=True)
+            dst.parent.mkdir(parents=True)
         # В списке есть и каталоги, и отдельные файлы (README). `rmtree` и
         # `copytree` работают только с каталогами и на файле падают — первая же
         # попытка перенести README уронила бы выкладку целиком.
@@ -645,7 +652,7 @@ def лишнее(pub: Path) -> list:
     Считается по КОРНЮ дерева, а не по всем файлам: внутри перенесённых папок
     порядок наводит сам перенос — он их удаляет целиком и кладёт заново.
     """
-    берём = set(CARRY) | set(СЛУЖЕБНОЕ)
+    берём = {имя.split("/")[0] for имя in CARRY} | set(СЛУЖЕБНОЕ)
     return sorted(p.name for p in pub.iterdir() if p.name not in берём)
 
 

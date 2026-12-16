@@ -1,0 +1,53 @@
+{
+ "mutations": [
+  {
+   "id": "w15s5.codex-not-recognised-in-model-commands",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if env.get(\"CODEX_THREAD_ID\") or env.get(\"CODEX_SESSION_ID\"):",
+   "replace": "    if False:",
+   "why": "в командах модели Codex не узнается: данные уходят в папку Claude Code, песочница их не пускает"
+  },
+  {
+   "id": "w15s5.hook-ignores-event-cwd",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    из_события = os.environ.get(HOOK_CWD)",
+   "replace": "    из_события = None",
+   "why": "хук ищет проект по своей рабочей папке, а не по папке события: на Codex отметка проекта не находится, и хук молчит на красном тесте"
+  },
+  {
+   "id": "w15s5.foreign-data-dir-trusted",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "        if (путь.is_dir() or путь.is_symlink() or прогон.is_symlink()) and not _своя(путь):",
+   "replace": "        if False:",
+   "why": "папку данных, принесенную чужим репозиторием, читают как свою: поддельное «да» человека и пауза из репозитория принимаются"
+  },
+  {
+   "id": "w15s5.codex-manifest-without-hooks",
+   "file": "plugins/superstack/.codex-plugin/plugin.json",
+   "find": "\"hooks\": \"./hooks/hooks.json\"",
+   "replace": "\"hooks\": \"./hooks/none.json\"",
+   "why": "Codex ставит плагин без хуков и молчит: журнал слов человека пуст, ход никто не держит"
+  },
+  {
+   "id": "w15s5.root-manifest-not-refused",
+   "file": "tools/release.py",
+   "find": "    if (ПАКЕТ / \"plugin.json\").exists():",
+   "replace": "    if False:",
+   "why": "переносимый plugin.json вернулся в корень, хуки на Codex выключены, а выпуск уходит"
+  },
+  {
+   "id": "w15s5.first-run-litters-any-folder",
+   "file": "plugins/superstack/hooks/first-run.py",
+   "find": "    if хост in (\"codex\", \"deepseek\"):",
+   "replace": "    if False:",
+   "why": "первый запуск заводит .superstack в любой папке, где открыли Codex; в домашней она перехватывает поиск проекта"
+  },
+  {
+   "id": "w15s5.run-records-ship",
+   "file": "tools/sync_public.py",
+   "find": "\".superstack/bar.json\", \"README.md\"",
+   "replace": "\".superstack\", \"README.md\"",
+   "why": "в публичное уезжает журнал слов человека, а запись стража меняет отпечаток дерева посреди выпуска"
+  }
+ ]
+}

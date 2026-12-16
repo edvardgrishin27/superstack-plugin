@@ -59,8 +59,8 @@ class ChainTest(unittest.TestCase):
     def test_codex_chain_catches_state_read_from_claude_home(self):
         copy = self.broken_copy(
             "tools/host.py",
-            '        свой = os.environ.get("PLUGIN_DATA")',
-            '        свой = None')
+            '    if хост() in (DEEPSEEK, CODEX):',
+            '    if хост() == DEEPSEEK:')
         r = run_chain("--plugin", str(copy), "--host", "codex")
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("сорвалась стадия", r.stdout)

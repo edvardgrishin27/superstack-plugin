@@ -150,7 +150,7 @@ def ждать(slug: str, sha: str, минут: float) -> None:
 
 #: Два пакета из одного дерева (W8.S5): Claude Code читает
 #: plugins/superstack/.claude-plugin/plugin.json и .claude-plugin/marketplace.json,
-#: Codex — plugins/superstack/plugin.json и .agents/plugins/marketplace.json.
+#: Codex — plugins/superstack/.codex-plugin/plugin.json и .agents/plugins/marketplace.json.
 #: Каталог пакета один, поэтому состав совпадает сам; разойтись могут
 #: манифесты и построенные для Codex помощники.
 ПАКЕТ = REPO / "plugins" / "superstack"
@@ -166,7 +166,14 @@ def сверить_пакеты() -> list:
             беды.append(f"{p.relative_to(REPO)} не читается: {e}")
             return {}
     claude = прочесть(ПАКЕТ / ".claude-plugin" / "plugin.json")
-    codex = прочесть(ПАКЕТ / "plugin.json")
+    codex = прочесть(ПАКЕТ / ".codex-plugin" / "plugin.json")
+    # Переносимый plugin.json в корне Codex предпочитает любому другому и
+    # хуки из него не грузит (0.174, 0.178; проверено 16.12.2026 через
+    # hooks/list). Плагин ставится, а проверки молча не работают.
+    if (ПАКЕТ / "plugin.json").exists():
+        беды.append("plugin.json в корне пакета отключает хуки на Codex")
+    if not (ПАКЕТ / str(codex.get("hooks", "нет"))).is_file():
+        беды.append("манифест Codex не называет файл, где лежат хуки")
     рынок_claude = прочесть(REPO / ".claude-plugin" / "marketplace.json")
     рынок_codex = прочесть(REPO / ".agents" / "plugins" / "marketplace.json")
     for поле in ("name", "version"):

@@ -12,7 +12,7 @@
   {
    "id": "W8.S5.codex-install",
    "layer": "выпуск",
-   "mechanism": "установка на Codex: одна фраза агенту и одна фраза про доверие хукам, без обещания живого прогона",
+   "mechanism": "установка на Codex: одна фраза агенту и одна фраза про доверие хукам, с честным итогом живого прогона",
    "evidence": {
     "file": "plugins/superstack/hosts/codex/INSTALL.md",
     "contains": "доверь хукам SUPERSTACK"
