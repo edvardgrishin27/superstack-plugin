@@ -58,9 +58,11 @@ python3 "$CLAUDE_PLUGIN_ROOT/tools/security_pack.py" for saas --level обяза
 ```
 
 Возможности: `вход` · `платежи` · `ии` · `файлы` · `фон` · `объёмы` · `роли` ·
-`перс-данные`. Спрашивай о них человеческими словами — «люди будут заводить
-аккаунты?», «продукт принимает деньги?» — и не спрашивай о том, что видно из
-кода.
+`перс-данные` · `свой-сервер`. Спрашивай о них человеческими словами — «люди
+будут заводить аккаунты?», «продукт принимает деньги?», «сервер свой или
+готовая платформа вроде Layero?» — и не спрашивай о том, что видно из кода.
+Без `свой-сервер` тема «сервер и выкатка» (SSH, ключ выкатки, откат, версии на
+сервере) не показывается: на готовой платформе это делает хостинг.
 
 Идти набором целиком нельзя: у SaaS со всеми возможностями обязательных
 полторы сотни. Работай **по одной теме за заход**, самые тяжёлые первыми —
@@ -77,7 +79,7 @@ python3 "$CLAUDE_PLUGIN_ROOT/tools/security_pack.py" for saas --level обяза
 ```bash
 python3 "$CLAUDE_PLUGIN_ROOT/tools/security_pack.py" done .superstack/security.json ownership \
   --where "functions/api/book.ts:41-58"
-python3 "$CLAUDE_PLUGIN_ROOT/tools/security_pack.py" status .superstack/security.json --kind saas
+python3 "$CLAUDE_PLUGIN_ROOT/tools/security_pack.py" status .superstack/security.json --kind saas --level обязательный --has вход,платежи,ии
 ```
 
 Отметка без ссылки не принимается: «посмотрел, всё хорошо» звучит ровно так же,

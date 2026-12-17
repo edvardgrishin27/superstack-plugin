@@ -37,6 +37,9 @@ HERE = Path(__file__).resolve().parent.parent
 LEDGER = HERE / "data" / "supersession.json"
 
 STALE_DAYS = 180
+#: Сколько релизов 2.1.N реестр выдерживает без пересмотра. Релизы выходят
+#: почти ежедневно, и двадцать — около месяца изменений ядра.
+RELEASE_GAP_LIMIT = 20
 
 _COLLECT_MOD = None
 
@@ -139,14 +142,17 @@ def active_version() -> tuple[str | None, str]:
     """
     entry = os.environ.get("CLAUDE_CODE_ENTRYPOINT", "")
     if "desktop" in entry:
-        asar = Path("/Applications/Claude.app/Contents/Resources/app.asar")
+        asar = _collect_module().DESKTOP_ASAR
         if asar.is_file():
             try:
                 r = subprocess.run(["/usr/bin/strings", str(asar)],
                                    capture_output=True, text=True, timeout=60)
-                vs = sorted(set(re.findall(r'"(2\.\d+\.\d{2,3})"', r.stdout)))
-                if vs:
-                    return vs[-1], "движок десктоп-приложения"
+                # Сравнение по числам — то же, что у сборщика фактов. Своя копия
+                # сортировала строки и объявляла 2.1.94 новее 2.1.325.
+                v = _collect_module()._newest_version(
+                    set(re.findall(r'"(2\.\d+\.\d{2,3})"', r.stdout)))
+                if v:
+                    return v, "движок десктоп-приложения"
             except Exception:
                 pass
     link = HOME / ".local" / "bin" / "claude"
@@ -294,6 +300,13 @@ def axis_supersession(active: str | None = None,
         found += [s for s in det.get("skills", []) if s in skills]
         found += [c for c in det.get("commands", []) if c in commands]
         found += [m for m in det.get("mcp", []) if m in mcp]
+        # Свои части тоже вытесняются ядром: доктор, который судит только
+        # чужие плагины, о собственном устаревании молчит.
+        if inventory is None:
+            found += [f for f in det.get("plugin_files", []) if (HERE / f).exists()]
+        else:
+            found += [f for f in det.get("plugin_files", [])
+                      if f in inventory.get("plugin_files", [])]
         if inventory is None:
             # Файлы и каталоги проверяются на диске только в боевом режиме.
             # При поданном составе обращение к диску сделало бы функцию
@@ -432,16 +445,28 @@ def axis_self(built_for: str | None = None, installed: str | None = None) -> dic
         except Exception:
             return (0, 0)
 
+    def patch(v: str) -> int:
+        try:
+            return int(v.split(".")[2])
+        except Exception:
+            return 0
+
     # Разрыв считается по ПАРЕ (мажор, минор). Прежняя версия вычитала только
     # минорные: при смене мажора 2.1 -> 3.0 получалось -1, что «меньше двух», и
     # самопроверка объявляла себя достоверной ровно в момент самого большого
     # изменения. Проверка, слепнущая на главном событии, хуже отсутствующей.
     gap = None
+    release_gap = None
     major_changed = False
     if installed != "?" and built_for != "?":
         mi, mb = minor(installed), minor(built_for)
         major_changed = mi[0] != mb[0]
         gap = (mi[0] - mb[0]) * 1000 + (mi[1] - mb[1])
+        # Claude Code выпускается как 2.1.N: релиз двигает третью цифру, а
+        # минор стоит месяцами. Разрыв 2.1.226 -> 2.1.325 по минорам равен
+        # нулю, и реестр на сотню релизов старше объявлял себя достоверным.
+        if gap == 0:
+            release_gap = patch(installed) - patch(built_for)
 
     # «Не смог определить» и «устарел» — разные утверждения, и звучать они
     # обязаны по-разному. Прежняя версия на машине без npm или без сети
@@ -453,9 +478,11 @@ def axis_self(built_for: str | None = None, installed: str | None = None) -> dic
         "ledger_age_days": age,
         "latest_claude_code": installed,
         "minor_gap": gap,
+        "release_gap": release_gap,
         "major_changed": major_changed,
         "version_unknown": installed == "?",
-        "trustworthy": (gap is not None and not major_changed and gap <= 2),
+        "trustworthy": (gap is not None and not major_changed and gap <= 2
+                        and (release_gap or 0) <= RELEASE_GAP_LIMIT),
         "why_not_automatic": ledger.get("decay", {}).get("not_solved", ""),
     }
 
