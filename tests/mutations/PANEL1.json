@@ -55,6 +55,34 @@
    "find": "    if f[\"вопросов без ответа\"]:",
    "replace": "    if False:",
    "why": "разбор с вопросами без ответа снова показывается как «работаю я»: человек ждет систему, система ждет человека"
+  },
+  {
+   "id": "panel1.skill-forgets-codex-browser",
+   "file": "plugins/superstack/hosts/codex/PANEL.md",
+   "find": "плагином Browser\n(`@Browser`, in-app browser, тип `iab`).",
+   "replace": "браузером.",
+   "why": "фаза снова не называет встроенный браузер Codex: панель уходит в системный браузер мимо чата"
+  },
+  {
+   "id": "panel1.skill-keeps-codex-server-in-sandbox",
+   "file": "plugins/superstack/hosts/codex/PANEL.md",
+   "find": " запускай с `sandbox_permissions: \"require_escalated\"`,",
+   "replace": " запускай как обычно,",
+   "why": "сервер панели запускается внутри песочницы Codex: сеть закрыта, порт молчит, панели нет"
+  },
+  {
+   "id": "panel1.sandbox-blames-the-port",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    if os.environ.get(CODEX_NO_NETWORK_ENV) != \"1\":",
+   "replace": "    if True:",
+   "why": "в песочнице Codex отказ снова винит порт, и агент ищет занятый порт, которого нет"
+  },
+  {
+   "id": "panel1.phase-hides-codex-file",
+   "file": "plugins/superstack/skills/go/phases/0-завести.md",
+   "find": "**Codex**: сначала прочитай `$CLAUDE_PLUGIN_ROOT/hosts/codex/PANEL.md`.",
+   "replace": "",
+   "why": "фаза не отправляет Codex к его файлу: он снова ищет браузер Claude и открывает панель системным"
   }
  ]
 }

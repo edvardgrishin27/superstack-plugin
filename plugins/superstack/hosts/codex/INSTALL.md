@@ -35,6 +35,18 @@ Codex не запускает хуки плагина, пока ты их не �
 После обновления плагина Codex попросит доверить их заново: доверие хукам
 идет по их содержимому.
 
+## Панель хода
+
+В приложении ChatGPT панель открывается сама, рядом с чатом, во встроенном
+браузере. Проверено живым прогоном 28 декабря 2026 года на macOS. Нужны две вещи:
+
+- В разделе Plugins включен плагин Browser. Он ставится вместе с приложением.
+- Codex спросит разрешение запустить локальный сервер панели. Разреши: его
+  песочница закрывает сеть, и без разрешения панель не поднимется.
+
+В терминальном Codex и в расширении для редактора встроенного браузера нет:
+там панель откроется в твоем обычном браузере.
+
 ## Чем Codex отличается
 
 - Модель помощников: на Codex помощник наследует модель главного. Тиры
@@ -78,3 +90,15 @@ hand-over tool holds "done", not the end-of-turn check.
 > Open Settings > Hooks (or "Review hooks") and trust the SUPERSTACK hooks.
 
 After a plugin update Codex asks again: hook trust follows their content.
+
+## The progress panel
+
+In the ChatGPT app the panel opens by itself next to the chat, in the built-in
+browser. Checked in a live run on 28 December 2026 on macOS. It needs two things:
+
+- The Browser plugin is on in Plugins. It comes with the app.
+- Codex asks permission to start the panel's local server. Allow it: the sandbox
+  keeps the network closed, and without permission the panel does not start.
+
+Codex CLI and the editor extension have no built-in browser: there the panel
+opens in your usual browser.

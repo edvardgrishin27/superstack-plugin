@@ -44,6 +44,24 @@
     "file": "plugins/superstack/tools/derive_phase.py",
     "contains": "def без_ответа(run: Path) -> int:"
    }
+  },
+  {
+   "id": "PANEL1.codex-browser",
+   "layer": "панель",
+   "mechanism": "в приложении Codex панель открывается в его встроенном браузере и видна рядом с чатом",
+   "evidence": {
+    "file": "plugins/superstack/hosts/codex/PANEL.md",
+    "contains": "## Открыть: встроенный браузер Codex"
+   }
+  },
+  {
+   "id": "PANEL1.codex-sandbox",
+   "layer": "панель",
+   "mechanism": "отказ --check внутри песочницы Codex называет песочницу, а не порт",
+   "evidence": {
+    "file": "plugins/superstack/tools/live_panel.py",
+    "contains": "def подсказка_песочницы() -> str:"
+   }
   }
  ]
 }

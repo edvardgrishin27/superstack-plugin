@@ -485,6 +485,21 @@ class TestTheLinkIsGivenOnlyAfterTheServerAnswers(unittest.TestCase):
                             "подтвердили несуществующую панель на пустом порту")
         self.assertNotIn('"url"', r.stdout)
 
+    def test_check_names_the_codex_sandbox_as_the_reason(self):
+        """Живой случай 28.12.2026: внутри песочницы Codex `--serve --detach`
+        возвращал 0, а `--check` винил порт. Причину должен назвать инструмент,
+        и только там, где она настоящая."""
+        import unittest.mock as mock
+        with mock.patch.dict(os.environ, {"CODEX_SAND" "BOX_NETWOR" "K_DISABLED": "1"}):
+            внутри = self._run("--check", str(self._free_port()))
+        with mock.patch.dict(os.environ):
+            os.environ.pop("CODEX_SAND" "BOX_NETWOR" "K_DISABLED", None)
+            снаружи = self._run("--check", str(self._free_port()))
+        self.assertEqual(внутри.returncode, lp.PORT_BUSY)
+        self.assertIn("require_escalated", внутри.stderr)
+        self.assertEqual(снаружи.returncode, lp.PORT_BUSY)
+        self.assertNotIn("Codex", снаружи.stderr)
+
     def test_panel_is_live_reports_absence_when_nothing_listens(self):
         original = (lp.CHECK_BUDGET_SECONDS, lp.CHECK_POLL_SECONDS)
 
@@ -1063,6 +1078,21 @@ class TestTheSkillOpensThePanel(unittest.TestCase):
         self.assertLess(t.index("Claude_Browser"),
                         t.index('live_panel.py" .superstack --open 8787'),
                         "системный браузер стоит раньше встроенного")
+
+    def test_the_skill_opens_the_panel_inside_codex(self):
+        """28.12.2026: Codex искал у себя `Claude_Browser`, не нашел и открыл
+        панель системным браузером. Фаза обязана назвать его встроенный браузер,
+        попросить показать окно и вывести сервер из песочницы."""
+        t = skill_text("go")
+        ссылка = "$CLAUDE_PLUGIN_ROOT/hosts/codex/PANEL.md"
+        self.assertIn(ссылка, t, "фаза не отправляет Codex к его файлу")
+        self.assertLess(t.index(ссылка),
+                        t.index('live_panel.py" .superstack --serve 8787'),
+                        "файл Codex назван после запуска сервера")
+        свое = (PKG / "hosts" / "codex" / "PANEL.md").read_text("utf-8")
+        for слово in ("`@Browser`", "set(true)", "require_escalated",
+                      "http://localhost:8787/panel.html"):
+            self.assertIn(слово, свое, f"файл Codex не называет {слово}")
 
 
 if __name__ == "__main__":

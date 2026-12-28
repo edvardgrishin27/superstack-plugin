@@ -8,7 +8,11 @@
    "panel1.bench-kills-any-panel",
    "panel1.serve-blocks-the-caller",
    "panel1.skill-starts-server-attached",
-   "panel1.open-questions-read-as-system-turn"
+   "panel1.open-questions-read-as-system-turn",
+   "panel1.skill-forgets-codex-browser",
+   "panel1.skill-keeps-codex-server-in-sandbox",
+   "panel1.sandbox-blames-the-port",
+   "panel1.phase-hides-codex-file"
   ],
   "tests": [
    "tests/test_live_panel.py",
@@ -19,7 +23,8 @@
    "plugins/superstack/tools/live_panel.py",
    "plugins/superstack/skills/go/phases/0-завести.md",
    "tools/bench.py",
-   "plugins/superstack/tools/derive_phase.py"
+   "plugins/superstack/tools/derive_phase.py",
+   "plugins/superstack/hosts/codex/PANEL.md"
   ]
  }
 }

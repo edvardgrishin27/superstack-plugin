@@ -108,6 +108,9 @@ OPENER_ENV = "SUPERSTACK_OPENER"
 #: код 5 и ссылка словами.
 NO_OPEN_ENV = "SUPERSTACK_NO_OPEN"
 
+#: Codex ставит ее командам, которым песочница закрыла сеть.
+CODEX_NO_NETWORK_ENV = "CODEX_SANDBOX_NETWORK_DISABLED"
+
 #: Сколько ждать открывателя. Он только передаёт файл браузеру и выходит;
 #: зависший вызов не имеет права держать фазу.
 OPEN_TIMEOUT_SECONDS = 10
@@ -504,6 +507,20 @@ def panel_is_live(run_dir: Path, port: int) -> tuple[bool, str]:
     return False, f"порт {port} не отвечает — сервер не поднялся или ещё не успел"
 
 
+def подсказка_песочницы() -> str:
+    """Назвать настоящую причину, когда порт закрыла песочница Codex.
+
+    Codex держит сеть команд выключенной, и занять даже локальный порт внутри
+    песочницы нельзя. `--serve --detach` при этом возвращает 0 (сервер падает
+    уже в фоне), а «порт не отвечает» отправляет искать занятый порт, которого
+    нет. Переменную ставит сам Codex, и только командам без сети.
+    """
+    if os.environ.get(CODEX_NO_NETWORK_ENV) != "1":
+        return ""
+    return (". Причина: песочница Codex закрыла сеть. Повтори --serve и --check "
+            "с разрешением на выход из песочницы (require_escalated)")
+
+
 def open_target(run_dir: Path, port: int) -> str:
     """Что открывать: живой адрес, если на порту отвечает ЭТА панель, иначе файл.
 
@@ -684,7 +701,7 @@ def main() -> int:
         # Только код возврата ЭТОЙ команды и решает, давать ли ссылку.
         ok, why = panel_is_live(run_dir, port)
         if not ok:
-            print(f"НЕ УДАЛОСЬ: {why}", file=sys.stderr)
+            print(f"НЕ УДАЛОСЬ: {why}{подсказка_песочницы()}", file=sys.stderr)
             return PORT_BUSY
         announce(run_dir / PANEL, port)
         return 0

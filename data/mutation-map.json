@@ -3457,6 +3457,18 @@
    ],
    "anchor": "2d154a5958518e54"
   },
+  "panel1.phase-hides-codex-file": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheSkillOpensThePanel::test_the_skill_opens_the_panel_inside_codex"
+   ],
+   "anchor": "cd9b1f4e4e21aaf9"
+  },
+  "panel1.sandbox-blames-the-port": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheLinkIsGivenOnlyAfterTheServerAnswers::test_check_names_the_codex_sandbox_as_the_reason"
+   ],
+   "anchor": "a3c4cda6aeb3a0c9"
+  },
   "panel1.serve-blocks-the-caller": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
@@ -3468,6 +3480,18 @@
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
    ],
    "anchor": "c5381e6bd6d784c8"
+  },
+  "panel1.skill-forgets-codex-browser": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheSkillOpensThePanel::test_the_skill_opens_the_panel_inside_codex"
+   ],
+   "anchor": "88d733285c205838"
+  },
+  "panel1.skill-keeps-codex-server-in-sandbox": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheSkillOpensThePanel::test_the_skill_opens_the_panel_inside_codex"
+   ],
+   "anchor": "ca18d495186fd5e5"
   },
   "panel1.skill-starts-server-attached": {
    "tests": [
