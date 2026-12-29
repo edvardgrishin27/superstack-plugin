@@ -5,7 +5,12 @@
    "panel4.keeper-spins-forever",
    "panel4.second-copy-not-stopped",
    "panel4.detach-without-keeper",
-   "panel4.tab-falls-back-to-old-snapshot"
+   "panel4.tab-falls-back-to-old-snapshot",
+   "panel4.windows-server-opens-a-window",
+   "panel4.windows-keeper-without-console",
+   "panel4.idle-panel-raised-again",
+   "panel4.stop-kills-by-stale-number",
+   "panel4.stop-leaves-the-keeper"
   ],
   "tests": [
    "tests/test_live_panel.py"

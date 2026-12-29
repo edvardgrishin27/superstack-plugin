@@ -120,6 +120,27 @@ OPEN_TIMEOUT_SECONDS = 10
 #: о сети, и агенту важно отличить «почини вызов» от «порт занят, разберись».
 PORT_BUSY = 4
 
+#: Код сервера, который выключился сам: страницу давно никто не читал.
+#: Сторож по нему уходит, а не поднимает сервер снова.
+IDLE_STOP = 6
+
+#: Сколько секунд без запросов и без новых записей хода держать сервер. Открытая
+#: вкладка спрашивает состояние постоянно, поэтому час тишины значит, что панель
+#: закрыли. Окна у сервера нет, и сам человек его не погасит.
+IDLE_SECONDS = 3600
+IDLE_ENV = "SUPERSTACK_PANEL_IDLE"
+
+#: Windows: консольная программа без видимого окна. Не DETACHED_PROCESS: у
+#: процесса без консоли каждый дочерний python открывает СВОЮ, видимую (живой
+#: случай 29.12.2026: сторож поднимал сервер в новом окне, сколько его ни
+#: закрывай). С этим флагом консоль есть, скрыта и достается детям.
+CREATE_NO_WINDOW = 0x08000000
+CREATE_NEW_PROCESS_GROUP = 0x00000200
+
+
+def флаги_без_окна() -> int:
+    return CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+
 #: Сколько всего ждать ответа при --check и с каким шагом опрашивать. Сервер
 #: подняли только что и отвязанно (`nohup … &`) — секунда-другая на старт
 #: Python и импорт http.server это норма, а не повод сразу объявлять порт
@@ -586,9 +607,8 @@ def отвязаться() -> bool:
     """
     if not hasattr(os, "fork"):
         import subprocess
-        флаги = 0x00000008 | 0x00000200   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
         аргументы = [("--keep-alive" if a == "--detach" else a) for a in sys.argv]
-        subprocess.Popen([sys.executable, *аргументы], creationflags=флаги,
+        subprocess.Popen([sys.executable, *аргументы], creationflags=флаги_без_окна(),
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, close_fds=True)
         return True
@@ -616,7 +636,7 @@ def _поднять(run_dir: Path, port: int):
     return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), str(run_dir),
                              "--serve", str(port)],
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
+                            stderr=subprocess.DEVNULL, creationflags=флаги_без_окна())
 
 
 def сторожить(run_dir: Path, port: int, поднять=None, пауза: float = 1.0) -> int:
@@ -649,6 +669,9 @@ def сторожить(run_dir: Path, port: int, поднять=None, пауза
             except OSError:
                 pass
             код = сервер.wait()
+            if код == IDLE_STOP:
+                (run_dir / ХРАНИТЕЛЬ).unlink(missing_ok=True)
+                return 0    # панель никто не смотрит: поднимать ее незачем
             if код == PORT_BUSY and panel_is_live(run_dir, port)[0]:
                 return 0    # жива другая копия этой же панели: вторая не нужна
             сейчас = time.monotonic()
@@ -660,6 +683,42 @@ def сторожить(run_dir: Path, port: int, поднять=None, пауза
     finally:
         if прежний is not None:
             signal.signal(signal.SIGTERM, прежний)
+
+
+def остановить(run_dir: Path) -> tuple[bool, str]:
+    """Погасить сервер этой панели вместе со сторожем.
+
+    Сначала сторож, потом сервер: наоборот сторож успел бы поднять новый.
+    Номера процессов берутся из записи сторожа, а запись переживает
+    перезагрузку машины. Поэтому гасим, только пока на записанном порту
+    отвечает именно эта панель: чужой процесс с тем же номером не тронем.
+    """
+    запись = run_dir / ХРАНИТЕЛЬ
+    try:
+        кто = json.loads(запись.read_text("utf-8"))
+        порт, номера = int(кто["port"]), [int(кто["keeper"]), int(кто["server"])]
+    except (OSError, ValueError, KeyError, TypeError):
+        return True, "панель не запущена"
+    if not panel_is_live(run_dir, порт)[0]:
+        return True, "панель уже не отвечает"
+    for номер in номера:
+        try:
+            os.kill(номер, 15)
+        except OSError:
+            pass
+    конец = time.monotonic() + 5
+    while time.monotonic() < конец:
+        try:
+            with urllib.request.urlopen(f"http://{HOST}:{порт}/{PANEL}", timeout=1):
+                pass
+        except OSError:
+            try:
+                запись.unlink()
+            except OSError:
+                pass
+            return True, "панель остановлена"
+        time.sleep(0.1)
+    return False, f"сервер на порту {порт} не остановился"
 
 
 def announce(p: Path, port: int) -> None:
@@ -687,7 +746,7 @@ def main() -> int:
     plain = [a for a in argv if not a.startswith("--")]
     if not plain:
         print("вызов: live_panel.py <каталог .superstack> "
-              "[--serve [порт] | --check [порт] | --open]", file=sys.stderr)
+              "[--serve [порт] | --check [порт] | --open | --stop]", file=sys.stderr)
         return 3
     run_dir = Path(plain[0]).resolve()
     if not run_dir.is_dir():
@@ -705,6 +764,11 @@ def main() -> int:
             return PORT_BUSY
         announce(run_dir / PANEL, port)
         return 0
+
+    if "--stop" in argv:
+        ok, что = остановить(run_dir)
+        print(что if ok else f"НЕ УДАЛОСЬ: {что}", file=sys.stderr)
+        return 0 if ok else 1
 
     if not (run_dir / "state.json").is_file():
         # Панель без состояния показала бы пустые полосы — то есть «ничего не
@@ -743,6 +807,9 @@ def main() -> int:
     import functools
     import http.server
     import socketserver
+    import threading
+
+    последний = [time.monotonic()]
 
     class Fresh(http.server.SimpleHTTPRequestHandler):
         """Отдаёт всегда свежее — и этап считает сам.
@@ -766,6 +833,7 @@ def main() -> int:
             super().end_headers()
 
         def do_GET(self):                                  # noqa: N802
+            последний[0] = time.monotonic()
             if self.path.split("?")[0].rstrip("/") not in ("/state.json",):
                 return super().do_GET()
             body = json.dumps(state_with_phase(run_dir),
@@ -804,9 +872,28 @@ def main() -> int:
         return PORT_BUSY
 
     announce(p, port)
+    сам = threading.Event()
+
+    def следить() -> None:
+        предел = float(os.environ.get(IDLE_ENV) or IDLE_SECONDS)
+        запись = None
+        while run_dir.is_dir():
+            time.sleep(min(30.0, предел / 4))
+            try:
+                новая = (run_dir / "state.json").stat().st_mtime
+            except OSError:
+                новая = запись
+            if новая != запись:
+                запись, последний[0] = новая, time.monotonic()
+            if time.monotonic() - последний[0] > предел:
+                break
+        сам.set()
+        httpd.shutdown()
+
+    threading.Thread(target=следить, daemon=True).start()
     with httpd:
         httpd.serve_forever()
-    return 0
+    return IDLE_STOP if сам.is_set() else 0
 
 
 if __name__ == "__main__":

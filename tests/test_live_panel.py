@@ -852,6 +852,88 @@ class TestTheServerComesBack(unittest.TestCase):
         self.assertEqual(lp.сторожить(self.d, 8799, поднять, пауза=0), 0)
         self.assertEqual(len(запуски), 1)
 
+    def test_an_idle_server_is_not_raised_again(self):
+        запуски = []
+
+        def поднять(run_dir, port):
+            запуски.append(1)
+            return _Процесс(lp.IDLE_STOP)
+        self.assertEqual(lp.сторожить(self.d, 8799, поднять, пауза=0), 0)
+        self.assertEqual(len(запуски), 1, "сторож поднял панель, которую никто не смотрит")
+        self.assertFalse((self.d / lp.ХРАНИТЕЛЬ).exists())
+
+    def test_windows_starts_keeper_and_server_without_a_window(self):
+        """Живой случай 29.12.2026, Windows: сервер без флага открывал черное
+        окно, а сторож поднимал его снова после каждого закрытия."""
+        import types
+        import unittest.mock as mock
+        вызовы = []
+        подмена = types.SimpleNamespace(**{k: getattr(os, k) for k in dir(os) if k != "fork"})
+        подмена.name = "nt"
+        with mock.patch.object(lp, "os", подмена), mock.patch.object(
+                subprocess, "Popen", lambda *a, **k: вызовы.append(k)):
+            self.assertTrue(lp.отвязаться())
+            lp._поднять(self.d, 8799)
+        self.assertEqual(len(вызовы), 2)
+        for k in вызовы:
+            self.assertTrue(k["creationflags"] & 0x08000000, "окно будет видно")
+            self.assertFalse(k["creationflags"] & 0x00000008,
+                             "DETACHED_PROCESS отменяет CREATE_NO_WINDOW")
+        self.assertEqual(lp.флаги_без_окна() if os.name != "nt" else 0, 0)
+
+    def _живая(self, **env):
+        d = self.d.resolve()
+        (d / "state.json").write_text(json.dumps(pr.EMPTY), encoding="utf-8")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            порт = s.getsockname()[1]
+        self.env = {**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1", **env}
+        subprocess.run([sys.executable, str(TOOL), str(d), str(порт), "--serve", "--detach"],
+                       capture_output=True, timeout=20, env=self.env)
+        self.addCleanup(lp.остановить, d)
+        self.assertTrue(lp.panel_is_live(d, порт)[0], "панель не поднялась")
+        return d, порт
+
+    @staticmethod
+    def _порт_молчит(порт, сек=15):
+        конец = time.monotonic() + сек
+        while time.monotonic() < конец:
+            with socket.socket() as s:
+                s.settimeout(1)
+                if s.connect_ex(("127.0.0.1", порт)) != 0:
+                    return True
+            time.sleep(0.3)
+        return False
+
+    def test_stop_ends_the_server_and_its_keeper(self):
+        d, порт = self._живая()
+        r = subprocess.run([sys.executable, str(TOOL), str(d), "--stop"],
+                           capture_output=True, text=True, timeout=30, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        time.sleep(2.5)     # сторож поднимает упавший сервер через секунду
+        self.assertTrue(self._порт_молчит(порт, 1), "сторож поднял панель после остановки")
+        self.assertFalse((d / lp.ХРАНИТЕЛЬ).exists())
+
+    def test_stop_leaves_a_foreign_process_alone(self):
+        чужой = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(чужой.wait)
+        self.addCleanup(чужой.kill)
+        (self.d / lp.ХРАНИТЕЛЬ).write_text(json.dumps(
+            {"keeper": чужой.pid, "server": чужой.pid, "port": 9}), "utf-8")
+        было = lp.CHECK_BUDGET_SECONDS
+        self.addCleanup(setattr, lp, "CHECK_BUDGET_SECONDS", было)
+        lp.CHECK_BUDGET_SECONDS = 0.2
+        self.assertTrue(lp.остановить(self.d)[0])
+        time.sleep(0.3)
+        self.assertIsNone(чужой.poll(), "погашен чужой процесс по старому номеру")
+
+    def test_a_panel_nobody_reads_turns_itself_off(self):
+        d, порт = self._живая(SUPERSTACK_PANEL_IDLE="2")
+        time.sleep(4)
+        self.assertTrue(self._порт_молчит(порт, 10), "брошенная панель работает вечно")
+        time.sleep(1.5)
+        self.assertTrue(self._порт_молчит(порт, 1), "сторож поднял брошенную панель")
+
     @unittest.skipUnless(hasattr(os, "fork"), "отвязка через fork")
     def test_a_killed_server_answers_again_on_the_same_address(self):
         import shutil

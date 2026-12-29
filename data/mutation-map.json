@@ -3547,6 +3547,12 @@
    ],
    "anchor": "78d50bad69acb81a"
   },
+  "panel4.idle-panel-raised-again": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheServerComesBack::test_a_panel_nobody_reads_turns_itself_off"
+   ],
+   "anchor": "84aed61fd6c9bb52"
+  },
   "panel4.keeper-never-restarts": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
@@ -3565,11 +3571,35 @@
    ],
    "anchor": "dccd1ea2cc8baf5f"
   },
+  "panel4.stop-kills-by-stale-number": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheServerComesBack::test_stop_leaves_a_foreign_process_alone"
+   ],
+   "anchor": "ce6ad8e653ccfd84"
+  },
+  "panel4.stop-leaves-the-keeper": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheServerComesBack::test_stop_ends_the_server_and_its_keeper"
+   ],
+   "anchor": "a624c754ce34159d"
+  },
   "panel4.tab-falls-back-to-old-snapshot": {
    "tests": [
     "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
    ],
    "anchor": "26427b46967b4618"
+  },
+  "panel4.windows-keeper-without-console": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheServerComesBack::test_windows_starts_keeper_and_server_without_a_window"
+   ],
+   "anchor": "2556be140fd9bdb8"
+  },
+  "panel4.windows-server-opens-a-window": {
+   "tests": [
+    "tests/test_live_panel.py::TestTheServerComesBack::test_windows_starts_keeper_and_server_without_a_window"
+   ],
+   "anchor": "62a081a76ee4a567"
   },
   "panel5.answer-not-logged": {
    "tests": [

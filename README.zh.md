@@ -11,9 +11,9 @@
 
 **用你自己的话描述产品。得到一个能运行的版本，以及打开它的地址。宣布完成的是检查程序，而不是模型。**
 
-[![version](https://img.shields.io/badge/version-0.19.2-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3327-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1193-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.3-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3332-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1198-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#系统要求)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#系统要求)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)

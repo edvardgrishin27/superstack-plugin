@@ -11,9 +11,9 @@
 
 **Describe un producto con tus palabras. Recibe una versión que funciona y la dirección para abrirla. Lo da por terminado una comprobación, no el modelo.**
 
-[![version](https://img.shields.io/badge/version-0.19.2-1f6feb)](.claude-plugin/marketplace.json)
-[![tests](https://img.shields.io/badge/tests-3327-2ea043)](tests)
-[![mutations](https://img.shields.io/badge/mutations-1193-8957e5)](tests/mutations/)
+[![version](https://img.shields.io/badge/version-0.19.3-1f6feb)](.claude-plugin/marketplace.json)
+[![tests](https://img.shields.io/badge/tests-3332-2ea043)](tests)
+[![mutations](https://img.shields.io/badge/mutations-1198-8957e5)](tests/mutations/)
 [![python](https://img.shields.io/badge/python-3.8%2B-3776ab)](#requisitos)
 [![dependencies](https://img.shields.io/badge/dependencies-none-555555)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-97ca00)](LICENSE)

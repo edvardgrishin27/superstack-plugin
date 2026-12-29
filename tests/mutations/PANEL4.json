@@ -34,6 +34,41 @@
    "find": "  if (SEEN && (SEEN.live || LOST)) { LOST = true; draw(SEEN.s, false); return; }",
    "replace": "",
    "why": "при потере связи вкладка откатывается к снимку из файла, старше последнего живого"
+  },
+  {
+   "id": "panel4.windows-server-opens-a-window",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "stderr=subprocess.DEVNULL, creationflags=флаги_без_окна())\n",
+   "replace": "stderr=subprocess.DEVNULL)\n",
+   "why": "на Windows сервер панели открывает черное окно, и сторож возвращает его после каждого закрытия"
+  },
+  {
+   "id": "panel4.windows-keeper-without-console",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    return CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if",
+   "replace": "    return 0x00000008 | CREATE_NEW_PROCESS_GROUP if",
+   "why": "сторож без консоли: каждый его дочерний процесс открывает свое видимое окно"
+  },
+  {
+   "id": "panel4.idle-panel-raised-again",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "            if код == IDLE_STOP:\n",
+   "replace": "            if False:\n",
+   "why": "сторож поднимает панель, которую никто не смотрит: невидимый процесс живет вечно"
+  },
+  {
+   "id": "panel4.stop-kills-by-stale-number",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "    if not panel_is_live(run_dir, порт)[0]:\n        return True, \"панель уже не отвечает\"\n",
+   "replace": "",
+   "why": "остановка панели гасит чужой процесс, которому достался старый номер"
+  },
+  {
+   "id": "panel4.stop-leaves-the-keeper",
+   "file": "plugins/superstack/tools/live_panel.py",
+   "find": "[int(кто[\"keeper\"]), int(кто[\"server\"])]",
+   "replace": "[int(кто[\"server\"])]",
+   "why": "остановлен только сервер: сторож через секунду поднимает его снова"
   }
  ]
 }
