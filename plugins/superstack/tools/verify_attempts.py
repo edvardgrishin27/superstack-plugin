@@ -178,7 +178,7 @@ def _tree_fingerprint(project: Path) -> "str | None":
         return None
     try:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(project),
-                              capture_output=True, text=True, timeout=30)
+                              capture_output=True, encoding="utf-8", errors="replace", timeout=30)
         if head.returncode != 0:
             return None
         tracked = subprocess.run(
@@ -186,11 +186,11 @@ def _tree_fingerprint(project: Path) -> "str | None":
             # плагина вычеркнута (см. `_OWN_DIR`), если проект её отслеживает.
             ["git", "-c", "core.quotepath=false", "diff", "HEAD", "--", ":/",
              f":(exclude){_OWN_DIR}"],
-            cwd=str(project), capture_output=True, text=True, timeout=120)
+            cwd=str(project), capture_output=True, encoding="utf-8", errors="replace", timeout=120)
         untracked = subprocess.run(
             ["git", "-c", "core.quotepath=false", "ls-files", "-o",
              "--exclude-standard"],
-            cwd=str(project), capture_output=True, text=True, timeout=120)
+            cwd=str(project), capture_output=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError):
         return None
     if tracked.returncode != 0 or untracked.returncode != 0:

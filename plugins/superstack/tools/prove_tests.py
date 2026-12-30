@@ -196,9 +196,9 @@ def run_tests(root: Path, cmd: str) -> tuple:
         # экранированием, и `C:\проект\npm.cmd` разбирается в `C:проектnpm.cmd`.
         # Команда не найдётся, а сообщение будет про отсутствующий файл — то
         # есть человек пойдёт искать поломку не там.
-        p = subprocess.run(shlex.split(cmd, posix=os.name != "nt"),
+        p = subprocess.run(запускаемое(shlex.split(cmd, posix=os.name != "nt")),
                            cwd=str(root), capture_output=True,
-                           text=True, timeout=TIMEOUT,
+                           encoding="utf-8", errors="replace", timeout=TIMEOUT,
                            env={**os.environ, "NO_COLOR": "1", "CI": "1",
                                 "PYTHONDONTWRITEBYTECODE": "1"})
     except subprocess.TimeoutExpired:
@@ -342,6 +342,7 @@ def run(root: Path, spec: dict) -> dict:
 # Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from host import halt_if_paused  # noqa: E402,F401
+from host import запускаемое  # noqa: E402
 
 
 def _utf8_stdio() -> None:

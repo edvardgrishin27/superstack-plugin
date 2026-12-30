@@ -36,6 +36,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 ПАКЕТ = Path(__file__).resolve().parent.parent
 КОПИЯ = ("tools", "hooks", "data", "references", "rules", "licenses")
 #: Отдельные файлы, которые едут в пакет как есть: атрибуция чужих правил

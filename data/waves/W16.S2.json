@@ -1,0 +1,38 @@
+{
+ "W16.S2": {
+  "mutations": [
+   "w16s2.form-ignored",
+   "w16s2.hook-deaf-to-form",
+   "w16s2.question-as-words",
+   "w16s2.secret-kept",
+   "w16s2.editor-context-as-words",
+   "w16s2.any-chat-counts",
+   "w16s2.plan-does-not-link",
+   "w16s2.refusal-does-not-link",
+   "w16s2.journal-by-cwd",
+   "w16s2.home-is-walked",
+   "w16s2.npm-without-path",
+   "w16s2.verify-runs-bare",
+   "w16s2.verify-dies-on-bytes",
+   "w16s2.words-in-system-encoding",
+   "w16s2.output-in-system-encoding",
+   "w16s2.gate-reads-system-encoding"
+  ],
+  "tests": [
+   "tests/test_codex_answers.py",
+   "tests/test_said.py",
+   "tests/test_utf8_everywhere.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/said.py",
+   "plugins/superstack/tools/host.py",
+   "plugins/superstack/tools/verify.py",
+   "plugins/superstack/tools/bar.py",
+   "plugins/superstack/tools/prove_tests.py",
+   "plugins/superstack/hooks/hooks.json",
+   "plugins/superstack/hooks/said-record.py",
+   "plugins/superstack/data/hosts/codex.json",
+   "plugins/superstack/hooks/verify-gate.py"
+  ]
+ }
+}

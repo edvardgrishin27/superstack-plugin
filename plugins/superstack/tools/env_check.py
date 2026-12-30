@@ -29,6 +29,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 OK, MISSING, NOTHING, CALL = 0, 1, 2, 3
 СПЕКА = Path(".superstack") / "spec.md"
 

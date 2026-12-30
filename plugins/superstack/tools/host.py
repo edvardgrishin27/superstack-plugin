@@ -90,6 +90,50 @@ def _вверх_до_прогона(откуда: Path) -> "Path | None":
     return None
 
 
+def вывод_в_utf8() -> None:
+    """Вывод инструментов в UTF-8 на любой системе.
+
+    Проверено на настоящей Windows 30.12.2026 (Python 3.12 и 3.14): вывод идет
+    в кодировке системы, и первая русская буква роняла инструмент, а сторож
+    «готово» молчал вместо ответа. Прослойку зовут все инструменты, поэтому
+    место одно; `tests/test_utf8_everywhere.py` следит, что ее не обошли."""
+    for поток in (sys.stdout, sys.stderr):
+        кодировка = (getattr(поток, "encoding", "") or "").lower().replace("-", "")
+        if кодировка != "utf8" and hasattr(поток, "reconfigure"):
+            поток.reconfigure(encoding="utf-8", errors="replace")
+
+
+вывод_в_utf8()
+
+
+def вход_хука() -> str:
+    """Событие хука со входа. Хост шлет UTF-8 всегда, а Python до 3.15 на
+    Windows читал бы его в кодировке системы: русское «да» ложилось в журнал
+    чужими буквами и не находилось никогда."""
+    буфер = getattr(sys.stdin, "buffer", None)
+    if буфер is None:
+        return sys.stdin.read()
+    return буфер.read().decode("utf-8-sig", errors="replace")
+
+
+def _виндоус() -> bool:
+    return os.name == "nt"
+
+
+def запускаемое(команда) -> list:
+    """Команда проекта в том виде, в каком ее запустит система.
+
+    На Windows npm, npx, yarn и pnpm — это файлы `.cmd`, а запуск без оболочки
+    ищет только `.exe`: проверка падала с кодом 127, хотя npm на месте. Полный
+    путь подставляется только здесь, при запуске: в записях остается то, что
+    объявил проект, иначе сверка со списком команд расходится."""
+    команда = list(команда)
+    if not команда or not _виндоус():
+        return команда
+    import shutil
+    return [shutil.which(команда[0]) or команда[0], *команда[1:]]
+
+
 def _корень_проекта() -> Path:
     """Папка проекта: первая папка с .superstack вверх от папки события хука,
     иначе CLAUDE_PROJECT_DIR (его ставит мост хуков), иначе первая папка с
@@ -171,9 +215,10 @@ def _в_карантин(путь: Path) -> Path:
         return путь.with_name("host-" + _метка(путь)[:12])
 
 
-def данные(создать: bool = False) -> Path:
+def данные(создать: bool = False, папка: "Path | None" = None) -> Path:
     """Каталог данных SUPERSTACK на этом хосте. `создать` — завести его в
-    проекте, где прогона еще нет (так делает заведение проекта)."""
+    проекте, где прогона еще нет (так делает заведение проекта). `папка` —
+    проект, который назвали: команду могли позвать из папки выше него."""
     if хост() in (DEEPSEEK, CODEX):
         # data/hosts/deepseek.json, sandbox: в режиме «запись в рабочей
         # области» песочница DeepSeek Harness не дает писать вне папки
@@ -184,7 +229,10 @@ def данные(создать: bool = False) -> Path:
         # хуков, не у команд модели. Хуки и инструменты писали бы в разные
         # места, и журнал слов человека расходился бы с тем, что читает
         # проверка. Одно место на обоих — папка проекта.
-        прогон = _корень_проекта() / ".superstack"
+        if папка is not None:
+            папка = Path(папка).resolve()
+        корень = (_вверх_до_прогона(папка) or папка) if папка else _корень_проекта()
+        прогон = корень / ".superstack"
         путь = прогон / "host"
         if (путь.is_dir() or путь.is_symlink() or прогон.is_symlink()) and not _своя(путь):
             путь = _в_карантин(путь)
@@ -203,6 +251,107 @@ def данные(создать: bool = False) -> Path:
                 pass
         return путь
     return профиль() / "superstack"
+
+
+#: Где записано, над каким проектом идет чат. Чат часто открыт в папке ВЫШЕ
+#: проекта, и вверх от нее проекта нет: слова человека терялись. Искать вниз
+#: любой заведенный проект нельзя — «да» из чужого разговора сошло бы за
+#: согласие. Поэтому связь по номеру чата, и ставит ее инструмент в тот
+#: момент, когда спрашивает человека об этом проекте.
+ЧАТЫ = "chats"
+#: На Codex данные живут в проекте, и связь ищут под папкой чата. Недалеко:
+#: хук зовут на каждое сообщение.
+ГЛУБИНА, ПРЕДЕЛ_ПАПОК = 3, 1000
+НЕ_ПРОЕКТЫ = {"node_modules", "venv", "dist", "build", "target", "vendor", "__pycache__"}
+
+
+def _имя_чата(номер) -> str:
+    """Номер чата, годный именем файла, или пустая строка."""
+    import re
+    номер = str(номер or "")
+    return номер if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", номер) else ""
+
+
+def номер_чата() -> str:
+    """Номер чата у команды модели: тот же, что приходит хуку в session_id.
+    Codex дает CODEX_SESSION_ID и CODEX_THREAD_ID, Claude Code —
+    CLAUDE_CODE_SESSION_ID (code.claude.com/docs/en/env-vars, 30.12.2026)."""
+    for имя in ("CODEX_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID"):
+        if чат := _имя_чата(os.environ.get(имя)):
+            return чат
+    return ""
+
+
+def _данные_в_проекте() -> bool:
+    return not os.environ.get("SUPERSTACK_STATE_DIR") and хост() in (CODEX, DEEPSEEK)
+
+
+def связать_чат(папка: Path) -> None:
+    """Запомнить: этот чат работает над этим проектом. Сбой записи молчит:
+    без связи остается прежний поиск вверх."""
+    чат = номер_чата()
+    if not чат:
+        return
+    try:
+        корень = _вверх_до_прогона(Path(папка).resolve())
+        if корень is None:
+            return
+        дом = Path(os.environ.get("SUPERSTACK_STATE_DIR") or данные(папка=корень))
+        if _данные_в_проекте() and not дом.is_dir():
+            return      # папку данных с меткой заводит только данные()
+        (дом / ЧАТЫ).mkdir(parents=True, exist_ok=True)
+        (дом / ЧАТЫ / чат).write_text(str(корень) + "\n", encoding="utf-8")
+    except OSError:
+        return
+
+
+def _папки_под(откуда: Path) -> list:
+    """Папки под этой, вширь, с пределом. Домашнюю и все выше нее не обходим:
+    там чужие проекты, а на macOS еще и запросы доступа к личным папкам."""
+    import enable
+    if enable.too_broad(откуда):
+        return []
+    все, слой = [], [откуда]
+    for _ in range(ГЛУБИНА):
+        дальше = []
+        for папка in слой:
+            try:
+                with os.scandir(папка) as записи:
+                    дальше += sorted(Path(z.path) for z in записи
+                                     if z.is_dir(follow_symlinks=False)
+                                     and not z.name.startswith(".")
+                                     and z.name not in НЕ_ПРОЕКТЫ)
+            except OSError:
+                continue
+            if len(все) + len(дальше) >= ПРЕДЕЛ_ПАПОК:
+                return (все + дальше)[:ПРЕДЕЛ_ПАПОК]
+        все, слой = все + дальше, дальше
+    return все
+
+
+def папка_чата(номер, откуда: Path) -> "Path | None":
+    """Проект ниже папки чата, с которым этот чат связан, или None."""
+    чат = _имя_чата(номер)
+    if not чат:
+        return None
+    откуда = Path(откуда).resolve()
+    if not _данные_в_проекте():
+        дом = Path(os.environ.get("SUPERSTACK_STATE_DIR") or данные())
+        try:
+            p = Path((дом / ЧАТЫ / чат).read_text("utf-8").strip())
+        except (OSError, ValueError):
+            return None
+        return p if откуда in p.parents and (p / ".superstack").is_dir() else None
+    свежие = []
+    for p in _папки_под(откуда):
+        дом = p / ".superstack" / "host"
+        try:
+            когда = (дом / ЧАТЫ / чат).stat().st_mtime
+        except OSError:
+            continue
+        if _своя(дом):
+            свежие.append((когда, str(p)))
+    return Path(max(свежие)[1]) if свежие else None
 
 
 def флаг_паузы() -> Path:

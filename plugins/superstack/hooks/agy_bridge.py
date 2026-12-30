@@ -35,6 +35,12 @@ import sys
 from pathlib import Path
 
 КОРЕНЬ = Path(__file__).resolve().parent.parent
+# Прослойка дает вход и вывод в UTF-8. Нет ее — мост все равно отвечает сам.
+sys.path.insert(0, str(КОРЕНЬ / "tools"))
+try:
+    import host  # noqa: E402
+except ImportError:
+    host = None
 ХУКИ = {"SessionStart": "first-run.py", "PreInvocation": "said-record.py",
         "Stop": "verify-gate.py"}
 ВРЕМЯ = {"SessionStart": 10, "PreInvocation": 10, "Stop": 170}
@@ -67,7 +73,7 @@ def запустить(событие: str, вход: dict) -> "tuple[int, str, 
     env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(КОРЕНЬ), "SUPERSTACK_HOST": "antigravity"}
     p = subprocess.run([sys.executable, str(скрипт)],
                        input=json.dumps(по_claude(событие, вход), ensure_ascii=False),
-                       capture_output=True, text=True, cwd=_каталог_работы(вход),
+                       capture_output=True, encoding="utf-8", errors="replace", cwd=_каталог_работы(вход),
                        env=env, timeout=ВРЕМЯ[событие])
     return p.returncode, p.stdout, p.stderr
 
@@ -160,11 +166,15 @@ def мост(событие: str, вход: dict) -> dict:
     return {}
 
 
+def _вход() -> str:
+    return host.вход_хука() if hasattr(host, "вход_хука") else sys.stdin.read()
+
+
 def main() -> int:
     os.environ["SUPERSTACK_HOST"] = "antigravity"
     событие = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
-        вход = json.loads(sys.stdin.read() or "{}")
+        вход = json.loads(_вход() or "{}")
     except ValueError:
         вход = {}
     if not isinstance(вход, dict):

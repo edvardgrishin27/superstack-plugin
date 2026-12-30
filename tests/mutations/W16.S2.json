@@ -1,0 +1,116 @@
+{
+ "mutations": [
+  {
+   "id": "w16s2.form-ignored",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    if _ФОРМА_CODEX.search(",
+   "replace": "    if False and _ФОРМА_CODEX.search(",
+   "why": "ответ из формы Codex теряется: человек ответил, а журнал пуст"
+  },
+  {
+   "id": "w16s2.hook-deaf-to-form",
+   "file": "plugins/superstack/hooks/hooks.json",
+   "find": "|request_user_input\"",
+   "replace": "\"",
+   "why": "хук не зовут на форму Codex"
+  },
+  {
+   "id": "w16s2.question-as-words",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "return [str(o[\"answer\"]) for o",
+   "replace": "return [str(o) for o",
+   "why": "вопрос модели из отложенной формы записан словами человека"
+  },
+  {
+   "id": "w16s2.secret-kept",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "        if id_ in тайные or not isinstance(пункт, dict):",
+   "replace": "        if not isinstance(пункт, dict):",
+   "why": "пароль из формы лежит в журнале"
+  },
+  {
+   "id": "w16s2.editor-context-as-words",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "        return текст.rsplit(КОНТЕКСТ[1], 1)[1]",
+   "replace": "        return текст",
+   "why": "имена открытых файлов сходят за слова человека"
+  },
+  {
+   "id": "w16s2.any-chat-counts",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "            когда = (дом / ЧАТЫ / чат).stat().st_mtime",
+   "replace": "            когда = дом.stat().st_mtime",
+   "why": "«да» из чужого разговора в папке выше становится согласием"
+  },
+  {
+   "id": "w16s2.plan-does-not-link",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    if запись.get(\"kind\") in (\"round\", \"plan\"):",
+   "replace": "    if False:",
+   "why": "чат открыт выше проекта, и ответ на план теряется"
+  },
+  {
+   "id": "w16s2.refusal-does-not-link",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "    host.связать_чат(папка)\n    return False",
+   "replace": "    return False",
+   "why": "прогон продолжили в новом чате, и повторный ответ снова теряется"
+  },
+  {
+   "id": "w16s2.journal-by-cwd",
+   "file": "plugins/superstack/tools/said.py",
+   "find": "or host.данные(папка=папка))",
+   "replace": "or host.данные())",
+   "why": "журнал ищут от папки чата, а не от названного проекта"
+  },
+  {
+   "id": "w16s2.home-is-walked",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    if enable.too_broad(откуда):",
+   "replace": "    if False:",
+   "why": "хук обходит домашнюю папку на каждое сообщение"
+  },
+  {
+   "id": "w16s2.npm-without-path",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    return [shutil.which(команда[0]) or команда[0], *команда[1:]]",
+   "replace": "    return команда",
+   "why": "на Windows npm не запускается, и проверка проекта всегда красная"
+  },
+  {
+   "id": "w16s2.verify-runs-bare",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "subprocess.run(host.запускаемое(check.cmd),",
+   "replace": "subprocess.run(check.cmd,",
+   "why": "проверка проекта запускает npm мимо прослойки"
+  },
+  {
+   "id": "w16s2.verify-dies-on-bytes",
+   "file": "plugins/superstack/tools/verify.py",
+   "find": "capture_output=True, encoding=\"utf-8\", errors=\"replace\",",
+   "replace": "capture_output=True, text=True,",
+   "why": "русская буква в выводе тестов роняет проверку на Windows"
+  },
+  {
+   "id": "w16s2.words-in-system-encoding",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "    return буфер.read().decode(\"utf-8-sig\", errors=\"replace\")",
+   "replace": "    return sys.stdin.read()",
+   "why": "русское «да» на Windows записано чужими буквами"
+  },
+  {
+   "id": "w16s2.output-in-system-encoding",
+   "file": "plugins/superstack/tools/host.py",
+   "find": "\nвывод_в_utf8()\n",
+   "replace": "\n",
+   "why": "на Windows инструмент падает на первой русской букве"
+  },
+  {
+   "id": "w16s2.gate-reads-system-encoding",
+   "file": "plugins/superstack/hooks/verify-gate.py",
+   "find": "                           encoding=\"utf-8\", errors=\"replace\", timeout=бюджет)",
+   "replace": "                           text=True, timeout=бюджет)",
+   "why": "сторож «готово» на Windows падает на ответе проверки"
+  }
+ ]
+}

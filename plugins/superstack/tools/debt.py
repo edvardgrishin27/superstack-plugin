@@ -51,7 +51,7 @@ def churn(root: Path, недель: int) -> tuple:
         p = subprocess.run(
             ["git", "-c", "core.quotepath=false", "log",
              f"--since={недель} weeks ago", "--name-only", "--pretty=format:"],
-            cwd=str(root), capture_output=True, text=True, timeout=180)
+            cwd=str(root), capture_output=True, encoding="utf-8", errors="replace", timeout=180)
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, f"git не отработал ({e})"
     if p.returncode != 0:

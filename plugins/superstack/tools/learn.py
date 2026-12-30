@@ -121,7 +121,7 @@ def version() -> str:
     day = datetime.now(timezone.utc).strftime("%Y.%m.%d")
     try:
         r = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
-                           cwd=HERE, capture_output=True, text=True, timeout=5)
+                           cwd=HERE, capture_output=True, encoding="utf-8", errors="replace", timeout=5)
         if r.returncode == 0 and r.stdout.strip():
             return f"{day}+{r.stdout.strip()}"
     except Exception:

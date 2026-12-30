@@ -69,7 +69,7 @@ def история(root: Path, база: str) -> tuple:
         p = subprocess.run(
             ["git", "-c", "core.quotepath=false", "log", f"{база}..HEAD",
              "--name-only", "--pretty=format:%x00%s"],
-            cwd=str(root), capture_output=True, text=True, timeout=120)
+            cwd=str(root), capture_output=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, f"git не отработал ({e})"
     if p.returncode != 0:

@@ -32,6 +32,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 ЗДЕСЬ = Path(__file__).resolve().parent
 КАТАЛОГ = ЗДЕСЬ.parent / "data" / "design-checks.json"
 CLEAN, FAILED, FOUND, CALL = 0, 1, 2, 3
@@ -620,7 +623,7 @@ def взгляд_со_стороны(папка: Path) -> "dict | None":
     env = {**os.environ, "DO_NOT_TRACK": "1", "IMPECCABLE_NO_TELEMETRY": "1"}
     try:
         p = subprocess.run([exe, "detect", "--json", str(папка)], capture_output=True,
-                           text=True, timeout=180, env=env)
+                           encoding="utf-8", errors="replace", timeout=180, env=env)
     except (OSError, subprocess.TimeoutExpired) as e:
         return {"tool": "impeccable", "ok": False, "why": str(e)[:120]}
     try:
@@ -632,7 +635,7 @@ def взгляд_со_стороны(папка: Path) -> "dict | None":
                 "why": (p.stderr or p.stdout or "").strip()[:120] or f"код {p.returncode}"}
     версия = ""
     try:
-        версия = subprocess.run([exe, "--version"], capture_output=True, text=True,
+        версия = subprocess.run([exe, "--version"], capture_output=True, encoding="utf-8", errors="replace",
                                 timeout=20, env=env).stdout.strip()[:40]
     except (OSError, subprocess.TimeoutExpired):
         pass

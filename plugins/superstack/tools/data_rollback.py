@@ -129,7 +129,7 @@ def _changed(root: Path, base: str) -> tuple:
             cmd.append(base)
         try:
             p = subprocess.run(cmd, cwd=str(root), capture_output=True,
-                               text=True, timeout=60)
+                               encoding="utf-8", errors="replace", timeout=60)
         except (OSError, subprocess.TimeoutExpired) as e:
             return None, f"git не отработал ({e}) — изменённое определить нечем"
         if p.returncode != 0:

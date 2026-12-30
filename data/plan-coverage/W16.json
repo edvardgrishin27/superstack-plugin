@@ -35,6 +35,51 @@
     "file": "plugins/superstack/tools/gates.py",
     "contains": "def _части_целы(части) -> str:"
    }
+  },
+  {
+   "id": "W16.S2.codex-forms",
+   "layer": "инструменты",
+   "mechanism": "ответы обеих форм Codex идут в журнал слов человека, вопрос модели и тайный ответ не идут",
+   "evidence": {
+    "file": "plugins/superstack/tools/said.py",
+    "contains": "def _из_формы_codex(событие: dict) -> list:"
+   }
+  },
+  {
+   "id": "W16.S2.chat-link",
+   "layer": "инструменты",
+   "mechanism": "чат, открытый выше проекта, связан с ним по номеру чата; чужой чат в той же папке не считается",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def папка_чата(номер, откуда: Path) -> \"Path | None\":"
+   }
+  },
+  {
+   "id": "W16.S2.windows-run",
+   "layer": "инструменты",
+   "mechanism": "команда проекта на Windows запускается полным путем, в записи остается объявленная",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def запускаемое(команда) -> list:"
+   }
+  },
+  {
+   "id": "W16.S2.utf8-input",
+   "layer": "инструменты",
+   "mechanism": "вход хука читается в UTF-8 при любой кодировке системы",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def вход_хука() -> str:"
+   }
+  },
+  {
+   "id": "W16.S2.utf8-output",
+   "layer": "инструменты",
+   "mechanism": "вывод каждой команды идет в UTF-8 при любой кодировке системы",
+   "evidence": {
+    "file": "plugins/superstack/tools/host.py",
+    "contains": "def вывод_в_utf8() -> None:"
+   }
   }
  ]
 }

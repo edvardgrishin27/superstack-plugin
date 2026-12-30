@@ -75,7 +75,7 @@ def следующий_шаг(root: Path, путь: Path, data: dict, task: dict
         причины = [x.strip() for x in re.split(r"[;\n]", поля.get("BLOCKERS") or "") if x.strip()]
         subprocess.run([sys.executable, str(HERE / "progress.py"), "task", str(путь), tid,
                         task.get("name") or tid, "--status", progress.WAITING],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", errors="replace")
         with progress._Lock(путь):
             d = progress.load(путь)
             for t in (x for w in d["waves"].values() for x in w if x.get("id") == tid):
@@ -127,7 +127,7 @@ def заглушки_в_манифест(root: Path, поля: dict) -> list:
     for rid in ids:
         r = subprocess.run([sys.executable, str(HERE / "manifest.py"), "set",
                             str(_манифест(root)), rid, "placeholder"],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         out.append(f"{rid}: заглушка записана в манифест" if r.returncode in (0, 1, 2)
                    else f"{rid}: в манифест не легло")
     return out

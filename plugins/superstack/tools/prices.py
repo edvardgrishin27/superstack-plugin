@@ -19,6 +19,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 ПАКЕТ = Path(__file__).resolve().parent.parent
 ТАБЛИЦА = ПАКЕТ / "data" / "prices.json"
 ВИДЫ = ("in", "cache_write", "cache_read", "out")

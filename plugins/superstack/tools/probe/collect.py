@@ -99,7 +99,7 @@ def put(key: str, value, probe: str, evidence: str | None = None,
 def sh(cmd: list[str], timeout: int = 10) -> str | None:
     """Выполнить команду, вернуть stdout или None. Никогда не бросает."""
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
         return r.stdout.strip() if r.returncode == 0 else None
     except Exception:
         return None

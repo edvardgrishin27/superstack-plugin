@@ -585,7 +585,7 @@ def open_in_browser(path: "Path | str") -> tuple[bool, str]:
         return True, "открыто"
     opener = custom or ("open" if system == "Darwin" else "xdg-open")
     try:
-        r = subprocess.run([opener, str(path)], capture_output=True, text=True,
+        r = subprocess.run([opener, str(path)], capture_output=True, encoding="utf-8", errors="replace",
                            timeout=OPEN_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError) as e:
         return False, f"{opener} не запустился: {e}"

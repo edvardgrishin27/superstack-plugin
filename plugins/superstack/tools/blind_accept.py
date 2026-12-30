@@ -579,7 +579,7 @@ class _ОтказGit(Exception):
 
 def _git(root: Path, args: list, env: "dict | None" = None) -> str:
     p = subprocess.run(["git", *args], cwd=str(root), capture_output=True,
-                       text=True, timeout=120, env=env)
+                       encoding="utf-8", errors="replace", timeout=120, env=env)
     if p.returncode != 0:
         raise _ОтказGit(" ".join((p.stderr or "").split())[-200:])
     return p.stdout

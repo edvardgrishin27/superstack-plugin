@@ -41,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 
 def _пуск(имя: str, *args, cwd: "Path | None" = None) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(HERE / f"{имя}.py"), *map(str, args)],
-                          capture_output=True, text=True, cwd=str(cwd) if cwd else None)
+                          capture_output=True, encoding="utf-8", errors="replace", cwd=str(cwd) if cwd else None)
 
 
 def _задачи(data: dict, ids: list) -> list:

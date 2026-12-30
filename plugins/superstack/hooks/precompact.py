@@ -195,6 +195,11 @@ def папка_из_входа(сырое: str) -> "Path | None":
         return None
 
 
+def _вход() -> str:
+    """Вход хука в UTF-8 (`host.вход_хука`); без прослойки — как прежде."""
+    return host.вход_хука() if hasattr(host, "вход_хука") else sys.stdin.read()
+
+
 def main() -> int:
     # Аварийный выключатель — до stdin, до диска, до всего.
     if os.environ.get("SUPERSTACK_DISABLE") == "1":
@@ -203,7 +208,7 @@ def main() -> int:
 
     # stdin читаем, только если это не терминал: при ручном запуске без
     # перенаправления чтение повисло бы навсегда, выглядя как зависший хук.
-    сырое = "" if sys.stdin.isatty() else sys.stdin.read()
+    сырое = "" if sys.stdin.isatty() else _вход()
     if hasattr(host, "по_событию"):
         host.по_событию(сырое)
 

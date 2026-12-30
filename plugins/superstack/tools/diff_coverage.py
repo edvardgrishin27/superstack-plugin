@@ -64,7 +64,7 @@ _РАБОЧИЙ = re.compile(r"(?:^|/)\.superstack/")
 
 def _sh(cmd: list, root: Path) -> tuple:
     try:
-        p = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True,
+        p = subprocess.run(cmd, cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
                            timeout=120)
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, str(e)

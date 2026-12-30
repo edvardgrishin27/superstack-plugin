@@ -1955,7 +1955,7 @@
    "tests": [
     "tests/test_distribution.py::TestVerifyGateHook::test_it_does_not_hang"
    ],
-   "anchor": "cdb8104b0bf2932c"
+   "anchor": "f6461d83270a14ec"
   },
   "gates.g2-unrun-coverage-passes": {
    "tests": [
@@ -5913,9 +5913,9 @@
   },
   "w10s2.hook-deaf-to-deepseek": {
    "tests": [
-    "tests/test_gauntlet.py::TestPartialRunIsNeverTheWholeBar::test_full_green_run_does_take_the_bar"
+    "tests/test_host_deepseek.py::TestTheAnswerToolIsHeard::test_the_hook_listens_to_both_tool_names"
    ],
-   "anchor": "f938eee303d8e353"
+   "anchor": "fdb9badf518ee864"
   },
   "w10s2.step-text-as-words": {
    "tests": [
@@ -6768,6 +6768,102 @@
     "tests/test_blind_parts.py::Сведение::test_в_приёмке_целиком_не_в_этой_части_не_принимается"
    ],
    "anchor": "446e1ccb15b275d3"
+  },
+  "w16s2.any-chat-counts": {
+   "tests": [
+    "tests/test_codex_answers.py::ЧатВышеПроекта::test_новый_чат_после_отказа_переспрашивает_и_слышит"
+   ],
+   "anchor": "71743c2b5e624140"
+  },
+  "w16s2.editor-context-as-words": {
+   "tests": [
+    "tests/test_codex_answers.py::ФормаCodex::test_отложенная_форма_ответ_записан_а_вопрос_нет"
+   ],
+   "anchor": "44456d0c6776fddb"
+  },
+  "w16s2.form-ignored": {
+   "tests": [
+    "tests/test_codex_answers.py::ФормаCodex::test_ответ_из_формы_записан"
+   ],
+   "anchor": "b6c3480fb8e8dcd2"
+  },
+  "w16s2.gate-reads-system-encoding": {
+   "tests": [
+    "tests/test_utf8_everywhere.py::ПравилоПоКоду::test_вывод_других_команд_читается_в_utf8"
+   ],
+   "anchor": "ed75dbdb2ff5c916"
+  },
+  "w16s2.home-is-walked": {
+   "tests": [
+    "tests/test_codex_answers.py::ПоискПодПапкойЧата::test_домашняя_папка_не_обходится"
+   ],
+   "anchor": "24d64d3da15c2d37"
+  },
+  "w16s2.hook-deaf-to-form": {
+   "tests": [
+    "tests/test_codex_answers.py::ФормаCodex::test_хук_объявлен_на_форму"
+   ],
+   "anchor": "e6dba96f8bef3bcb"
+  },
+  "w16s2.journal-by-cwd": {
+   "tests": [
+    "tests/test_codex_answers.py::ЧатВышеПроекта::test_сверка_находит_журнал_из_папки_выше"
+   ],
+   "anchor": "0f0ebdf035933446"
+  },
+  "w16s2.npm-without-path": {
+   "tests": [
+    "tests/test_codex_answers.py::КомандыНаWindows::test_npm_запускается_полным_путем"
+   ],
+   "anchor": "24113f7df1cf2952"
+  },
+  "w16s2.output-in-system-encoding": {
+   "tests": [
+    "tests/test_utf8_everywhere.py::ЧужаяКодировка::test_инструмент_говорит_по_русски"
+   ],
+   "anchor": "6805823ecb34ca25"
+  },
+  "w16s2.plan-does-not-link": {
+   "tests": [
+    "tests/test_codex_answers.py::ЧатВышеПроекта::test_после_показа_плана_слова_доходят"
+   ],
+   "anchor": "07efeb13956debde"
+  },
+  "w16s2.question-as-words": {
+   "tests": [
+    "tests/test_codex_answers.py::ФормаCodex::test_отложенная_форма_ответ_записан_а_вопрос_нет"
+   ],
+   "anchor": "af8829f6c0284cf0"
+  },
+  "w16s2.refusal-does-not-link": {
+   "tests": [
+    "tests/test_codex_answers.py::ЧатВышеПроекта::test_новый_чат_после_отказа_переспрашивает_и_слышит"
+   ],
+   "anchor": "40ecedf7b0744614"
+  },
+  "w16s2.secret-kept": {
+   "tests": [
+    "tests/test_codex_answers.py::ФормаCodex::test_тайный_ответ_не_записан"
+   ],
+   "anchor": "96ce19419c4eb28b"
+  },
+  "w16s2.verify-dies-on-bytes": {
+   "tests": [
+    "tests/test_codex_answers.py::КомандыНаWindows::test_чужие_байты_в_выводе_не_роняют_проверку"
+   ],
+   "anchor": "3b290b2946d8c058"
+  },
+  "w16s2.verify-runs-bare": {
+   "tests": [
+    "tests/test_codex_answers.py::КомандыНаWindows::test_все_три_запуска_идут_через_прослойку"
+   ],
+   "anchor": "6975f52bfcc2f4aa"
+  },
+  "w16s2.words-in-system-encoding": {
+   "tests": [
+    "tests/test_codex_answers.py::РусскийТекстНаWindows::test_слова_читаются_в_utf8_при_любой_кодировке_системы"
+   ],
+   "anchor": "61ff741c9655bc54"
   },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [

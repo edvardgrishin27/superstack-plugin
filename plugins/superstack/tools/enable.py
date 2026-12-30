@@ -219,6 +219,7 @@ def main() -> int:
         print("  вместо этого перейди в каталог своего проекта и позови "
               "систему там", file=sys.stderr)
         return EXIT_TOO_BROAD
+    host.связать_чат(path)
     print(f"ЗАВЕДЁН: {p}", file=sys.stderr)
     print("  хуки SUPERSTACK работают здесь; в остальных проектах молчат",
           file=sys.stderr)

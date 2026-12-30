@@ -129,8 +129,8 @@ def run_gate(root: Path, g: dict) -> dict:
         return {**out, "status": "unknown", "detail": нечем}
 
     try:
-        p = subprocess.run(argv, cwd=str(root), capture_output=True, text=True,
-                           timeout=TIMEOUT,
+        p = subprocess.run(запускаемое(argv), cwd=str(root), capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=TIMEOUT,
                            env={**os.environ, "NO_COLOR": "1", "CI": "1"})
         code, tail = p.returncode, ((p.stdout or "") + (p.stderr or ""))[-400:]
     except FileNotFoundError:
@@ -210,6 +210,7 @@ def human(v: dict) -> str:
 # Проверка паузы — одна копия на все инструменты, в host.py (W8.S2).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from host import halt_if_paused  # noqa: E402,F401
+from host import запускаемое  # noqa: E402
 
 
 def _utf8_stdio() -> None:

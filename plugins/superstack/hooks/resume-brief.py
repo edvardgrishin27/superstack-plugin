@@ -33,14 +33,15 @@ def main() -> int:
     if os.environ.get("SUPERSTACK_DISABLE") == "1":
         return 0
     try:
-        вход = json.loads(sys.stdin.read() or "{}") if not sys.stdin.isatty() else {}
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        import host
+        вход = json.loads(host.вход_хука() or "{}") if not sys.stdin.isatty() else {}
         повод = вход.get("source")
         if повод not in ("compact", "resume"):
             return 0
         корень = Path(вход.get("cwd") or os.getcwd()).resolve()
         if not (корень / ".superstack" / "state.json").is_file():
             return 0
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
         if not позвали_здесь(корень):
             return 0
         import resume

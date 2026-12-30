@@ -59,7 +59,7 @@ def история(root: Path) -> "tuple | None":
               "%x1f%(trailers:key=" + ПОМЕТКА_ПРОГОНА + ",valueonly,separator=%x2C)")
     try:
         r = subprocess.run(["git", "-C", str(root), "log", "HEAD", f"--format={формат}"],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
     if r.returncode != 0:

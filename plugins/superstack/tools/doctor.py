@@ -143,7 +143,7 @@ def active_version() -> tuple[str | None, str]:
         if asar.is_file():
             try:
                 r = subprocess.run(["/usr/bin/strings", str(asar)],
-                                   capture_output=True, text=True, timeout=60)
+                                   capture_output=True, encoding="utf-8", errors="replace", timeout=60)
                 vs = sorted(set(re.findall(r'"(2\.\d+\.\d{2,3})"', r.stdout)))
                 if vs:
                     return vs[-1], "движок десктоп-приложения"
@@ -420,7 +420,7 @@ def axis_self(built_for: str | None = None, installed: str | None = None) -> dic
         installed = "?"
         try:
             r = subprocess.run(["npm", "view", "@anthropic-ai/claude-code", "version"],
-                               capture_output=True, text=True, timeout=15)
+                               capture_output=True, encoding="utf-8", errors="replace", timeout=15)
             if r.returncode == 0:
                 installed = r.stdout.strip()
         except Exception:

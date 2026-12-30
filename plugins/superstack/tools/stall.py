@@ -59,6 +59,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 #: Сколько раз одна и та же команда должна упасть, чтобы это была петля, а не
 #: обычная вторая попытка. Два падения подряд — норма отладки; три — признак,
 #: что пробуют то же самое.

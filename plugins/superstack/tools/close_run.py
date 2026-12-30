@@ -88,7 +88,7 @@ def проверить_проект(root: Path) -> dict:
     начало = _сейчас()
     try:
         p = subprocess.run([sys.executable, str(VERIFY), "--json", str(root)],
-                           cwd=str(root), capture_output=True, text=True,
+                           cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
                            timeout=bar.TIMEOUT,
                            env={**os.environ, "NO_COLOR": "1"})
         код = p.returncode

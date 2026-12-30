@@ -67,7 +67,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "AskUserQuestion|ask_user_question",
+        "matcher": "AskUserQuestion|ask_user_question|request_user_input",
         "hooks": [
           {
             "type": "command",

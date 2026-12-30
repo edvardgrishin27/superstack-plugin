@@ -60,6 +60,9 @@ from typing import Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atomic_store  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 # --------------------------------------------------------------------------
 # расположение — тот же слой, что и apply.py (HOME/.claude/superstack/...),
 # но БЕЗ импорта apply.py: параллельная правка соседнего файла не должна
@@ -256,7 +259,7 @@ def _run_gauntlet() -> dict:
             "машине человека доказательством служит `prove.py` с негативными "
             "контролями, и она даёт `proven-local`")
     p = subprocess.run([sys.executable, str(gauntlet_py), "--json"],
-                       capture_output=True, text=True, timeout=1200,
+                       capture_output=True, encoding="utf-8", errors="replace", timeout=1200,
                        cwd=str(gauntlet_py.parent.parent),
                        env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
     try:

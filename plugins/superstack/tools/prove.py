@@ -89,7 +89,7 @@ _FAKE_SECRET = "sk-ant-" + "a1b2c3d4e5f6g7h8i9j0"
 def _pytest(cwd: Path) -> tuple:
     try:
         p = subprocess.run([sys.executable, "-m", "pytest", "tests/", "-q"],
-                           cwd=str(cwd), capture_output=True, text=True,
+                           cwd=str(cwd), capture_output=True, encoding="utf-8", errors="replace",
                            timeout=PYTEST_TIMEOUT,
                            env={**os.environ, "SUPERSTACK_IGNORE_PAUSE": "1"})
         return p.returncode, (p.stdout or "") + (p.stderr or "")

@@ -127,7 +127,7 @@ def _git(root: Path, *args: str, timeout: int = 120):
     """
     try:
         return subprocess.run(["git", "-c", "core.quotepath=false", *args],
-                              cwd=str(root), capture_output=True, text=True,
+                              cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
                               timeout=timeout)
     except FileNotFoundError as e:
         raise НетGit(str(e)) from e

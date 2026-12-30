@@ -18,7 +18,10 @@ from paths import PKG  # noqa: E402
 СТАТУСЫ = {"проверено", "не проверено", "расходится"}
 ОБЯЗАТЕЛЬНЫЕ = {"hook-events", "hook-input", "plugin-root-variable", "subagent-declaration",
                 "subagent-model", "session-journals", "plugin-manifest", "hook-trust"}
-ДОКУМЕНТАЦИЯ = re.compile(r"^https://(learn\.chatgpt\.com|developers\.openai\.com)/")
+#: Документация хоста или его собственный открытый код: формы вопросов в
+#: документации не описаны (30.12.2026), а код — первоисточник, не пересказ.
+ДОКУМЕНТАЦИЯ = re.compile(r"^https://(learn\.chatgpt\.com/|developers\.openai\.com/|"
+                          r"github\.com/openai/codex(?![\w-]))")
 
 
 class Возможности(unittest.TestCase):

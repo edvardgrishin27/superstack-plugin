@@ -25,6 +25,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 HERE = Path(__file__).resolve().parent
 OK, FOUND, NOTHING, CALL = 0, 1, 2, 3
 СТОП = ("три захода тем же способом не помогли: дальше не чини, предложи "
@@ -36,7 +39,7 @@ OK, FOUND, NOTHING, CALL = 0, 1, 2, 3
 
 def _пуск(имя: str, *args: str, root: Path) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(HERE / f"{имя}.py"), *args],
-                          capture_output=True, text=True, cwd=str(root), timeout=900)
+                          capture_output=True, encoding="utf-8", errors="replace", cwd=str(root), timeout=900)
 
 
 def _первая_поломка(v: dict) -> str:

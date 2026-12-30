@@ -66,8 +66,8 @@
   {
    "id": "gate.watchdog-removed",
    "file": "plugins/superstack/hooks/verify-gate.py",
-   "find": "                           text=True, timeout=бюджет)",
-   "replace": "                           text=True)",
+   "find": "                           encoding=\"utf-8\", errors=\"replace\", timeout=бюджет)",
+   "replace": "                           encoding=\"utf-8\", errors=\"replace\")",
    "why": "снят таймаут: хук на КАЖДОМ закрытии хода висит столько, сколько думает проверка — зависший хук это зависшая работа"
   },
   {

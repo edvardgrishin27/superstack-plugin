@@ -278,8 +278,11 @@ def _make_target(project: Path, target: str) -> bool:
 
 def _run(check: Check, project: Path) -> Result:
     try:
-        p = subprocess.run(check.cmd, cwd=str(project), capture_output=True,
-                           text=True, timeout=TIMEOUT,
+        # UTF-8 явно: на русской Windows буква «И» в выводе тестов роняла
+        # чтение, и вместе с ним саму проверку.
+        p = subprocess.run(host.запускаемое(check.cmd), cwd=str(project),
+                           capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=TIMEOUT,
                            env={**os.environ, "CI": "1", "NO_COLOR": "1"})
         out = (p.stdout or "") + (p.stderr or "")
         code = p.returncode

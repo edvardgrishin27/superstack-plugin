@@ -62,7 +62,7 @@ def fact_catalog(facts_file: str | None) -> set[str]:
     else:
         collect = Path(__file__).resolve().parent / "probe" / "collect.py"
         r = subprocess.run([sys.executable, str(collect)], capture_output=True,
-                           text=True, timeout=180)
+                           encoding="utf-8", errors="replace", timeout=180)
         if r.returncode != 0:
             raise SystemExit(f"сборщик фактов не отработал (код {r.returncode}):\n{r.stderr}")
         raw = json.loads(r.stdout)

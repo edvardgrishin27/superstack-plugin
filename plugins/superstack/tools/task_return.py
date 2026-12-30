@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def _git(root: Path, *a: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(root), *a], capture_output=True, encoding="utf-8", errors="replace")
 
 
 def репозиторий(root: Path) -> "Path | None":
@@ -148,7 +148,7 @@ def progress_rows(data: dict) -> list:
 def прогон(root: Path) -> dict:
     """Свой прогон проверок. Число от вызывающего не принимается нигде."""
     r = subprocess.run([sys.executable, str(HERE / "verify.py"), "--json", str(root)],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", errors="replace")
     try:
         return json.loads(r.stdout)
     except ValueError:
@@ -218,7 +218,7 @@ def сдать(root: Path, tid: str, файл: "Path | None") -> tuple:
                               f'--reason "{причина}"']
     r = subprocess.run([sys.executable, str(HERE / "progress.py"), "task", str(путь), tid,
                         task.get("name") or tid, "--status", progress.PROVEN],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         return RED, строки + ["«доказано» не записано: " + r.stderr.strip()[-200:]]
     # Смешанное с правками человека в коммит не идёт вовсе: откатить потом

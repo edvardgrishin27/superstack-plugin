@@ -32,6 +32,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host  # noqa: E402,F401 — вывод в UTF-8 на любой системе
+
 # Соседние инструменты лежат в этом же каталоге, но при импорте из теста
 # (spec_from_file_location) каталог скрипта в sys.path не попадает — тогда
 # «import verify» упал бы там, где при обычном запуске работает.
@@ -109,7 +112,7 @@ def _link_enabled() -> tuple:
         p = subprocess.run(
             [sys.executable, str(Path(__file__).resolve().parent / "enable.py"),
              os.getcwd(), "--check"],
-            capture_output=True, text=True, timeout=30, env=env)
+            capture_output=True, encoding="utf-8", errors="replace", timeout=30, env=env)
     except (OSError, subprocess.SubprocessError) as e:
         return False, tried, f"не смог спросить: {e}"
     if p.returncode == 0:

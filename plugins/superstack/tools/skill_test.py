@@ -367,7 +367,7 @@ def check_shell(s: Skill) -> Check:
             f.write_text(code, encoding="utf-8")
             try:
                 p = subprocess.run([sh, "-n", str(f)], capture_output=True,
-                                   text=True, timeout=SHELL_TIMEOUT)
+                                   encoding="utf-8", errors="replace", timeout=SHELL_TIMEOUT)
             except (OSError, subprocess.TimeoutExpired) as e:
                 unverified.append(f"блок {i}: разбор не состоялся — {e}")
                 continue

@@ -269,7 +269,7 @@ def запустить_и_записать(root: Path, команда: str, time
     import subprocess
     try:
         p = subprocess.run(команда, shell=True, cwd=str(root),
-                           capture_output=True, text=True, timeout=timeout)
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
         код = p.returncode
         итог = f"код возврата {код}"
     except subprocess.TimeoutExpired:

@@ -17,7 +17,7 @@
   {
    "id": "w10s2.hook-deaf-to-deepseek",
    "file": "plugins/superstack/hooks/hooks.json",
-   "find": "\"matcher\": \"AskUserQuestion|ask_user_question\",",
+   "find": "\"matcher\": \"AskUserQuestion|ask_user_question|request_user_input\",",
    "replace": "\"matcher\": \"AskUserQuestion\",",
    "why": "хук ответов в DeepSeek Harness не зовется вовсе"
   },

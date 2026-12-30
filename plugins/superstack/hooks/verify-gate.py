@@ -578,6 +578,11 @@ def держать_без_ответа(корень: Path, снимок: "str | 
 _ВХОД = ""
 
 
+def _вход() -> str:
+    """Вход хука в UTF-8 (`host.вход_хука`); без прослойки — как прежде."""
+    return host.вход_хука() if hasattr(host, "вход_хука") else sys.stdin.read()
+
+
 def main() -> int:
     # Аварийный выключатель — первой проверкой: ни stdin, ни диск, ни verify.py
     # не должны быть тронуты, когда систему попросили молчать.
@@ -590,7 +595,7 @@ def main() -> int:
     # перенаправления чтение повисло бы навсегда, выглядя как зависший хук.
     # Вход запоминается на уровне модуля: сбой дальше обязан назвать сеанс.
     global _ВХОД
-    вход = "" if sys.stdin.isatty() else sys.stdin.read()
+    вход = "" if sys.stdin.isatty() else _вход()
     _ВХОД = вход
     if host is not None:
         host.по_событию(вход)
@@ -669,7 +674,7 @@ def main() -> int:
     try:
         p = subprocess.run([sys.executable, str(verify), str(корень)],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           text=True, timeout=бюджет)
+                           encoding="utf-8", errors="replace", timeout=бюджет)
         код, stderr = p.returncode, (p.stderr or "")
     except subprocess.TimeoutExpired:
         if сборка:
