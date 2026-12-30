@@ -563,7 +563,7 @@
    "tests": [
     "tests/external/test_diff_boundaries.py::КириллицаВИмени::test_прогон_целиком_отдаёт_ноль_и_не_показывает_спеку"
    ],
-   "anchor": "3d611f298631a8c8"
+   "anchor": "f526e8ffc8e9cff6"
   },
   "blind.judge-cannot-run-the-project": {
    "tests": [
@@ -663,7 +663,7 @@
   },
   "blind.truncated-stays-ready": {
    "tests": [
-    "tests/test_blind_accept.py::ПакетОтНачалаПрогона::test_слишком_большая_работа_не_готова_и_названа"
+    "tests/test_blind_accept.py::ПакетОтНачалаПрогона::test_слишком_большой_чужой_diff_не_готов_и_назван"
    ],
    "anchor": "5c4ed638118b7043"
   },
@@ -6708,6 +6708,66 @@
     "tests/test_sync_public.py::TestTheTreeFingerprintDescribesWhatShips::test_run_records_neither_ship_nor_change_it"
    ],
    "anchor": "acd32071c7a09161"
+  },
+  "w16s1.best-verdict-wins": {
+   "tests": [
+    "tests/test_blind_parts.py::Сведение::test_берётся_худший_вердикт"
+   ],
+   "anchor": "345436fb3d073151"
+  },
+  "w16s1.big-file-tail-lost": {
+   "tests": [
+    "tests/test_blind_parts.py::Раскладка::test_одна_строка_длиннее_предела_не_теряется"
+   ],
+   "anchor": "6922f0e49c485beb"
+  },
+  "w16s1.endless-parts": {
+   "tests": [
+    "tests/test_blind_parts.py::БольшойПрогон::test_слишком_много_частей_называет_виновника"
+   ],
+   "anchor": "990435a945486a9e"
+  },
+  "w16s1.gate-misses-removed-part": {
+   "tests": [
+    "tests/test_blind_parts.py::БольшойПрогон::test_убранная_из_записи_часть_гасит_ворота"
+   ],
+   "anchor": "3e96519aac1bb411"
+  },
+  "w16s1.last-part-lost": {
+   "tests": [
+    "tests/test_blind_parts.py::Раскладка::test_каждый_файл_попал_ровно_в_одну_часть"
+   ],
+   "anchor": "063e7679950a261d"
+  },
+  "w16s1.leaks-unchecked": {
+   "tests": [
+    "tests/test_blind_parts.py::БольшойПрогон::test_протечка_в_большой_работе_всё_так_же_провал"
+   ],
+   "anchor": "c8b99e052b8bc2e4"
+  },
+  "w16s1.mark-ignored": {
+   "tests": [
+    "tests/test_blind_parts.py::БольшойПрогон::test_ответ_соседа_и_ответ_прошлой_сборки_не_принимаются"
+   ],
+   "anchor": "4344e3a5b83094c9"
+  },
+  "w16s1.missing-part-accepted": {
+   "tests": [
+    "tests/test_blind_parts.py::БольшойПрогон::test_без_ответа_на_часть_вердикта_нет"
+   ],
+   "anchor": "0ee284e4e32b4887"
+  },
+  "w16s1.nobody-found-is-built": {
+   "tests": [
+    "tests/test_blind_parts.py::Сведение::test_никто_не_нашёл_значит_нет"
+   ],
+   "anchor": "0c4137cacc83035d"
+  },
+  "w16s1.not-here-in-whole": {
+   "tests": [
+    "tests/test_blind_parts.py::Сведение::test_в_приёмке_целиком_не_в_этой_части_не_принимается"
+   ],
+   "anchor": "446e1ccb15b275d3"
   },
   "w8s2.claude-mistaken-for-codex": {
    "tests": [

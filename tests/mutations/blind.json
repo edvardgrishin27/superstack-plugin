@@ -10,7 +10,7 @@
   {
    "id": "blind.hidden-not-named",
    "file": "plugins/superstack/tools/blind_accept.py",
-   "find": "        \"hidden_files\": [{\"path\": p, \"why\": \"пересказ просьбы, а не результат\"}\n                         for p, _ in hidden],",
+   "find": "        \"hidden_files\": скрытое,",
    "replace": "        \"hidden_files\": [],",
    "why": "вырезанное перестаёт называться: вердикт выносится о работе, часть которой судья не видел, и никто об этом не узнает"
   },

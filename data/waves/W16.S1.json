@@ -1,0 +1,27 @@
+{
+ "W16.S1": {
+  "mutations": [
+   "w16s1.last-part-lost",
+   "w16s1.big-file-tail-lost",
+   "w16s1.leaks-unchecked",
+   "w16s1.endless-parts",
+   "w16s1.mark-ignored",
+   "w16s1.best-verdict-wins",
+   "w16s1.nobody-found-is-built",
+   "w16s1.missing-part-accepted",
+   "w16s1.not-here-in-whole",
+   "w16s1.gate-misses-removed-part"
+  ],
+  "tests": [
+   "tests/test_blind_parts.py",
+   "tests/test_blind_accept.py"
+  ],
+  "files": [
+   "plugins/superstack/tools/blind_accept.py",
+   "plugins/superstack/tools/blind_answer.py",
+   "plugins/superstack/tools/gates.py",
+   "plugins/superstack/agents/blind-acceptance.md",
+   "plugins/superstack/skills/go/phases/6-приёмка.md"
+  ]
+ }
+}

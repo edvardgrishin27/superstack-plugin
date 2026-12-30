@@ -597,19 +597,24 @@ class ПакетОтНачалаПрогона(unittest.TestCase):
         скрыто = {h["path"]: h["why"] for h in v["hidden_files"]}
         self.assertEqual(скрыто.get("лого.png"), "двоичный файл", скрыто)
 
-    def test_слишком_большая_работа_не_готова_и_названа(self):
+    def test_слишком_большой_чужой_diff_не_готов_и_назван(self):
+        """`pack` берёт готовый diff и на части его не делит: отказ остаётся."""
+        v = ba.verdict(ba.build_packet("просьба", diff_with_body(
+            "огромное.py", "".join(f"+строка_{i} = {i}\n" for i in range(20_000)))))
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("не показано: огромное.py", v["next"])
+
+    def test_слишком_большая_работа_делится_на_части_целиком(self):
         self._начало()
         kit.коммит(self.папка, "вход.py", "def вход(): pass\n", "таск 1")
         большое = "".join(f"строка_{i} = {i}\n" for i in range(20_000))
         self.assertGreater(len(большое), ba.MAX_DIFF)
         kit.коммит(self.папка, "огромное.py", большое, "таск 2")
         код, v, err = kit.собрать(self.папка)
-        self.assertEqual(код, 2, v.get("next"))
-        self.assertEqual(v["status"], "unknown")
-        self.assertIn("огромное.py", v["truncated"])
-        self.assertIn("не показано: огромное.py", v["next"])
-        self.assertNotIn("строка_19999", v["changes"],
-                         "файл показан судье обрезанным посередине")
+        self.assertEqual(код, 0, v.get("next"))
+        вместе = "".join(п["changes"] for п in v["packets"])
+        for хвост in ("def вход()", "строка_0 = 0", "строка_19999 = 19999"):
+            self.assertIn(хвост, вместе, "часть работы не показана никому")
 
 
 class СписокСловЧеловека(unittest.TestCase):

@@ -323,6 +323,28 @@ def _файл_ответа(blind: dict, base: "Path | None") -> Path:
     return p if p.is_absolute() or base is None else Path(base).parent / p
 
 
+def _след_цел(след: dict, base: "Path | None") -> str:
+    """Почему файлу ответа нельзя верить — или пустая строка."""
+    if not след.get("answer_sha") or not след.get("answer_file"):
+        return "в записи нет отпечатка ответа судьи — её вписали руками"
+    p = _файл_ответа(след, base)
+    if not p.is_file():
+        return f"файла ответа судьи нет: {p}"
+    if mf.sha(p) != след["answer_sha"]:
+        return "файл ответа судьи изменился после разбора"
+    return ""
+
+
+def _части_целы(части) -> str:
+    """Записаны ли ВСЕ части. Убранная часть — это непроверенная работа."""
+    if not isinstance(части, list) or not all(isinstance(ч, dict) for ч in части):
+        return "части приёмки записаны не списком"
+    всего = {ч.get("of") for ч in части}
+    if всего != {len(части)} or [ч.get("n") for ч in части] != list(range(1, len(части) + 1)):
+        return "записаны не все части приёмки"
+    return ""
+
+
 def происхождение(blind: dict, data: dict, base: "Path | None") -> tuple:
     """(почему запись не выведена из ответа судьи или '', неразобранное).
 
@@ -331,18 +353,20 @@ def происхождение(blind: dict, data: dict, base: "Path | None") -> 
     запись в манифесте не правили после него. Поддельный файл ответа код не
     отличит: это ограничение названо, а не закрыто.
     """
-    if not blind.get("answer_sha") or not blind.get("answer_file"):
-        return "в записи нет отпечатка ответа судьи — её вписали руками", []
-    p = _файл_ответа(blind, base)
-    if not p.is_file():
-        return f"файла ответа судьи нет: {p}", []
-    if mf.sha(p) != blind["answer_sha"]:
-        return "файл ответа судьи изменился после разбора", []
+    части = blind.get("parts")
+    if части is not None and (почему := _части_целы(части)):
+        return почему, []
+    следы = части or [blind]
+    for след in следы:
+        if почему := _след_цел(след, base):
+            return почему, []
     бриф = ""
     if base is not None and (bp := mf.brief_path(data, Path(base))) and bp.is_file():
         бриф = bp.read_text("utf-8", errors="replace")
-    заново = ответы.разобрать(p.read_text("utf-8", errors="replace"),
-                              ответы.ключ_из(blind.get("key")), бриф)
+    ключ = ответы.ключ_из(blind.get("key"))
+    разборы = [ответы.разобрать(_файл_ответа(с, base).read_text("utf-8", errors="replace"),
+                                ключ, бриф, с if части else None) for с in следы]
+    заново = ответы.свести(разборы, ключ) if части else разборы[0]
     было = sorted((c.get("id"), c.get("verdict")) for c in _checked(blind))
     стало = sorted((c["id"], c["verdict"]) for c in заново["checked"])
     if было != стало or заново["overall"] != blind.get("overall"):

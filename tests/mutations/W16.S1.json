@@ -1,0 +1,74 @@
+{
+ "mutations": [
+  {
+   "id": "w16s1.last-part-lost",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    if имена:\n        части.append((тело, имена))\n    return части",
+   "replace": "    return части",
+   "why": "последняя часть работы пропадает: её файлов не увидит ни один судья"
+  },
+  {
+   "id": "w16s1.big-file-tail-lost",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    куски.append(свой)\n    return [",
+   "replace": "    return [",
+   "why": "хвост файла длиннее предела не попадает ни в одну часть"
+  },
+  {
+   "id": "w16s1.leaks-unchecked",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    if целое[\"status\"] != \"ready\":\n        return {**целое, **слова}\n",
+   "replace": "",
+   "why": "в большой работе пересказ просьбы доезжает до судей: слепота не проверяется"
+  },
+  {
+   "id": "w16s1.endless-parts",
+   "file": "plugins/superstack/tools/blind_accept.py",
+   "find": "    if len(части) > ПРЕДЕЛ_ЧАСТЕЙ:",
+   "replace": "    if False:",
+   "why": "данные в изменениях поднимают сотни судей за деньги человека"
+  },
+  {
+   "id": "w16s1.mark-ignored",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "    if часть and (почему := _не_та_часть(строки, часть)):",
+   "replace": "    if False:",
+   "why": "ответ соседней части или прошлой сборки засчитывается за эту"
+  },
+  {
+   "id": "w16s1.best-verdict-wins",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "        худший = max((",
+   "replace": "        худший = min((",
+   "why": "недоделку, которую увидел один судья, перекрывает довольный сосед"
+  },
+  {
+   "id": "w16s1.nobody-found-is-built",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "{\"id\": rid, \"verdict\": \"нет\",\n                            \"where\": \"ни в одной",
+   "replace": "{\"id\": rid, \"verdict\": \"реализовано\",\n                            \"where\": \"ни в одной",
+   "why": "требование, которого не нашёл никто, проходит между частями молча"
+  },
+  {
+   "id": "w16s1.missing-part-accepted",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "            if not (root / ОТВЕТ_ЧАСТИ.format(n=ч[\"n\"])).is_file()]",
+   "replace": "            if False]",
+   "why": "вердикт пишется без ответа на одну из частей"
+  },
+  {
+   "id": "w16s1.not-here-in-whole",
+   "file": "plugins/superstack/tools/blind_answer.py",
+   "find": "((НЕ_ЗДЕСЬ,) if часть else ())",
+   "replace": "(НЕ_ЗДЕСЬ,)",
+   "why": "в приёмке целиком судья прячет ненайденное за «не в этой части»"
+  },
+  {
+   "id": "w16s1.gate-misses-removed-part",
+   "file": "plugins/superstack/tools/gates.py",
+   "find": "    if части is not None and (почему := _части_целы(части)):",
+   "replace": "    if False:",
+   "why": "часть приёмки вычеркнута из записи, а ворота зелёные"
+  }
+ ]
+}

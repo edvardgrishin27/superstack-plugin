@@ -1,0 +1,40 @@
+{
+ "mechanisms": [
+  {
+   "id": "W16.S1.parts",
+   "layer": "приёмка",
+   "mechanism": "работа больше предела пакета делится на части без потери файлов, каждую судит свой приёмщик",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_accept.py",
+    "contains": "def по_частям(v: dict, diff: str, слова: dict) -> dict:"
+   }
+  },
+  {
+   "id": "W16.S1.merge",
+   "layer": "приёмка",
+   "mechanism": "ответы по частям сводит код: худший вердикт, никто не нашёл значит нет",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_answer.py",
+    "contains": "def свести(разборы: list, ключ: dict) -> dict:"
+   }
+  },
+  {
+   "id": "W16.S1.mark",
+   "layer": "приёмка",
+   "mechanism": "метка части в ответе: ответ соседа или прошлой сборки не засчитывается",
+   "evidence": {
+    "file": "plugins/superstack/tools/blind_answer.py",
+    "contains": "def _не_та_часть(строки: list, часть: dict) -> str:"
+   }
+  },
+  {
+   "id": "W16.S1.gate",
+   "layer": "ворота",
+   "mechanism": "G4 требует все части и перечитывает каждый ответ",
+   "evidence": {
+    "file": "plugins/superstack/tools/gates.py",
+    "contains": "def _части_целы(части) -> str:"
+   }
+  }
+ ]
+}
